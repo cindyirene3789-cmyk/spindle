@@ -137,7 +137,7 @@ fun SongActionsMenu(
      */
     onRemoveFromHistory: (() -> Unit)? = null,
     /**
-     * Hides a Local Music track from ReChord's library without deleting the audio file.
+     * Hides a Local Music track from Spindle's library without deleting the audio file.
      * Null hides the row for online tracks and non-local contexts.
      */
     onRemoveFromLibrary: (() -> Unit)? = null,

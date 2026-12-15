@@ -523,7 +523,7 @@ internal class UsbDirectTransport private constructor(
         val closedAt = android.os.SystemClock.elapsedRealtime()
         val handback = FutureTask { finishClose(closing, closedAt) }
         closingSince[usbDeviceId] = closedAt
-        Thread(handback, "ReChord-USB-Handback").apply { isDaemon = true }.start()
+        Thread(handback, "Spindle-USB-Handback").apply { isDaemon = true }.start()
         try {
             handback.get(HANDBACK_TIMEOUT_MS, TimeUnit.MILLISECONDS)
         } catch (_: TimeoutException) {
@@ -1021,7 +1021,7 @@ internal class UsbProgressWatchdog(
  */
 internal object SilentKeepAlive {
     private val executor = java.util.concurrent.Executors.newSingleThreadExecutor {
-        Thread(it, "ReChord-keepalive").apply { isDaemon = true }
+        Thread(it, "Spindle-keepalive").apply { isDaemon = true }
     }
     @Volatile private var unsupported = false
     @Volatile private var stallDetected = false

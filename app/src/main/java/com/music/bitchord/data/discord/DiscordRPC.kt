@@ -22,13 +22,13 @@ import java.util.Locale
  * The presence Discord renders from one [updateSong] call:
  *
  * ```
- *   Listening to ReChord          <- activityName, or the app's own name
+ *   Listening to Spindle          <- activityName, or the app's own name
  *   ┌────┐  Song title             <- details
  *   │art │  Artist                 <- state
  *   └────┘  Hi-Res Lossless · FLAC · 4608 kbps · 24-bit · 96 kHz
  *           ▁▁▁▁▁▁ 1:04 / 3:47     <- from the timestamps
  *   [ Listen on YouTube Music ]    <- button 1
- *   [ Visit ReChord           ]   <- button 2
+ *   [ Visit Spindle           ]   <- button 2
  * ```
  */
 class DiscordRPC(
@@ -127,7 +127,7 @@ class DiscordRPC(
             // Local, SMB, WebDAV, and downloaded tracks with non-HTTP covers
             // fall back to [DiscordArtworkLookup] so Discord still shows album
             // art; if that is off or finds no confident match, Discord draws
-            // the ReChord application's own icon in its place.
+            // the Spindle application's own icon in its place.
             largeImage = artworkUrl?.let(RpcImage::ExternalImage),
             smallImage = null,
             // The card's optional third information line. Kept absent for
@@ -149,7 +149,7 @@ class DiscordRPC(
     /**
      * The name Discord puts after "Listening to". Taken from the app's own
      * label so it tracks a rename, with the dev/preview flavor's suffix dropped —
-     * a side-by-side preview install should still look like ReChord to everyone
+     * a side-by-side preview install should still look like Spindle to everyone
      * else on Discord.
      */
     private fun appName(): String =
@@ -158,10 +158,10 @@ class DiscordRPC(
             .removeSuffix(" Dev")
 
     companion object {
-        const val PROJECT_URL = "https://github.com/dabestakoh/ReChord"
+        const val PROJECT_URL = "https://github.com/cindyirene3789-cmyk/spindle"
 
         const val DEFAULT_BUTTON_1 = "Listen on YouTube Music"
-        const val DEFAULT_BUTTON_2 = "Visit ReChord"
+        const val DEFAULT_BUTTON_2 = "Visit Spindle"
 
         /** Discord draws the sleeve at roughly 96dp; 480px covers it on any density. */
         private const val ART_PX = 480

@@ -65,7 +65,7 @@ internal class VolumeState {
 }
 
 /**
- * What ReChord remembers about each DAC across connections and restarts: its
+ * What Spindle remembers about each DAC across connections and restarts: its
  * volumes, the USB driver chosen for it, and the outputs known to fail on it.
  *
  * [stamp] names the app and Android build; failures learned under another one

@@ -214,7 +214,7 @@ object AudioFidelity {
             btOnlyModification -> "Bluetooth Wireless"
             deductions.isNotEmpty() -> "Modified"
             verified -> verifiedPathLabel
-            // Matches the Now Playing line: direct only on a transport of ReChord's own.
+            // Matches the Now Playing line: direct only on a transport of Spindle's own.
             inputs.routeKind == AudioRouting.Kind.USB ->
                 if (inputs.verifiedTransportActive) LABEL_DIRECT_USB else LABEL_USB_AUDIO
             inputs.directPlaybackActual -> "Direct Output"

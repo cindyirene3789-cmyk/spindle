@@ -199,7 +199,7 @@ internal object BitPerfectOutput {
 
     private val _dacAttached = MutableStateFlow(false)
 
-    /** Whether a USB DAC or a wired output that ReChord keeps settings for is plugged in. */
+    /** Whether a USB DAC or a wired output that Spindle keeps settings for is plugged in. */
     val dacAttached: StateFlow<Boolean> = _dacAttached.asStateFlow()
 
     /** Only looks: safe to call from a screen, before playback has started anything. */
@@ -241,7 +241,7 @@ internal object BitPerfectOutput {
     private const val CAPABILITY_PREFS = "rechord_dac_capabilities"
     private const val MEMORY_PREFS = "rechord_dac_memory"
     private const val LEGACY_VOLUME_PREFIX = "usb_sw_vol_"
-    private val probeExecutor = Executors.newSingleThreadExecutor { Thread(it, "ReChord-DAC-probe") }
+    private val probeExecutor = Executors.newSingleThreadExecutor { Thread(it, "Spindle-DAC-probe") }
 
     internal data class WiredCapabilities(
         val key: String,
@@ -1851,14 +1851,14 @@ internal object BitPerfectOutput {
      * Puts the listener's media volume, else [DacMemory.MEDIA_DEFAULT], in place
      * before sound reaches a USB DAC through Android. Android keeps that volume
      * per output, only sets the active one and may ignore the request: playback
-     * carries on, and where it shows more than the default ReChord plays quieter.
+     * carries on, and where it shows more than the default Spindle plays quieter.
      * A bit-perfect mixer ignores the volume and Direct USB bypasses it.
      */
     @Synchronized
     private fun applyMediaVolume(context: Context) {
         val open = active
         if (open is UsbDirectTransport || open?.driver == BitPerfectDriver.ANDROID_MIXER) {
-            // ReChord's volume applies here; the next Android path asks afresh.
+            // Spindle's volume applies here; the next Android path asks afresh.
             forgetMediaVolume()
             return
         }
@@ -1973,7 +1973,7 @@ internal object BitPerfectOutput {
     }
 
     /**
-     * Whether ReChord's media is on the USB DAC: Android routes media there and
+     * Whether Spindle's media is on the USB DAC: Android routes media there and
      * the listener's pick, or the newest connection, does not send it elsewhere.
      */
     private fun mediaOnDac(audio: AudioManager): Boolean {
@@ -2153,7 +2153,7 @@ internal object BitPerfectOutput {
     @Volatile private var parkedStream: Parked? = null
     private val parked: UsbDirectTransport? get() = parkedStream?.transport
     private val parkTimer by lazy {
-        Executors.newSingleThreadScheduledExecutor { Thread(it, "ReChord-DAC-park").apply { isDaemon = true } }
+        Executors.newSingleThreadScheduledExecutor { Thread(it, "Spindle-DAC-park").apply { isDaemon = true } }
     }
 
     private val _reconnectOnRateChange = MutableStateFlow<Boolean?>(null)

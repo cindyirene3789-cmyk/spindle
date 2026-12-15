@@ -70,21 +70,21 @@ internal class MediaVolumeRequest {
 }
 
 /**
- * While Android shows more than the default and will not move, ReChord plays
+ * While Android shows more than the default and will not move, Spindle plays
  * quieter, so that the DAC is heard at about the default. It lets go once the
  * listener has brought the volume down to that step.
  */
 internal class MediaVolumeGuard(private val gainBetween: (current: Int, target: Int) -> Float) {
     private var target: Int? = null
 
-    /** The share of the signal ReChord lets through: 1 unless it is reducing. */
+    /** The share of the signal Spindle lets through: 1 unless it is reducing. */
     @Volatile var gain = 1f
         private set
 
     val engaged: Boolean
         @Synchronized get() = target != null
 
-    /** The Android volume step ReChord holds the playing loudness to; null when not reducing. */
+    /** The Android volume step Spindle holds the playing loudness to; null when not reducing. */
     val targetIndex: Int?
         @Synchronized get() = target
 
@@ -117,7 +117,7 @@ internal class MediaVolumeGuard(private val gainBetween: (current: Int, target: 
         /**
          * The gain that makes step [current] sound like step [target]: from
          * Android's decibels for both steps where it gives usable ones, else from
-         * ReChord's own volume curve.
+         * Spindle's own volume curve.
          */
         fun gainFor(current: Int, target: Int, max: Int, currentDb: Float?, targetDb: Float?): Float {
             if (currentDb != null && targetDb != null) {

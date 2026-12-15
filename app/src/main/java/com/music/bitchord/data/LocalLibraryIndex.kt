@@ -1268,7 +1268,7 @@ internal object LocalLibraryIndex {
                                         prior != null -> prior.song.localDateAddedSeconds
                                         // MediaStore supplies Android's actual DATE_ADDED. SAF and raw
                                         // filesystem providers do not, so their stable date-added value is
-                                        // the first time ReChord discovers the file, not its old mtime.
+                                        // the first time Spindle discovers the file, not its old mtime.
                                         item.isMediaStore -> song.localDateAddedSeconds?.takeIf { it > 0L } ?: nowSec
                                         else -> nowSec
                                     }

@@ -23,7 +23,7 @@ import java.util.Locale
 /**
  * Where a downloaded track goes, and how it gets there.
  *
- * The destination is the device's own Music folder, in a `ReChord`
+ * The destination is the device's own Music folder, in a `Spindle`
  * subfolder — somewhere the file manager lists, other players can open, and a
  * user can back up or delete without going through this app. That choice is
  * what makes this class necessary at all: an app-private directory would be
@@ -61,7 +61,7 @@ object DownloadStore {
     private const val TAG = "BitChord"
 
     /** The subfolder of Music that everything lands in. */
-    const val FOLDER = "ReChord"
+    const val FOLDER = "Spindle"
 
     private val relativePath: String get() = "${Environment.DIRECTORY_MUSIC ?: "Music"}/$FOLDER"
 
@@ -582,7 +582,7 @@ object DownloadStore {
             val rawTree = AppSettings.downloadFolderUri.value
             if (rawTree.isNullOrBlank() || !hasPersistedSafGrant(context, rawTree)) {
                 AppSettings.setDownloadSaveMode(DownloadSaveMode.MUSIC)
-                error("Picked download folder permission was lost — switched back to Music/ReChord. Tap retry to download.")
+                error("Picked download folder permission was lost — switched back to Music/Spindle. Tap retry to download.")
             }
             if (!hasWritableSafPermission(context, rawTree)) {
                 error("Picked download folder is temporarily unavailable (check SD card or folder access) — tap retry when ready.")

@@ -1,4 +1,4 @@
-name: ReChord Check
+name: Spindle Check
 
 on:
   push:

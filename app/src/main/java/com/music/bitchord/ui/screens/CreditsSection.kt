@@ -15,6 +15,12 @@ private val CREDIT_DIVIDER_INSET = 18.dp
 
 private val FOUNDATION_CREDITS = listOf(
     CreditEntry(
+        title = "ReChord",
+        license = "GPL-3.0",
+        description = "Spindle is a renamed, modified version of ReChord by @dabestakoh and contributors. Not affiliated with or endorsed by them.",
+        url = "https://github.com/dabestakoh/ReChord",
+    ),
+    CreditEntry(
         title = "BitChord",
         license = "GPL-3.0",
         description = "Built on BitChord by Kushagra Singh (@kushagrasinghx) and contributors, including the upstream Android TV module by Nithyanantha. ReChord is a modified derivative work maintained in 2026 by @dabestakoh and contributors under GNU GPL-3.0.",
@@ -141,6 +147,12 @@ private val NATIVE_AND_ASSET_CREDITS = listOf(
 
 private val LICENSE_AND_SOURCE_CREDITS = listOf(
     CreditEntry(
+        title = "Spindle Source Code",
+        license = "GPL-3.0",
+        description = "Complete Corresponding Source for this app, freely available on GitHub.",
+        url = "https://github.com/cindyirene3789-cmyk/spindle",
+    ),
+    CreditEntry(
         title = "ReChord Source Code",
         license = "GPL-3.0",
         description = "Complete Corresponding Source freely available on GitHub.",
@@ -173,7 +185,7 @@ internal fun CreditsSection() {
         header = "License & source code",
         entries = LICENSE_AND_SOURCE_CREDITS,
         onOpenUrl = safeOpen,
-        footer = "ReChord is free software licensed under GNU GPL-3.0, provided \"as is\" without warranty of any kind. Not affiliated with YouTube, Google, Spotify, Apple, or Qobuz.",
+        footer = "Spindle, like ReChord, is free software licensed under GNU GPL-3.0, provided \"as is\" without warranty of any kind. Not affiliated with YouTube, Google, Spotify, Apple, or Qobuz.",
     )
 }
 

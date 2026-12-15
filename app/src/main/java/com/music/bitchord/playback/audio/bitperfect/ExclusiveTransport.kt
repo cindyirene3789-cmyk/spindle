@@ -68,7 +68,7 @@ internal class ExclusiveTransport private constructor(
 
     private val failure = AtomicReference<TransportFailure>()
     private val worker = Executors.newSingleThreadScheduledExecutor { task ->
-        Thread(task, "ReChord-AAudio").apply { isDaemon = true }
+        Thread(task, "Spindle-AAudio").apply { isDaemon = true }
     }
     @Volatile private var confirmedFrames = 0L
     private var acceptedFrames = 0L

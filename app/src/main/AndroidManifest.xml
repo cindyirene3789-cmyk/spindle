@@ -254,7 +254,7 @@
             </intent-filter>
 
             <!-- Public Listen Together invites. autoVerify makes a tap open
-                 ReChord directly once the domain publishes its assetlinks
+                 Spindle directly once the domain publishes its assetlinks
                  association for the production signing certificate. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
@@ -277,7 +277,7 @@
             </intent-filter>
 
             <!--
-              Share → ReChord, from YT Music's own share sheet or from
+              Share → Spindle, from YT Music's own share sheet or from
               anywhere a link can be sent. The text is whatever the sending app
               wrote around the URL, so the URL is picked out of it rather than
               parsed whole.

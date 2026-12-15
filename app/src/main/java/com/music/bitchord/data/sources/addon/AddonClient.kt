@@ -93,7 +93,7 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
             }
             if (!manifest.isPlayable) {
                 val declared = manifest.resources.joinToString(", ")
-                throw AddonException("This addon declares $declared — ReChord needs search")
+                throw AddonException("This addon declares $declared — Spindle needs search")
             }
             manifest
         }.recoverCatching { failure ->
@@ -381,7 +381,7 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
                         throw AddonException("Addon server denied access (HTTP ${response.code})")
                     response.code >= 500 -> throw AddonUnavailable("HTTP ${response.code}")
                     response.code != 429 -> throw AddonException("HTTP ${response.code}")
-                    attempt >= MAX_RETRIES -> throw AddonUnavailable("This addon is rate limiting ReChord")
+                    attempt >= MAX_RETRIES -> throw AddonUnavailable("This addon is rate limiting Spindle")
                     else -> retryAfterMs(response.header("Retry-After"), attempt)
                 }
             }
@@ -441,7 +441,7 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
     private fun keyOf(vararg parts: String) = parts.joinToString("|") { "${it.length}:$it" }
 
     companion object {
-        private const val TAG = "ReChord"
+        private const val TAG = "Spindle"
 
         /** The tiers [AddonSource][com.music.bitchord.data.sources.AddonSource] asks in. */
         const val TIER_LOSSLESS = "LOSSLESS"
@@ -535,7 +535,7 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
         private const val BACKOFF_BASE_MS = 500L
         private const val BACKOFF_CAP_MS = 8_000L
 
-        private val USER_AGENT = "ReChord/v${com.music.bitchord.BuildConfig.VERSION_NAME}"
+        private val USER_AGENT = "Spindle/v${com.music.bitchord.BuildConfig.VERSION_NAME}"
 
         /**
          * What [probeSearch] asks for. Deliberately an ordinary word rather

@@ -226,7 +226,7 @@ private fun StationGrid(
 
 /**
  * One named mix, as a station: its artwork blurred down to colour alone, the
- * ReChord mark in the middle, and its name along the foot.
+ * Spindle mark in the middle, and its name along the foot.
  *
  * When dynamic blur is reduced or below API 31 (where [blur] is a no-op), the
  * tiny stretched artwork wash stays without a GPU blur pass and a deeper veil
@@ -517,7 +517,7 @@ private const val TILE_VEIL_FALLBACK_ALPHA = 0.38f
 /** The mark's width against the tile's. */
 private const val TILE_LOGO_FRACTION = 0.42f
 
-/** ReChord's ic_logo viewport is 256 x 256 (square). */
+/** Spindle's ic_logo viewport is 256 x 256 (square). */
 private const val LOGO_ASPECT = 1f
 
 /** One fixed width on every screen; about one and a half Home cards. */

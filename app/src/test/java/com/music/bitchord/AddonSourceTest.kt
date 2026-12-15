@@ -181,7 +181,7 @@ class AddonSourceTest {
         val sent = synchronized(seen) { seen.toList() }
         assertTrue(sent.none { it.getHeader("X-BitChord-Token") != null })
         assertTrue(sent.none { it.getHeader("X-BitChord-Proof") != null })
-        assertTrue(sent.any { it.getHeader("User-Agent")?.startsWith("ReChord/") == true })
+        assertTrue(sent.any { it.getHeader("User-Agent")?.startsWith("Spindle/") == true })
     }
 
     @Test

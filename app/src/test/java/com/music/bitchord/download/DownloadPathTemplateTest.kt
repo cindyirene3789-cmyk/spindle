@@ -222,8 +222,8 @@ class DownloadPathTemplateTest {
             DownloadStore.reservationKey("Artist/Album1", "song.m4a") ==
                 DownloadStore.reservationKey("Artist/Album2", "song.m4a"),
         )
-        assertEquals("Music/ReChord", DownloadStore.mediaStoreRelativePath(""))
-        assertEquals("Music/ReChord/Artist/Album", DownloadStore.mediaStoreRelativePath("Artist/Album"))
+        assertEquals("Music/Spindle", DownloadStore.mediaStoreRelativePath(""))
+        assertEquals("Music/Spindle/Artist/Album", DownloadStore.mediaStoreRelativePath("Artist/Album"))
     }
 
     @Test
@@ -233,10 +233,10 @@ class DownloadPathTemplateTest {
         assertTrue(DownloadStore.isUnsuitableTreeDocumentId("primary:Android/data"))
         assertTrue(DownloadStore.isUnsuitableTreeDocumentId("primary:Android/data/com.example"))
         assertTrue(DownloadStore.isUnsuitableTreeDocumentId("primary:Android/obb"))
-        assertFalse(DownloadStore.isUnsuitableTreeDocumentId("primary:Music/ReChord"))
+        assertFalse(DownloadStore.isUnsuitableTreeDocumentId("primary:Music/Spindle"))
         assertFalse(DownloadStore.isUnsuitableTreeDocumentId("1234-5678:Music"))
 
-        assertEquals("Music/ReChord", DownloadStore.displayNameForTreeDocumentId("primary:Music/ReChord"))
+        assertEquals("Music/Spindle", DownloadStore.displayNameForTreeDocumentId("primary:Music/Spindle"))
         assertEquals("1234-5678/Music", DownloadStore.displayNameForTreeDocumentId("1234-5678:Music"))
     }
 }

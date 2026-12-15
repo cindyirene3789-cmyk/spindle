@@ -156,7 +156,7 @@ enum class ThemeMode(val label: String) {
     SYSTEM("System"), LIGHT("Light"), DARK("Dark"), AMOLED("AMOLED")
 }
 
-/** Whether ReChord holds the screen awake beyond Android's normal display timeout. */
+/** Whether Spindle holds the screen awake beyond Android's normal display timeout. */
 enum class KeepScreenOnMode {
     OFF, NOW_PLAYING, ALWAYS
 }
@@ -378,7 +378,7 @@ object AppSettings {
     val wifiOnlyDownloads = MutableStateFlow(true)
 
     /**
-     * Where new downloads are stored: Music/ReChord (default), a user-picked
+     * Where new downloads are stored: Music/Spindle (default), a user-picked
      * SAF folder, or app-private storage. Offline HLS/DASH packages always stay
      * private regardless of this setting.
      */
@@ -393,7 +393,7 @@ object AppSettings {
     /** Path template for playlist downloads. */
     val downloadPlaylistTemplate = MutableStateFlow(DownloadPathTemplate.DEFAULT_PLAYLIST_TEMPLATE)
 
-    /** Whether downloads go to visible user storage (Music/ReChord or custom folder). */
+    /** Whether downloads go to visible user storage (Music/Spindle or custom folder). */
     val downloadsUseVisibleStorage: Boolean
         get() = downloadSaveMode.value != DownloadSaveMode.PRIVATE
 

@@ -144,7 +144,7 @@ class MediaVolumeTest {
         // Non-zero maxDb (shifted by -3 dB) still yields exact relative attenuation.
         val shifted = FloatArray(steps.size) { if (steps[it].isFinite()) steps[it] - 3f else steps[it] }
         assertEquals(0.1, MediaVolumeCurve.gainFor(0.5f, 10) { shifted[it] }, 1e-6)
-        // Flat or unusable curves fall back to ReChord's software curve.
+        // Flat or unusable curves fall back to Spindle's software curve.
         assertEquals(
             BitPerfectPcm.softwareGain(0.6f),
             MediaVolumeCurve.gainFor(0.6f, 10) { 0f },

@@ -24,7 +24,7 @@ import kotlin.math.pow
  *
  * Persists artist affinities, cooled artists, dismissed Featured seeds, and
  * skipped/disliked videoIds across restarts with natural 14-day half-life decay
- * so ReChord learns from positive and negative actions over time without
+ * so Spindle learns from positive and negative actions over time without
  * leaking signals across accounts or channels.
  */
 object PersistentTasteStore {

@@ -242,7 +242,7 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
                     chain.request().newBuilder()
                         .header(
                             "User-Agent",
-                            "ReChord/${BuildConfig.VERSION_NAME} (Android; +https://github.com/dabestakoh/ReChord)",
+                            "Spindle/${BuildConfig.VERSION_NAME} (Android; +https://github.com/cindyirene3789-cmyk/spindle)",
                         )
                         .build(),
                 )

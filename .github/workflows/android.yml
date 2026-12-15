@@ -1,4 +1,4 @@
-name: ReChord Signed Android Release
+name: Spindle Signed Android Release
 
 on:
   push:
@@ -77,7 +77,7 @@ jobs:
           code="$(sed -nE 's/.*bitchordVersionCode.*= *([0-9]+).*/\1/p' build.gradle.kts | head -n 1)"
           hotfix="$(sed -nE 's/.*bitchordReleaseHotfix.*= *([0-9]+).*/\1/p' build.gradle.kts | head -n 1)"
           [[ "$code" =~ ^[1-9][0-9]*$ ]]
-          title="ReChord $version"
+          title="Spindle $version"
           tag="v$version"
           if [ -n "$hotfix" ]; then
             [[ "$hotfix" =~ ^[1-9][0-9]*$ ]]
@@ -146,7 +146,7 @@ jobs:
               head -n1 | tr '[:upper:]' '[:lower:]' | tr -d ':')"
             if [ "$signer" != "$expected" ]; then echo "::error::Signing mismatch: $apk"; exit 1; fi
             info="$("$tools/aapt" dump badging "$apk")"
-            grep -q "package: name='com.music.rechord' " <<< "$info"
+            grep -q "package: name='com.cindy.spindle' " <<< "$info"
             grep -Fq "versionCode='$RECHORD_VERSION_CODE'" <<< "$info"
             grep -Fq "versionName='$RECHORD_VERSION'" <<< "$info"
             name="$(basename "$apk")"
@@ -157,7 +157,7 @@ jobs:
               *x86*) suffix="_x86" ;;
               *) suffix="" ;;
             esac
-            target="release-assets/ReChord-$RECHORD_TAG$suffix.apk"
+            target="release-assets/Spindle-$RECHORD_TAG$suffix.apk"
             if [ -e "$target" ]; then echo "::error::Duplicate APK asset: $target"; exit 1; fi
             cp "$apk" "$target"
             echo "Verified: $target"
@@ -167,7 +167,7 @@ jobs:
       - name: Upload signed APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ReChord-${{ env.RECHORD_TAG }}-signed
+          name: Spindle-${{ env.RECHORD_TAG }}-signed
           path: release-assets/*
           if-no-files-found: error
           compression-level: 0

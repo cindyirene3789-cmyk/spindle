@@ -32,7 +32,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /**
- * What ReChord asks of Google Drive — list its files, write one, read one,
+ * What Spindle asks of Google Drive — list its files, write one, read one,
  * delete one — as plain REST calls into the hidden `appDataFolder`.
  *
  * Every file is small: a device's manifest, or one month of one device's
@@ -69,7 +69,7 @@ object DriveApi {
 
     open class DriveError(val code: Int, message: String) : IOException(message)
 
-    /** A remote file or listing exceeded ReChord's safety cap (non-retryable). */
+    /** A remote file or listing exceeded Spindle's safety cap (non-retryable). */
     class SizeLimitExceeded(message: String) : DriveError(413, message)
 
     /** One file in the app folder. */

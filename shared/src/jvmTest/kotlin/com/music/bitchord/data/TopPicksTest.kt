@@ -116,7 +116,7 @@ class TopPicksTest {
         val localRelease = ShelfItem("Album 2", "Ann · 2026", null, null, "MPRE2")
         val youtubeRelease = ShelfItem("Album 3", "2026 · Other Artist", null, null, "MPRE3")
         val history = listOf(Song("yt", "Played on YouTube", "Other Artist", null))
-        val device = TopPicks.LocalTaste(songs = listOf(Song("local", "Played on ReChord", "Ann", null)))
+        val device = TopPicks.LocalTaste(songs = listOf(Song("local", "Played on Spindle", "Ann", null)))
 
         assertEquals(
             listOf(youtubeRelease, localRelease, unrelated),

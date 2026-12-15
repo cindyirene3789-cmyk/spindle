@@ -512,7 +512,7 @@ internal fun ArtworkPickerDialog(
 
                         Spacer(Modifier.height(10.dp))
 
-                        // Source filter pills (ReChord monochrome / Liquid Glass style)
+                        // Source filter pills (Spindle monochrome / Liquid Glass style)
                         LazyRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             contentPadding = PaddingValues(end = 4.dp),

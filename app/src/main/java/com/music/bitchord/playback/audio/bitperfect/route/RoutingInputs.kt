@@ -31,7 +31,7 @@ internal data class DeviceSnapshot(
     val isCarProjection: Boolean = false,
 )
 
-/** A USB audio device as ReChord's own driver sees it. */
+/** A USB audio device as Spindle's own driver sees it. */
 internal data class UsbDirectSnapshot(
     val attachment: String,
     val permitted: Boolean,

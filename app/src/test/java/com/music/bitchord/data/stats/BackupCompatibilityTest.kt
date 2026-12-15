@@ -28,7 +28,7 @@ class BackupCompatibilityTest {
         val encoded = Backup.encodeBackup(original)
         val decoded = Backup.decodeBackup(encoded)
 
-        assertEquals("rechord", decoded.app)
+        assertEquals("spindle", decoded.app)
         assertEquals(1, decoded.version)
         assertEquals("SMART", decoded.settings["replaygain_mode"]?.decoded())
         assertEquals(2.5f, decoded.settings["replaygain_preamp_db"]?.decoded())

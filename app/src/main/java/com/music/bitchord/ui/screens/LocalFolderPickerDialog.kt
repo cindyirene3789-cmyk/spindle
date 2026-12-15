@@ -91,7 +91,7 @@ import java.util.Locale
 /**
  * Multi-folder & subfolder picker dialog for Local Music.
  *
- * Styled strictly with ReChord's monochrome glass color roles (`surface`,
+ * Styled strictly with Spindle's monochrome glass color roles (`surface`,
  * `primary`/`onPrimary`, `onSurface`, `onSurfaceVariant`, `outline`) so every
  * element has crisp contrast in Light, Dark, and pure-black AMOLED themes, and
  * adapts to Portrait phones (`360×800dp`), DAP Landscape (`560–720×360dp`),

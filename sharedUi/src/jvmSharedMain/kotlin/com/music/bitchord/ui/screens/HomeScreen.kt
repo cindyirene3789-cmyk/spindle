@@ -794,7 +794,7 @@ private fun HomeTitle(
 /** The wordmark's height against the heading's font size. */
 private const val LOGO_TO_FONT = 0.72f
 
-/** Square ReChord vector resource, shared with the Android launcher artwork. */
+/** Square Spindle vector resource, shared with the Android launcher artwork. */
 private const val LOGO_ASPECT = 1f
 
 /**

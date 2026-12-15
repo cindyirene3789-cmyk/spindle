@@ -1,5 +1,5 @@
-name: ReChord Preview APK
-run-name: ReChord Preview APK · ${{ github.ref_name }} (#${{ github.run_number }})
+name: Spindle Preview APK
+run-name: Spindle Preview APK · ${{ github.ref_name }} (#${{ github.run_number }})
 
 on:
   push:
@@ -139,7 +139,7 @@ jobs:
             exit 1
           fi
           info=$("$TOOLS/aapt" dump badging "${apks[0]}")
-          grep -q "package: name='com.rechord.preview' " <<< "$info"
+          grep -q "package: name='com.cindy.spindle.preview' " <<< "$info"
           version=$(sed -nE 's/^extra\["bitchordVersionName"\] = "([^"]+)"$/\1/p' build.gradle.kts)
           suffix=$(sed -nE 's/^extra\["bitchordBetaSuffix"\] = "([^"]*)"$/\1/p' build.gradle.kts)
           expected_version="${version}${suffix:+-$suffix}"
@@ -149,7 +149,7 @@ jobs:
           fi
           build_date=$(date -u +%Y%m%d)
           mkdir -p preview-assets
-          apk_out="preview-assets/ReChord-Preview-v${expected_version}-b${GITHUB_RUN_NUMBER}-${build_date}-arm64.apk"
+          apk_out="preview-assets/Spindle-Preview-v${expected_version}-b${GITHUB_RUN_NUMBER}-${build_date}-arm64.apk"
           cp "${apks[0]}" "$apk_out"
           echo "apk_path=$apk_out" >> "$GITHUB_OUTPUT"
           echo "Preview signer, package and version verified: $(basename "$apk_out")"

@@ -72,7 +72,7 @@ android {
     defaultConfig {
         // Its own id, so the TV app is a separate install from the phone app
         // rather than an upgrade over it (or under it).
-        applicationId = "com.music.rechord.tv"
+        applicationId = "com.cindy.spindle.tv"
         // 26 keeps reach wide; real-time blur (RenderEffect) kicks in on API 31+,
         // Haze falls back to a translucent scrim below that.
         minSdk = 26
@@ -90,10 +90,10 @@ android {
         // Anonymous active-device telemetry is a phone feature; empty disables pings on TV.
         buildConfigField("String", "STATS_API_URL", "\"\"")
         // The TV APKs share a GitHub release with the phone ones and are told
-        // apart by name (ReChordTV-v1.8.apk, ReChordTV-v1.8_x86_64.apk), so
+        // apart by name (SpindleTV-v1.8.apk, SpindleTV-v1.8_x86_64.apk), so
         // the updater installs the TV app here, never the phone app. See
         // AppUpdateChecker.apkAssetUrl.
-        buildConfigField("String", "UPDATE_APK_PREFIX", "\"ReChordTV-\"")
+        buildConfigField("String", "UPDATE_APK_PREFIX", "\"SpindleTV-\"")
         // Set by the Preview CI to the run number so a tester can tell builds
         // apart; empty for every other build. Not part of versionName.
         buildConfigField("String", "BUILD_NUMBER", "\"${providers.gradleProperty("bitchord.buildNumber").orNull.orEmpty().filter { it.isDigit() }}\"")
@@ -144,12 +144,12 @@ android {
     productFlavors {
         create("dev") {
             dimension = "env"
-            applicationId = "com.rechord.preview.tv"
-            resValue("string", "app_name", "ReChord TV")
+            applicationId = "com.cindy.spindle.preview.tv"
+            resValue("string", "app_name", "Spindle TV")
         }
         create("prod") {
             dimension = "env"
-            resValue("string", "app_name", "ReChord TV")
+            resValue("string", "app_name", "Spindle TV")
         }
     }
 
