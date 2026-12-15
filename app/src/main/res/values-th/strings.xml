@@ -1356,10 +1356,10 @@
     <string name="onboarding_title">เพลงนับล้าน สตรีมบน ReChord</string>
     <string name="onboarding_name_prompt">ให้เราเรียกคุณว่าอะไรดี</string>
     <string name="onboarding_name_hint">ชื่อของคุณ</string>
-    <string name="onboarding_name_footer">เพื่อน ๆ จะเห็นชื่อนี้เมื่อคุณฟังด้วยกัน คุณเปลี่ยนได้ภายหลังในการตั้งค่า</string>
+    <string name="onboarding_name_footer">คุณเปลี่ยนได้ภายหลังในการตั้งค่า</string>
     <string name="onboarding_next">ถัดไป</string>
     <string name="onboarding_connect_title">เชื่อมต่อบัญชี YouTube ของคุณ</string>
-    <string name="onboarding_connect_body">นำคลัง เพลย์ลิสต์ และมิกซ์ของคุณมาด้วย แล้วเริ่มปาร์ตี้ฟังด้วยกันกับเพื่อน ๆ</string>
+    <string name="onboarding_connect_body">นำคลัง เพลย์ลิสต์ และมิกซ์ของคุณมาด้วย</string>
     <string name="onboarding_sign_in_google">ลงชื่อเข้าใช้ด้วย Google</string>
     <string name="onboarding_skip_sign_in">ข้ามการลงชื่อเข้าใช้</string>
     <string name="onboarding_back">กลับ</string>

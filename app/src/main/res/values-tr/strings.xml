@@ -1343,10 +1343,10 @@
     <string name="onboarding_title">Milyonlarca şarkı, ReChord’da akışta</string>
     <string name="onboarding_name_prompt">Size nasıl hitap edelim?</string>
     <string name="onboarding_name_hint">Adınız</string>
-    <string name="onboarding_name_footer">Birlikte Dinle’yi kullandığınızda arkadaşlarınız bunu görür. Daha sonra Ayarlar’dan değiştirebilirsiniz.</string>
+    <string name="onboarding_name_footer">Daha sonra Ayarlar’dan değiştirebilirsiniz.</string>
     <string name="onboarding_next">İleri</string>
     <string name="onboarding_connect_title">YouTube hesabınızı bağlayın</string>
-    <string name="onboarding_connect_body">Kitaplığınızı, çalma listelerinizi ve miksleri yanınızda taşıyın, arkadaşlarınızla Birlikte Dinle oturumu başlatın.</string>
+    <string name="onboarding_connect_body">Kitaplığınızı, çalma listelerinizi ve miksleri yanınızda taşıyın.</string>
     <string name="onboarding_sign_in_google">Google ile giriş yap</string>
     <string name="onboarding_skip_sign_in">Girişi atla</string>
     <string name="onboarding_back">Geri</string>

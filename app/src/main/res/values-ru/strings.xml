@@ -1417,10 +1417,10 @@
     <string name="onboarding_title">Миллионы треков в ReChord</string>
     <string name="onboarding_name_prompt">Как к вам обращаться?</string>
     <string name="onboarding_name_hint">Ваше имя</string>
-    <string name="onboarding_name_footer">Друзья увидят его в режиме «Слушать вместе». Позже вы сможете изменить его в Настройках.</string>
+    <string name="onboarding_name_footer">Позже вы сможете изменить его в Настройках.</string>
     <string name="onboarding_next">Далее</string>
     <string name="onboarding_connect_title">Подключите аккаунт YouTube</string>
-    <string name="onboarding_connect_body">Перенесите свою библиотеку, плейлисты и миксы и устройте сессию «Слушать вместе» с друзьями.</string>
+    <string name="onboarding_connect_body">Перенесите свою библиотеку, плейлисты и миксы.</string>
     <string name="onboarding_sign_in_google">Войти через Google</string>
     <string name="onboarding_skip_sign_in">Пропустить вход</string>
     <string name="onboarding_back">Назад</string>
