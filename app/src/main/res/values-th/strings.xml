@@ -1945,4 +1945,15 @@
     <string name="drive_over_cellular">ซิงค์ผ่านอินเทอร์เน็ตมือถือ</string>
     <string name="drive_over_cellular_subtitle">เมื่อปิด การซิงค์อัตโนมัติจะรอ Wi-Fi</string>
     <string name="radio">วิทยุ</string>
+    <string name="vinyl_share_title">แชร์เป็นแผ่นเสียง</string>
+    <string name="vinyl_share_now_spinning">กำลังเล่น</string>
+    <string name="vinyl_share_facebook_story">สตอรี่ Facebook</string>
+    <string name="vinyl_share_video">แชร์วิดีโอ</string>
+    <string name="vinyl_share_save">บันทึกวิดีโอ</string>
+    <string name="vinyl_share_link">แชร์ลิงก์</string>
+    <string name="vinyl_share_making">กำลังสร้างวิดีโอ…</string>
+    <string name="vinyl_share_failed">สร้างวิดีโอไม่สำเร็จ โปรดลองอีกครั้ง</string>
+    <string name="vinyl_share_no_facebook">ไม่ได้ติดตั้ง Facebook ในโทรศัพท์เครื่องนี้</string>
+    <string name="vinyl_share_saved">บันทึกลงในแกลเลอรีแล้ว</string>
+    <string name="vinyl_share_close">ปิด</string>
 </resources>

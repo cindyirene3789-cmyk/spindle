@@ -1929,4 +1929,15 @@
     <string name="drive_over_cellular">Mobil veriyle eşitle</string>
     <string name="drive_over_cellular_subtitle">Kapalıyken otomatik eşitlemeler Wi-Fi\'ı bekler</string>
     <string name="radio">Radyo</string>
+    <string name="vinyl_share_title">Plak olarak paylaş</string>
+    <string name="vinyl_share_now_spinning">ŞİMDİ ÇALIYOR</string>
+    <string name="vinyl_share_facebook_story">Facebook Hikayesi</string>
+    <string name="vinyl_share_video">Videoyu paylaş</string>
+    <string name="vinyl_share_save">Videoyu kaydet</string>
+    <string name="vinyl_share_link">Bağlantıyı paylaş</string>
+    <string name="vinyl_share_making">Videon hazırlanıyor…</string>
+    <string name="vinyl_share_failed">Video oluşturulamadı. Lütfen tekrar dene.</string>
+    <string name="vinyl_share_no_facebook">Bu telefonda Facebook yüklü değil.</string>
+    <string name="vinyl_share_saved">Galerine kaydedildi</string>
+    <string name="vinyl_share_close">Kapat</string>
 </resources>

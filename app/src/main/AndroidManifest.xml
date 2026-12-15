@@ -76,6 +76,12 @@
             <action android:name="android.intent.action.OPEN_DOCUMENT" />
             <data android:mimeType="*/*" />
         </intent>
+        <!-- The vinyl share's Facebook Story button: Facebook's story intent, and the app itself. -->
+        <intent>
+            <action android:name="com.facebook.stories.ADD_TO_STORY" />
+            <data android:mimeType="video/*" />
+        </intent>
+        <package android:name="com.facebook.katana" />
     </queries>
 
     <application
@@ -160,6 +166,11 @@
                 android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
                 android:resource="@xml/usb_device_filter" />
         </activity>
+
+        <activity
+            android:name=".ui.share.VinylShareActivity"
+            android:exported="false"
+            android:theme="@style/Theme.BitChord" />
 
         <activity
             android:name=".MainActivity"

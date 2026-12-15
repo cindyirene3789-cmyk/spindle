@@ -1850,4 +1850,15 @@
     <string name="drive_over_cellular">Sync over mobile data</string>
     <string name="drive_over_cellular_subtitle">When off, automatic syncs wait for Wi-Fi</string>
     <string name="radio">Radio</string>
+    <string name="vinyl_share_title">Share as vinyl</string>
+    <string name="vinyl_share_now_spinning">NOW SPINNING</string>
+    <string name="vinyl_share_facebook_story">Facebook Story</string>
+    <string name="vinyl_share_video">Share video</string>
+    <string name="vinyl_share_save">Save video</string>
+    <string name="vinyl_share_link">Share link</string>
+    <string name="vinyl_share_making">Making your video…</string>
+    <string name="vinyl_share_failed">We couldn\'t make the video. Please try again.</string>
+    <string name="vinyl_share_no_facebook">Facebook isn\'t installed on this phone.</string>
+    <string name="vinyl_share_saved">Saved to your gallery</string>
+    <string name="vinyl_share_close">Close</string>
 </resources>

@@ -1977,4 +1977,15 @@
     <string name="drive_over_cellular">סנכרון בחבילת גלישה</string>
     <string name="drive_over_cellular_subtitle">כשכבוי, סנכרונים אוטומטיים ממתינים ל-Wi-Fi</string>
     <string name="radio">רדיו</string>
+    <string name="vinyl_share_title">שיתוף כתקליט</string>
+    <string name="vinyl_share_now_spinning">מתנגן עכשיו</string>
+    <string name="vinyl_share_facebook_story">סטורי בפייסבוק</string>
+    <string name="vinyl_share_video">שיתוף סרטון</string>
+    <string name="vinyl_share_save">שמירת סרטון</string>
+    <string name="vinyl_share_link">שיתוף קישור</string>
+    <string name="vinyl_share_making">הסרטון שלך נוצר…</string>
+    <string name="vinyl_share_failed">לא הצלחנו ליצור את הסרטון. אפשר לנסות שוב.</string>
+    <string name="vinyl_share_no_facebook">פייסבוק לא מותקנת בטלפון הזה.</string>
+    <string name="vinyl_share_saved">נשמר בגלריה</string>
+    <string name="vinyl_share_close">סגירה</string>
 </resources>

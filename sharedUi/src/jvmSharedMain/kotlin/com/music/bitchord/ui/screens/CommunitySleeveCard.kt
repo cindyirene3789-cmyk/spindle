@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.layout.ContentScale
@@ -68,6 +69,13 @@ private val VINYL_COLOURS = listOf(
     Color(0xFFE2472E), Color(0xFFE89A2C), Color(0xFF2F6E63), Color(0xFFD9566B),
     Color(0xFF5B4A8A), Color(0xFFC9733A), Color(0xFF3E7A6E), Color(0xFF9E2B3A),
 )
+/**
+ * The vinyl colour for [key] (a playlist's or song's title), as ARGB: the same
+ * key always gets the same colour, here and in the shared vinyl clip.
+ */
+fun vinylColourArgb(key: String): Int =
+    VINYL_COLOURS[Math.floorMod(key.hashCode(), VINYL_COLOURS.size)].toArgb()
+
 private val GROOVE = Color.Black.copy(alpha = 0.16f)
 private val SHEEN = Color.White.copy(alpha = 0.45f)
 private val LABEL = Color(0xFF1A1A1A)
@@ -88,7 +96,7 @@ internal fun CommunitySleeveCard(
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
 ) {
-    val vinyl = VINYL_COLOURS[Math.floorMod(item.title.hashCode(), VINYL_COLOURS.size)]
+    val vinyl = Color(vinylColourArgb(item.title))
     val spinning = isCurrent && isPlaying
     Column(
         modifier = Modifier

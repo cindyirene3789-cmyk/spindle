@@ -1972,4 +1972,15 @@
     <string name="drive_over_cellular">मोबाइल डेटा पर सिंक करें</string>
     <string name="drive_over_cellular_subtitle">बंद होने पर, ऑटो सिंक Wi-Fi का इंतज़ार करते हैं</string>
     <string name="radio">रेडियो</string>
+    <string name="vinyl_share_title">विनाइल के रूप में शेयर करें</string>
+    <string name="vinyl_share_now_spinning">अभी बज रहा है</string>
+    <string name="vinyl_share_facebook_story">Facebook स्टोरी</string>
+    <string name="vinyl_share_video">वीडियो शेयर करें</string>
+    <string name="vinyl_share_save">वीडियो सेव करें</string>
+    <string name="vinyl_share_link">लिंक शेयर करें</string>
+    <string name="vinyl_share_making">आपका वीडियो बन रहा है…</string>
+    <string name="vinyl_share_failed">वीडियो नहीं बन सका। कृपया फिर से कोशिश करें।</string>
+    <string name="vinyl_share_no_facebook">इस फ़ोन पर Facebook इंस्टॉल नहीं है।</string>
+    <string name="vinyl_share_saved">आपकी गैलरी में सेव हो गया</string>
+    <string name="vinyl_share_close">बंद करें</string>
 </resources>

@@ -1939,4 +1939,15 @@
     <string name="drive_over_cellular">使用行動數據同步</string>
     <string name="drive_over_cellular_subtitle">關閉時，自動同步會等待 Wi-Fi</string>
     <string name="radio">電台</string>
+    <string name="vinyl_share_title">以黑膠唱片分享</string>
+    <string name="vinyl_share_now_spinning">正在播放</string>
+    <string name="vinyl_share_facebook_story">Facebook 限時動態</string>
+    <string name="vinyl_share_video">分享影片</string>
+    <string name="vinyl_share_save">儲存影片</string>
+    <string name="vinyl_share_link">分享連結</string>
+    <string name="vinyl_share_making">正在製作影片…</string>
+    <string name="vinyl_share_failed">無法製作影片，請再試一次。</string>
+    <string name="vinyl_share_no_facebook">這支手機未安裝 Facebook。</string>
+    <string name="vinyl_share_saved">已儲存到相簿</string>
+    <string name="vinyl_share_close">關閉</string>
 </resources>

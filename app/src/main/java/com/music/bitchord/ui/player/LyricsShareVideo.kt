@@ -206,6 +206,34 @@ internal suspend fun exportLyricsVideo(
     return if (attempt(withAudio = false)) out else null
 }
 
+/**
+ * A silent video of [backdrop] held for [lengthMs], with [overlay] drawn over
+ * every frame: the plain case of [exportLyricsVideo], for the vinyl clip.
+ * Returns false when the export failed.
+ */
+@androidx.annotation.OptIn(UnstableApi::class)
+internal suspend fun exportOverlayVideo(
+    context: Context,
+    backdrop: File,
+    width: Int,
+    height: Int,
+    lengthMs: Long,
+    overlay: BitmapOverlay,
+    out: File,
+): Boolean {
+    val still = EditedMediaItem.Builder(
+        MediaItem.Builder()
+            .setUri(Uri.fromFile(backdrop))
+            .setMimeType(MimeTypes.IMAGE_PNG)
+            .setImageDurationMs(lengthMs)
+            .build(),
+    )
+        .setFrameRate(FRAME_RATE)
+        .setEffects(Effects(emptyList(), listOf(fit(width, height))))
+        .build()
+    return transform(context, EditedMediaItemSequence.Builder(still).build(), null, overlay, out)
+}
+
 /** Scaled and cropped to fill the card's frame. */
 @androidx.annotation.OptIn(UnstableApi::class)
 private fun fit(width: Int, height: Int) =
@@ -447,9 +475,15 @@ internal fun shareVideoIntent(context: Context, video: File): Intent? = runCatch
 }.getOrNull()
 
 /** Copies [video] into the device's Movies/Spindle, where a gallery will find it. */
-internal suspend fun saveVideoToGallery(context: Context, video: File, label: String): Boolean =
+internal suspend fun saveVideoToGallery(
+    context: Context,
+    video: File,
+    label: String,
+    /** Says which feature made the file, in the gallery. */
+    prefix: String = "spindle-lyrics",
+): Boolean =
     withContext(Dispatchers.IO) {
-        val name = "spindle-lyrics-${label.replace(' ', '-').lowercase(Locale.ROOT)}.mp4"
+        val name = "$prefix-${label.replace(' ', '-').lowercase(Locale.ROOT)}.mp4"
         runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val resolver = context.contentResolver
@@ -489,7 +523,7 @@ internal suspend fun saveVideoToGallery(context: Context, video: File, label: St
         }.getOrDefault(false)
     }
 
-private const val SHARE_FOLDER = "shared"
+internal const val SHARE_FOLDER = "shared"
 private const val VIDEO_FILE_NAME = "lyrics.mp4"
 private const val VIDEO_MIME = "video/mp4"
 
@@ -502,7 +536,7 @@ private const val MAX_SHARE_MS = 60_000L
 /** Shorter than this and a "line" is a stamp glitch, not something sung. */
 private const val MIN_LINE_MS = 300L
 
-private const val FRAME_RATE = 30
+internal const val FRAME_RATE = 30
 private const val BACKDROP_FILE_NAME = "lyrics-backdrop.png"
 private const val TAG = "LyricsShareVideo"
 private const val MAX_REPEATS = 6

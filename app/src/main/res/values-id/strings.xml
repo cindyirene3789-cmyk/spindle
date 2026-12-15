@@ -1939,4 +1939,15 @@
     <string name="drive_over_cellular">Sinkronkan lewat data seluler</string>
     <string name="drive_over_cellular_subtitle">Jika nonaktif, sinkronisasi otomatis menunggu Wi-Fi</string>
     <string name="radio">Radio</string>
+    <string name="vinyl_share_title">Bagikan sebagai vinyl</string>
+    <string name="vinyl_share_now_spinning">SEDANG DIPUTAR</string>
+    <string name="vinyl_share_facebook_story">Cerita Facebook</string>
+    <string name="vinyl_share_video">Bagikan video</string>
+    <string name="vinyl_share_save">Simpan video</string>
+    <string name="vinyl_share_link">Bagikan link</string>
+    <string name="vinyl_share_making">Membuat videomu…</string>
+    <string name="vinyl_share_failed">Video tidak bisa dibuat. Coba lagi.</string>
+    <string name="vinyl_share_no_facebook">Facebook tidak terpasang di ponsel ini.</string>
+    <string name="vinyl_share_saved">Tersimpan di galeri</string>
+    <string name="vinyl_share_close">Tutup</string>
 </resources>

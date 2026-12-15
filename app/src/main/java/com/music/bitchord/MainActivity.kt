@@ -4550,12 +4550,9 @@ private fun BitChordApp(
                     albumName = heldSong.albumName ?: extra.albumName,
                 )
             } ?: heldSong
+            // The song as a spinning vinyl clip, with the plain link as one more choice there.
             val share: () -> Unit = {
-                val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, "https://music.youtube.com/watch?v=${song.videoId}")
-                }
-                context.startActivity(Intent.createChooser(sendIntent, song.title))
+                com.music.bitchord.ui.share.VinylShareActivity.start(context, song)
                 songActions = null
             }
             // Navigating has to take the player down with the sheet, or the

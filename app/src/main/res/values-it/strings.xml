@@ -1911,4 +1911,15 @@
     <string name="drive_over_cellular">Sincronizza con dati mobili</string>
     <string name="drive_over_cellular_subtitle">Se disattivato, le sincronizzazioni automatiche attendono il Wi-Fi</string>
     <string name="radio">Radio</string>
+    <string name="vinyl_share_title">Condividi come vinile</string>
+    <string name="vinyl_share_now_spinning">IN RIPRODUZIONE</string>
+    <string name="vinyl_share_facebook_story">Storia di Facebook</string>
+    <string name="vinyl_share_video">Condividi video</string>
+    <string name="vinyl_share_save">Salva video</string>
+    <string name="vinyl_share_link">Condividi link</string>
+    <string name="vinyl_share_making">Creazione del video…</string>
+    <string name="vinyl_share_failed">Non è stato possibile creare il video. Riprova.</string>
+    <string name="vinyl_share_no_facebook">Facebook non è installato su questo telefono.</string>
+    <string name="vinyl_share_saved">Salvato nella galleria</string>
+    <string name="vinyl_share_close">Chiudi</string>
 </resources>

@@ -1879,4 +1879,15 @@
     <string name="drive_over_cellular">Đồng bộ qua dữ liệu di động</string>
     <string name="drive_over_cellular_subtitle">Khi tắt, đồng bộ tự động sẽ chờ Wi-Fi</string>
     <string name="radio">Radio</string>
+    <string name="vinyl_share_title">Chia sẻ dạng đĩa than</string>
+    <string name="vinyl_share_now_spinning">ĐANG PHÁT</string>
+    <string name="vinyl_share_facebook_story">Tin trên Facebook</string>
+    <string name="vinyl_share_video">Chia sẻ video</string>
+    <string name="vinyl_share_save">Lưu video</string>
+    <string name="vinyl_share_link">Chia sẻ liên kết</string>
+    <string name="vinyl_share_making">Đang tạo video…</string>
+    <string name="vinyl_share_failed">Không thể tạo video. Vui lòng thử lại.</string>
+    <string name="vinyl_share_no_facebook">Facebook chưa được cài trên điện thoại này.</string>
+    <string name="vinyl_share_saved">Đã lưu vào thư viện</string>
+    <string name="vinyl_share_close">Đóng</string>
 </resources>

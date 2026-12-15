@@ -2024,4 +2024,15 @@
     <string name="drive_over_cellular">Синхронизировать по мобильной сети</string>
     <string name="drive_over_cellular_subtitle">Если выключено, автосинхронизация ждёт Wi-Fi</string>
     <string name="radio">Радио</string>
+    <string name="vinyl_share_title">Поделиться как пластинкой</string>
+    <string name="vinyl_share_now_spinning">СЕЙЧАС ИГРАЕТ</string>
+    <string name="vinyl_share_facebook_story">История в Facebook</string>
+    <string name="vinyl_share_video">Поделиться видео</string>
+    <string name="vinyl_share_save">Сохранить видео</string>
+    <string name="vinyl_share_link">Поделиться ссылкой</string>
+    <string name="vinyl_share_making">Создаём видео…</string>
+    <string name="vinyl_share_failed">Не удалось создать видео. Попробуйте ещё раз.</string>
+    <string name="vinyl_share_no_facebook">Facebook не установлен на этом телефоне.</string>
+    <string name="vinyl_share_saved">Сохранено в галерее</string>
+    <string name="vinyl_share_close">Закрыть</string>
 </resources>

@@ -54,6 +54,15 @@ val listenTogetherServer: String = (
  * signing key. Spindle has no such project yet, so the row stays hidden and the
  * phone never asks; set GOOGLE_DRIVE_BACKUP=true once the project exists.
  */
+/*
+ * Facebook's "Share to Story" only takes a clip from an app registered with Meta,
+ * named by its App ID (public, not a secret). Without one the vinyl share's
+ * Facebook Story button opens Facebook's ordinary share screen instead.
+ */
+val facebookAppId: String = (
+    localProps.getProperty("FACEBOOK_APP_ID") ?: System.getenv("FACEBOOK_APP_ID") ?: ""
+).trim().filter { it.isDigit() }
+
 val googleDriveBackup: Boolean = (
     localProps.getProperty("GOOGLE_DRIVE_BACKUP") ?: System.getenv("GOOGLE_DRIVE_BACKUP") ?: ""
     ).trim().equals("true", ignoreCase = true)
@@ -83,6 +92,7 @@ android {
             "\"${listenTogetherServer.replace("\\", "\\\\").replace("\"", "\\\"")}\"",
         )
         buildConfigField("boolean", "GOOGLE_DRIVE_BACKUP", googleDriveBackup.toString())
+        buildConfigField("String", "FACEBOOK_APP_ID", "\"$facebookAppId\"")
         // Anonymous active-device telemetry endpoint base URL. Empty disables pings. See AppTelemetry.
         val statsApiUrl = (
             localProps.getProperty("STATS_API_URL")?.takeIf { it.isNotBlank() }

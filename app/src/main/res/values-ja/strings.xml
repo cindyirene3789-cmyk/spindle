@@ -1940,4 +1940,15 @@
     <string name="drive_over_cellular">モバイルデータで同期</string>
     <string name="drive_over_cellular_subtitle">オフの場合、自動同期は Wi-Fi 接続を待ちます</string>
     <string name="radio">ラジオ</string>
+    <string name="vinyl_share_title">レコードとして共有</string>
+    <string name="vinyl_share_now_spinning">再生中</string>
+    <string name="vinyl_share_facebook_story">Facebookストーリーズ</string>
+    <string name="vinyl_share_video">動画を共有</string>
+    <string name="vinyl_share_save">動画を保存</string>
+    <string name="vinyl_share_link">リンクを共有</string>
+    <string name="vinyl_share_making">動画を作成しています…</string>
+    <string name="vinyl_share_failed">動画を作成できませんでした。もう一度お試しください。</string>
+    <string name="vinyl_share_no_facebook">このスマートフォンにFacebookがインストールされていません。</string>
+    <string name="vinyl_share_saved">ギャラリーに保存しました</string>
+    <string name="vinyl_share_close">閉じる</string>
 </resources>

@@ -1973,4 +1973,15 @@
     <string name="drive_over_cellular">Synchroniser via les données mobiles</string>
     <string name="drive_over_cellular_subtitle">Désactivé, les synchronisations automatiques attendent le Wi-Fi</string>
     <string name="radio">Radio</string>
+    <string name="vinyl_share_title">Partager en vinyle</string>
+    <string name="vinyl_share_now_spinning">EN LECTURE</string>
+    <string name="vinyl_share_facebook_story">Story Facebook</string>
+    <string name="vinyl_share_video">Partager la vidéo</string>
+    <string name="vinyl_share_save">Enregistrer la vidéo</string>
+    <string name="vinyl_share_link">Partager le lien</string>
+    <string name="vinyl_share_making">Création de ta vidéo…</string>
+    <string name="vinyl_share_failed">Impossible de créer la vidéo. Réessaie.</string>
+    <string name="vinyl_share_no_facebook">Facebook n\'est pas installé sur ce téléphone.</string>
+    <string name="vinyl_share_saved">Enregistrée dans ta galerie</string>
+    <string name="vinyl_share_close">Fermer</string>
 </resources>

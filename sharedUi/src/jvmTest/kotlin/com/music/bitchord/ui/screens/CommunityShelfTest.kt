@@ -1,6 +1,7 @@
 package com.music.bitchord.ui.screens
 
 import com.music.bitchord.data.model.HomeShelf
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -25,5 +26,11 @@ class CommunityShelfTest {
         assertFalse(HomeShelf(title = "Quick picks", items = emptyList()).isCommunityShelf())
         assertFalse(HomeShelf(title = "Featured playlists for you", items = emptyList()).isCommunityShelf())
         assertFalse(HomeShelf(title = "Community", items = emptyList()).isCommunityShelf())
+    }
+
+    @Test
+    fun aTitleAlwaysGetsTheSameVinylColour() {
+        assertEquals(vinylColourArgb("Christmas Hits"), vinylColourArgb("Christmas Hits"))
+        assertEquals(0xFF, vinylColourArgb("Any title") ushr 24)
     }
 }

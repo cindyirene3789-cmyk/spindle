@@ -2030,4 +2030,15 @@
     <string name="drive_over_cellular">Synchronizuj przez dane komórkowe</string>
     <string name="drive_over_cellular_subtitle">Gdy wyłączone, automatyczne synchronizacje czekają na Wi-Fi</string>
     <string name="radio">Radio</string>
+    <string name="vinyl_share_title">Udostępnij jako winyl</string>
+    <string name="vinyl_share_now_spinning">TERAZ GRA</string>
+    <string name="vinyl_share_facebook_story">Relacja na Facebooku</string>
+    <string name="vinyl_share_video">Udostępnij wideo</string>
+    <string name="vinyl_share_save">Zapisz wideo</string>
+    <string name="vinyl_share_link">Udostępnij link</string>
+    <string name="vinyl_share_making">Tworzenie wideo…</string>
+    <string name="vinyl_share_failed">Nie udało się utworzyć wideo. Spróbuj ponownie.</string>
+    <string name="vinyl_share_no_facebook">Facebook nie jest zainstalowany na tym telefonie.</string>
+    <string name="vinyl_share_saved">Zapisano w galerii</string>
+    <string name="vinyl_share_close">Zamknij</string>
 </resources>
