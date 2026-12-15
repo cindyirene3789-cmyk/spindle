@@ -89,6 +89,8 @@ android {
         )
         // Anonymous active-device telemetry is a phone feature; empty disables pings on TV.
         buildConfigField("String", "STATS_API_URL", "\"\"")
+        // Settings code shared with the phone reads this; Drive backup stays off here too.
+        buildConfigField("boolean", "GOOGLE_DRIVE_BACKUP", "false")
         // The TV APKs share a GitHub release with the phone ones and are told
         // apart by name (SpindleTV-v1.8.apk, SpindleTV-v1.8_x86_64.apk), so
         // the updater installs the TV app here, never the phone app. See
