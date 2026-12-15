@@ -48,6 +48,16 @@ val listenTogetherServer: String = (
         ?: ""
     ).trim().trimEnd('/')
 
+/*
+ * Google Drive backup signs in through Google Play services, which only grants a
+ * token to an app registered in a Google Cloud project with this package name and
+ * signing key. Spindle has no such project yet, so the row stays hidden and the
+ * phone never asks; set GOOGLE_DRIVE_BACKUP=true once the project exists.
+ */
+val googleDriveBackup: Boolean = (
+    localProps.getProperty("GOOGLE_DRIVE_BACKUP") ?: System.getenv("GOOGLE_DRIVE_BACKUP") ?: ""
+    ).trim().equals("true", ignoreCase = true)
+
 // See the root build.gradle.kts: one version for the phone and its watch app.
 val betaSuffix = rootProject.extra["bitchordBetaSuffix"] as String
 
@@ -72,6 +82,7 @@ android {
             "LISTEN_TOGETHER_SERVER",
             "\"${listenTogetherServer.replace("\\", "\\\\").replace("\"", "\\\"")}\"",
         )
+        buildConfigField("boolean", "GOOGLE_DRIVE_BACKUP", googleDriveBackup.toString())
         // Anonymous active-device telemetry endpoint base URL. Empty disables pings. See AppTelemetry.
         val statsApiUrl = (
             localProps.getProperty("STATS_API_URL")?.takeIf { it.isNotBlank() }

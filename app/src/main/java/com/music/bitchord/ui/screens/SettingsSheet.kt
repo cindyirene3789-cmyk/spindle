@@ -615,7 +615,6 @@ fun SettingsScreen(
                     }
                 }
             }
-            SupportDeveloperGroup(search)
         }
 
         // Its own group rather than rows bolted onto the two above, because a
@@ -2081,7 +2080,7 @@ fun SettingsScreen(
                 )
             }
             val driveBackupTitle = stringResource(R.string.drive_backup_title)
-            row(driveBackupTitle, "backup", "restore", "google", "drive", "cloud", "sync") {
+            if (com.music.bitchord.BuildConfig.GOOGLE_DRIVE_BACKUP) row(driveBackupTitle, "backup", "restore", "google", "drive", "cloud", "sync") {
                 DriveBackupSettingsRow(title = driveBackupTitle, onClick = onDriveBackup)
             }
             val resetStatsTitle = stringResource(R.string.reset_listening_stats)
@@ -3893,7 +3892,6 @@ private fun SettingsCategoryList(localOnly: Boolean = false, onOpen: (SettingsCa
     }
 }
 
-private const val SUPPORT_DEVELOPER_URL = "https://buymeacoffee.com/dabestakoh"
 private const val REPO_URL = "https://github.com/cindyirene3789-cmyk/spindle"
 private const val LICENSE_URL = "$REPO_URL/blob/main/LICENSE"
 private const val NOTICE_URL = "$REPO_URL/blob/main/NOTICE"
@@ -3941,22 +3939,6 @@ private fun CreditsSearchGroup(search: SettingsSearch, onOpenSection: (SettingsC
                 icon = SfIcons.Groups,
                 title = creditsTitle,
                 onClick = { onOpenSection(SettingsCategory.CREDITS) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun SupportDeveloperGroup(search: SettingsSearch) {
-    val uriHandler = LocalUriHandler.current
-    SearchableSettingsGroup(search) {
-        val title = stringResource(R.string.support_developer)
-        row(title, "support", "developer", "coffee", "buy me a coffee", "donate", "tip") {
-            SettingsRow(
-                icon = SfIcons.Heart,
-                title = title,
-                subtitle = stringResource(R.string.support_developer_subtitle),
-                onClick = { runCatching { uriHandler.openUri(SUPPORT_DEVELOPER_URL) } },
             )
         }
     }
