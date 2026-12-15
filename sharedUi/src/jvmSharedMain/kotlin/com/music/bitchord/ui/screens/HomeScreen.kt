@@ -1029,7 +1029,7 @@ internal fun Shelf(
     Column(Modifier.padding(bottom = 26.dp)) {
         SectionHeader(shelf.title, shelf.subtitle)
         val isCurrentItem = remember(shelf.items, currentSong) { shelf.items.playingItemMatcher(currentSong) }
-        val sleeves = remember(shelf.title, shelf.subtitle) { shelf.isCommunityShelf() }
+        val sleeves = remember(shelf.title, shelf.subtitle, shelf.items) { shelf.drawsSleeves() }
         // Prefer a stable catalogue identity. Fall back to the original position
         // only when a shelf actually repeats the same item identifier.
         val cardKeys = remember(shelf.items) {

@@ -1956,4 +1956,5 @@
     <string name="vinyl_share_no_facebook">ไม่ได้ติดตั้ง Facebook ในโทรศัพท์เครื่องนี้</string>
     <string name="vinyl_share_saved">บันทึกลงในแกลเลอรีแล้ว</string>
     <string name="vinyl_share_close">ปิด</string>
+    <string name="vinyl_share_colour">สีแผ่นเสียง %1$d จาก %2$d</string>
 </resources>

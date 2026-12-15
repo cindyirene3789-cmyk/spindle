@@ -1950,4 +1950,5 @@
     <string name="vinyl_share_no_facebook">Facebook tidak terpasang di ponsel ini.</string>
     <string name="vinyl_share_saved">Tersimpan di galeri</string>
     <string name="vinyl_share_close">Tutup</string>
+    <string name="vinyl_share_colour">Warna piringan %1$d dari %2$d</string>
 </resources>

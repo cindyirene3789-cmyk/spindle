@@ -1988,4 +1988,5 @@
     <string name="vinyl_share_no_facebook">פייסבוק לא מותקנת בטלפון הזה.</string>
     <string name="vinyl_share_saved">נשמר בגלריה</string>
     <string name="vinyl_share_close">סגירה</string>
+    <string name="vinyl_share_colour">צבע התקליט %1$d מתוך %2$d</string>
 </resources>

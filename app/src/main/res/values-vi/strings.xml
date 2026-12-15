@@ -1890,4 +1890,5 @@
     <string name="vinyl_share_no_facebook">Facebook chưa được cài trên điện thoại này.</string>
     <string name="vinyl_share_saved">Đã lưu vào thư viện</string>
     <string name="vinyl_share_close">Đóng</string>
+    <string name="vinyl_share_colour">Màu đĩa %1$d trên %2$d</string>
 </resources>

@@ -1988,4 +1988,5 @@
     <string name="vinyl_share_no_facebook">O Facebook não está instalado neste telefone.</string>
     <string name="vinyl_share_saved">Salvo na sua galeria</string>
     <string name="vinyl_share_close">Fechar</string>
+    <string name="vinyl_share_colour">Cor do disco %1$d de %2$d</string>
 </resources>

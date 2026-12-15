@@ -25,6 +25,21 @@ class HomeSectionsTest {
     }
 
     @Test
+    fun homeLeavesOutBollywoodCardsAndTheIndianMusicShelf() {
+        fun playlist(title: String, subtitle: String = "") = ShelfItem(title, subtitle, null, null, "VL$title")
+        val feed = listOf(
+            HomeShelf("Indian Music", listOf(playlist("Lo-fi Hindi"), playlist("Desi Hits"))),
+            HomeShelf("Bollywood party", listOf(playlist("90s Bollywood Dance"), playlist("00s Bollywood Romance"))),
+            HomeShelf("Hits of 2026", listOf(playlist("Pop Hits 2026"), playlist("10s BOLLYWOOD Dance"), playlist("R&B Hits"))),
+            HomeShelf("Mix", listOf(playlist("Chill", "Pritam, Bollywood Classics"), playlist("Jazz"), playlist("Soul"))),
+        )
+        val arranged = HomeSections.arrange(feed, emptyMap())
+        assertEquals(listOf("Hits of 2026", "Mix"), arranged.map { it.title })
+        assertEquals(listOf("Pop Hits 2026", "R&B Hits"), arranged[0].items.map { it.title })
+        assertEquals(listOf("Jazz", "Soul"), arranged[1].items.map { it.title })
+    }
+
+    @Test
     fun homeFiltersRetiredShelvesAndOrdersDiscoveryBeforeLibrary() {
         val titles = listOf(
             "From the community", "Listen again", "TOMORROW X TOGETHER - PERFECT STORM",

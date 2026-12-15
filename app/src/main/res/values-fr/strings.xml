@@ -1984,4 +1984,5 @@
     <string name="vinyl_share_no_facebook">Facebook n\'est pas installé sur ce téléphone.</string>
     <string name="vinyl_share_saved">Enregistrée dans ta galerie</string>
     <string name="vinyl_share_close">Fermer</string>
+    <string name="vinyl_share_colour">Couleur du disque %1$d sur %2$d</string>
 </resources>

@@ -1830,4 +1830,5 @@
     <string name="vinyl_share_no_facebook">이 휴대전화에 Facebook이 설치되어 있지 않습니다.</string>
     <string name="vinyl_share_saved">갤러리에 저장됨</string>
     <string name="vinyl_share_close">닫기</string>
+    <string name="vinyl_share_colour">레코드 색상 %1$d/%2$d</string>
 </resources>

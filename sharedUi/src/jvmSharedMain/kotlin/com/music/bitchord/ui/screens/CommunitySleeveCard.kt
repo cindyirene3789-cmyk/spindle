@@ -64,6 +64,17 @@ internal fun HomeShelf.isCommunityShelf(): Boolean =
     title.trim().lowercase() in COMMUNITY_SHELF_TITLES ||
         subtitle.trim().lowercase() in COMMUNITY_SHELF_SUBTITLES
 
+/**
+ * Whether every card on this shelf is a playlist (YouTube's "VL" browse ids), such as
+ * the seasonal and curated playlist shelves, whose titles and straplines change
+ * with the season. These are drawn as record sleeves too.
+ */
+internal fun HomeShelf.isPlaylistShelf(): Boolean =
+    items.size >= 2 && items.all { it.videoId == null && it.browseId?.startsWith("VL") == true }
+
+/** Whether Spindle draws this shelf's cards as record sleeves. */
+internal fun HomeShelf.drawsSleeves(): Boolean = isCommunityShelf() || isPlaylistShelf()
+
 /** Coloured vinyl, from the same Ember set as the mood cards. */
 private val VINYL_COLOURS = listOf(
     Color(0xFFE2472E), Color(0xFFE89A2C), Color(0xFF2F6E63), Color(0xFFD9566B),
@@ -75,6 +86,9 @@ private val VINYL_COLOURS = listOf(
  */
 fun vinylColourArgb(key: String): Int =
     VINYL_COLOURS[Math.floorMod(key.hashCode(), VINYL_COLOURS.size)].toArgb()
+
+/** Every vinyl colour, as ARGB, in order: the choices the vinyl clip offers. */
+val vinylColourChoices: List<Int> = VINYL_COLOURS.map { it.toArgb() }
 
 private val GROOVE = Color.Black.copy(alpha = 0.16f)
 private val SHEEN = Color.White.copy(alpha = 0.45f)

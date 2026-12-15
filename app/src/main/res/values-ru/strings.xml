@@ -2035,4 +2035,5 @@
     <string name="vinyl_share_no_facebook">Facebook не установлен на этом телефоне.</string>
     <string name="vinyl_share_saved">Сохранено в галерее</string>
     <string name="vinyl_share_close">Закрыть</string>
+    <string name="vinyl_share_colour">Цвет пластинки %1$d из %2$d</string>
 </resources>

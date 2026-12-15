@@ -30,7 +30,23 @@ object HomeSections {
         "music videos", "new music videos", "albums & singles", "new albums & singles",
         "albums and singles", "new albums and singles", "new releases", "bản phát hành mới", "最新リリース",
         "video âm nhạc", "video âm nhạc mới", "ミュージック ビデオ", "新しいミュージック ビデオ",
+        "indian music",
     )
+
+    /** Words that keep a card off Home: Spindle shows no Bollywood playlists or tracks. */
+    private val unwantedWords = listOf("bollywood", "बॉलीवुड")
+
+    private fun unwanted(item: ShelfItem): Boolean {
+        val text = (item.title + " " + item.subtitle).lowercase()
+        return unwantedWords.any { it in text }
+    }
+
+    /** The shelf without its unwanted cards, or null when that leaves a shelf that had cards empty. */
+    private fun withoutUnwanted(shelf: HomeShelf): HomeShelf? {
+        if (shelf.items.none(::unwanted)) return shelf
+        val kept = shelf.items.filterNot(::unwanted)
+        return if (kept.isEmpty()) null else shelf.copy(items = kept)
+    }
 
     fun removed(title: String): Boolean {
         val normalized = title.trim().lowercase()
@@ -70,7 +86,7 @@ object HomeSections {
     }
 
     fun arrange(feed: List<HomeShelf>, overrides: Map<String, Boolean>): List<HomeShelf> =
-        feed.filter { isRecurring(it) && visible(key(it), overrides) }.sortedBy {
+        feed.mapNotNull(::withoutUnwanted).filter { isRecurring(it) && visible(key(it), overrides) }.sortedBy {
             editorialOrder.indexOf(key(it)).takeIf { rank -> rank >= 0 } ?: editorialOrder.size
         }
 

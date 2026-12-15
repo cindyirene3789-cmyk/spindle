@@ -1922,4 +1922,5 @@
     <string name="vinyl_share_no_facebook">Facebook non è installato su questo telefono.</string>
     <string name="vinyl_share_saved">Salvato nella galleria</string>
     <string name="vinyl_share_close">Chiudi</string>
+    <string name="vinyl_share_colour">Colore del disco %1$d di %2$d</string>
 </resources>

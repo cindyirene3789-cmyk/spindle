@@ -1950,4 +1950,5 @@
     <string name="vinyl_share_no_facebook">這支手機未安裝 Facebook。</string>
     <string name="vinyl_share_saved">已儲存到相簿</string>
     <string name="vinyl_share_close">關閉</string>
+    <string name="vinyl_share_colour">唱片顏色 %1$d／%2$d</string>
 </resources>

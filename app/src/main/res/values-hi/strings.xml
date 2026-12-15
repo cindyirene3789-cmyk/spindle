@@ -1983,4 +1983,5 @@
     <string name="vinyl_share_no_facebook">इस फ़ोन पर Facebook इंस्टॉल नहीं है।</string>
     <string name="vinyl_share_saved">आपकी गैलरी में सेव हो गया</string>
     <string name="vinyl_share_close">बंद करें</string>
+    <string name="vinyl_share_colour">रिकॉर्ड का रंग %2$d में से %1$d</string>
 </resources>

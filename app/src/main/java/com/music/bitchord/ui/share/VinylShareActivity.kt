@@ -12,6 +12,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +46,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -58,8 +62,12 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import com.music.bitchord.BuildConfig
@@ -68,6 +76,7 @@ import com.music.bitchord.data.model.Song
 import com.music.bitchord.ui.player.saveVideoToGallery
 import com.music.bitchord.ui.player.shareVideoIntent
 import com.music.bitchord.ui.screens.vinylColourArgb
+import com.music.bitchord.ui.screens.vinylColourChoices
 import java.io.File
 import kotlinx.coroutines.launch
 
@@ -130,13 +139,22 @@ private fun VinylShareScreen(song: SharedSong, onClose: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val eyebrow = stringResource(R.string.vinyl_share_now_spinning)
-    val painter by produceState<VinylFramePainter?>(null, song) {
-        value = vinylPainter(context, song.title, song.artist, eyebrow, song.coverUrl)
-    }
+    // The song's own colour to start with; the listener can pick another below the preview.
+    var accent by remember(song.title) { mutableIntStateOf(vinylColourArgb(song.title)) }
     var video by remember { mutableStateOf<File?>(null) }
     var busy by remember { mutableStateOf<Busy?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
-    val accent = remember(song.title) { vinylColourArgb(song.title) }
+    // The cover is loaded once; only the drawing is redone for a new colour, and
+    // the old one stays on screen until the new one is ready.
+    val cover by produceState<CoverState>(CoverState.Loading, song) {
+        value = CoverState.Ready(loadVinylCover(context, song.coverUrl))
+    }
+    val painter by produceState<VinylFramePainter?>(null, cover, accent) {
+        val loaded = cover as? CoverState.Ready ?: return@produceState
+        value = vinylPainter(context, VinylCard(song.title, song.artist, eyebrow, loaded.bitmap, accent))
+    }
+    // The buttons wait for the drawing in the chosen colour, so the clip is never the old one.
+    val ready = painter?.card?.colour == accent && busy == null
     val onAccent = if (ColorUtils.calculateLuminance(accent) > 0.45) Color.Black else Color.White
     val storyLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
 
@@ -148,7 +166,7 @@ private fun VinylShareScreen(song: SharedSong, onClose: () -> Unit) {
     // Made once, on the first button that needs it, and reused after.
     fun withVideo(action: Busy, use: suspend (File) -> Unit) {
         val drawn = painter ?: return
-        if (busy != null) return
+        if (busy != null || drawn.card.colour != accent) return
         busy = action
         message = null
         scope.launch {
@@ -196,22 +214,40 @@ private fun VinylShareScreen(song: SharedSong, onClose: () -> Unit) {
                 VinylPreview(current)
             }
         }
-        Spacer(Modifier.height(12.dp))
-        Text(
-            text = message ?: if (busy != null) stringResource(R.string.vinyl_share_making) else " ",
-            style = MaterialTheme.typography.bodyMedium,
-            color = Color.White.copy(alpha = 0.75f),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
+        Spacer(Modifier.height(14.dp))
+        ColourChoices(
+            selected = accent,
+            enabled = busy == null,
+            onPick = { picked ->
+                if (picked != accent) {
+                    accent = picked
+                    // The clip already made is in the old colour.
+                    video = null
+                    message = null
+                }
+            },
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(6.dp))
+        // A fixed slot, so a message coming or going never moves the buttons below.
+        Box(Modifier.fillMaxWidth().height(40.dp), contentAlignment = Alignment.Center) {
+            Text(
+                text = message ?: if (busy != null) stringResource(R.string.vinyl_share_making) else "",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.75f),
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        Spacer(Modifier.height(6.dp))
         ShareButton(
             label = stringResource(R.string.vinyl_share_facebook_story),
             icon = Icons.Rounded.AddCircle,
             container = Color(accent),
             content = onAccent,
             working = busy == Busy.FACEBOOK,
-            enabled = painter != null && busy == null,
+            enabled = ready,
             modifier = Modifier.fillMaxWidth(),
         ) {
             withVideo(Busy.FACEBOOK) { file ->
@@ -241,7 +277,7 @@ private fun VinylShareScreen(song: SharedSong, onClose: () -> Unit) {
                 container = Color.White.copy(alpha = 0.12f),
                 content = Color.White,
                 working = busy == Busy.SHARE,
-                enabled = painter != null && busy == null,
+                enabled = ready,
                 modifier = Modifier.weight(1f),
             ) {
                 withVideo(Busy.SHARE) { file ->
@@ -255,7 +291,7 @@ private fun VinylShareScreen(song: SharedSong, onClose: () -> Unit) {
                 container = Color.White.copy(alpha = 0.12f),
                 content = Color.White,
                 working = busy == Busy.SAVE,
-                enabled = painter != null && busy == null,
+                enabled = ready,
                 modifier = Modifier.weight(1f),
             ) {
                 withVideo(Busy.SAVE) { file ->
@@ -273,6 +309,36 @@ private fun VinylShareScreen(song: SharedSong, onClose: () -> Unit) {
                 Text(stringResource(R.string.vinyl_share_link), color = Color.White.copy(alpha = 0.8f))
             }
         } ?: Spacer(Modifier.height(16.dp))
+    }
+}
+
+private sealed interface CoverState {
+    data object Loading : CoverState
+    class Ready(val bitmap: android.graphics.Bitmap?) : CoverState
+}
+
+/** The record colours, one tap each; the chosen one is ringed. */
+@Composable
+private fun ColourChoices(selected: Int, enabled: Boolean, onPick: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        vinylColourChoices.forEachIndexed { index, colour ->
+            val chosen = colour == selected
+            val label = stringResource(R.string.vinyl_share_colour, index + 1, vinylColourChoices.size)
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .border(2.dp, if (chosen) Color.White else Color.Transparent, CircleShape)
+                    .padding(3.dp)
+                    .clip(CircleShape)
+                    .background(Color(colour).copy(alpha = if (enabled) 1f else 0.5f))
+                    .selectable(selected = chosen, enabled = enabled, role = Role.RadioButton) { onPick(colour) }
+                    .semantics { contentDescription = label },
+            )
+        }
     }
 }
 

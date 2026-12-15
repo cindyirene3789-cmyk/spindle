@@ -23,7 +23,6 @@ import com.music.bitchord.ui.replay.Fonts
 import com.music.bitchord.ui.replay.drawLogo
 import com.music.bitchord.ui.replay.ellipsised
 import com.music.bitchord.ui.replay.loadBitmap
-import com.music.bitchord.ui.screens.vinylColourArgb
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -49,6 +48,8 @@ internal class VinylCard(
     /** The line above the record, already in the listener's language. */
     val eyebrow: String,
     val cover: Bitmap?,
+    /** The record's colour, as ARGB: the background's tint and the record's centre. */
+    val colour: Int,
 )
 
 /**
@@ -59,7 +60,7 @@ internal class VinylCard(
  * picture disc: the song's own artwork, spinning, with grooves pressed over it.
  */
 internal class VinylFramePainter(context: Context, val card: VinylCard) {
-    private val vinyl = vinylColourArgb(card.title)
+    private val vinyl = card.colour
     private val base = Bitmap.createBitmap(VINYL_W, VINYL_H, Bitmap.Config.ARGB_8888)
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val sheen = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -166,17 +167,13 @@ private fun drawGrooves(canvas: Canvas, groove: Paint) {
     }
 }
 
-/** Loads the cover, if there is one, and lays out the painter: off the main thread. */
-internal suspend fun vinylPainter(
-    context: Context,
-    title: String,
-    artist: String,
-    eyebrow: String,
-    coverUrl: String?,
-): VinylFramePainter = withContext(Dispatchers.Default) {
-    val cover = coverUrl?.takeIf { it.isNotBlank() }?.let { loadBitmap(context, it) }
-    VinylFramePainter(context, VinylCard(title, artist, eyebrow, cover))
-}
+/** The song's cover for the record, or null when it has none or it can't be loaded. */
+internal suspend fun loadVinylCover(context: Context, coverUrl: String?): Bitmap? =
+    withContext(Dispatchers.IO) { coverUrl?.takeIf { it.isNotBlank() }?.let { loadBitmap(context, it) } }
+
+/** Lays out the painter off the main thread: its still parts are drawn up front. */
+internal suspend fun vinylPainter(context: Context, card: VinylCard): VinylFramePainter =
+    withContext(Dispatchers.Default) { VinylFramePainter(context, card) }
 
 /**
  * The clip as an MP4 in the share folder, or null when it couldn't be made.

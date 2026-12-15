@@ -1940,4 +1940,5 @@
     <string name="vinyl_share_no_facebook">Bu telefonda Facebook yüklü değil.</string>
     <string name="vinyl_share_saved">Galerine kaydedildi</string>
     <string name="vinyl_share_close">Kapat</string>
+    <string name="vinyl_share_colour">Plak rengi %1$d / %2$d</string>
 </resources>

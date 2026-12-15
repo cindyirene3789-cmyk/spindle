@@ -1951,4 +1951,5 @@
     <string name="vinyl_share_no_facebook">このスマートフォンにFacebookがインストールされていません。</string>
     <string name="vinyl_share_saved">ギャラリーに保存しました</string>
     <string name="vinyl_share_close">閉じる</string>
+    <string name="vinyl_share_colour">レコードの色 %1$d／%2$d</string>
 </resources>
