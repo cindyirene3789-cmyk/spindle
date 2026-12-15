@@ -928,13 +928,12 @@ private val DiscoveryInnerArrow = Color(0xFF3C1981).copy(alpha = 0.35f)
 // ---- Mood for You -------------------------------------------------------------
 
 /**
- * Apple Music's moods as they look now: a flat colour and one pale outline
- * emblem that moves. The seven Find Your Mood emblems are Apple's own — the
- * bolt strobes, the stones sway, the spiral unwinds, the star twists, the
- * rings ripple in, the dashed heart's dashes march and the heart beats, each
- * on the loop length of Apple's clip. Apple draws its other activities as
- * photographs, which this app can't use, so they get emblems in the same
- * hand instead.
+ * Each mood is a flat colour and one pale outline emblem that moves. The
+ * colours are Spindle's "Ember" set, warm tones taken from the logo with a few
+ * cool ones for the quieter moods. The seven Find Your Mood emblems are
+ * Spindle's own: rising chevrons, drifting swells, a raining cloud, a turning
+ * sun, closing viewfinder corners, a heart that cracks apart and two hearts
+ * bobbing together. The activities' emblems are drawn in the same hand.
  */
 private class MoodStyle(
     val background: Color,
@@ -944,34 +943,34 @@ private class MoodStyle(
 )
 
 private fun TopPickMood.style(): MoodStyle = when (this) {
-    TopPickMood.ENERGY -> MoodStyle(Color(0xFF1EBD38), Color(0xFFE2F6A2), 3_000, Color(0xFFE8FF9C))
-    TopPickMood.RELAX -> MoodStyle(Color(0xFF31AFF3), Color(0xFFB4E9FF), 5_600, Color(0xFFD6F3FF))
-    TopPickMood.FEELING_BLUE -> MoodStyle(Color(0xFF253AB2), Color(0xFF6CC4FF), 3_700, Color(0xFFA9DBFF))
-    TopPickMood.FEEL_GOOD -> MoodStyle(Color(0xFFF2A900), Color(0xFFFFE8A0), 4_000, Color(0xFFFFF27A))
-    TopPickMood.FOCUS -> MoodStyle(Color(0xFFF28400), Color(0xFFFFD6A4), 3_600, Color(0xFFFFE2B8))
-    TopPickMood.HEARTBREAK -> MoodStyle(Color(0xFFEA3520), Color(0xFFFFA690), 2_700, Color(0xFFFFC9BC))
-    TopPickMood.LOVE -> MoodStyle(Color(0xFFF34CA0), Color(0xFFFFB8DC), 1_700, Color(0xFFFFD0EA))
-    TopPickMood.AFTER_HOURS -> MoodStyle(Color(0xFF3A1F78), Color(0xFFC9B6FF), 4_500)
-    TopPickMood.ALONE_TIME -> MoodStyle(Color(0xFF2C6E8C), Color(0xFFA9E2F5), 4_000)
-    TopPickMood.CHILL -> MoodStyle(Color(0xFF138A86), Color(0xFFA6F0E6), 5_000)
-    TopPickMood.COMMUTING -> MoodStyle(Color(0xFF17855F), Color(0xFFA8EFD0), 2_400)
-    TopPickMood.EATING_COOKING -> MoodStyle(Color(0xFFD9621A), Color(0xFFFFD3A8), 3_200)
-    TopPickMood.EVENING -> MoodStyle(Color(0xFF2A3A8C), Color(0xFFB8C6FF), 6_000)
-    TopPickMood.FITNESS -> MoodStyle(Color(0xFF8DB014), Color(0xFFEFFFA8), 2_000)
-    TopPickMood.GAMING -> MoodStyle(Color(0xFF239A2A), Color(0xFFB8FFB0), 6_000)
-    TopPickMood.HOME -> MoodStyle(Color(0xFF0E8A6C), Color(0xFFA8F2DB), 4_000)
-    TopPickMood.MORNING -> MoodStyle(Color(0xFFF08C1A), Color(0xFFFFE2A6), 5_000)
-    TopPickMood.MOTIVATION -> MoodStyle(Color(0xFFC01E4A), Color(0xFFFFB3C6), 1_800)
-    TopPickMood.OUTDOORS -> MoodStyle(Color(0xFF4C8A1E), Color(0xFFD4F5A8), 6_000)
-    TopPickMood.PARTY -> MoodStyle(Color(0xFFC2287A), Color(0xFFFFC0E0), 3_000)
-    TopPickMood.SLEEP -> MoodStyle(Color(0xFF26266E), Color(0xFFC2C6FF), 4_500)
-    TopPickMood.SOCIAL -> MoodStyle(Color(0xFFE0507A), Color(0xFFFFD0DE), 3_000)
-    TopPickMood.SPORTS -> MoodStyle(Color(0xFF1C6CD0), Color(0xFFB8D8FF), 3_000)
-    TopPickMood.SUMMERTIME -> MoodStyle(Color(0xFFFF8C00), Color(0xFFFFE6A8), 8_000)
-    TopPickMood.HOLIDAY -> MoodStyle(Color(0xFFC62828), Color(0xFFFFC8C8), 8_000)
-    TopPickMood.WEEKEND -> MoodStyle(Color(0xFF7A3CC2), Color(0xFFE2CCFF), 2_400)
-    TopPickMood.WELLBEING -> MoodStyle(Color(0xFF36A98A), Color(0xFFC6F7E6), 5_000)
-    TopPickMood.WORK -> MoodStyle(Color(0xFF3E63C9), Color(0xFFC4D2FF), 2_000)
+    TopPickMood.ENERGY -> MoodStyle(Color(0xFFE2472E), Color(0xFFFFE1C7), 3_000)
+    TopPickMood.RELAX -> MoodStyle(Color(0xFFC9733A), Color(0xFFFBE3CC), 5_600)
+    TopPickMood.FEELING_BLUE -> MoodStyle(Color(0xFF5B4A8A), Color(0xFFE0D8FF), 3_700)
+    TopPickMood.FEEL_GOOD -> MoodStyle(Color(0xFFE89A2C), Color(0xFFFFF0D2), 4_000)
+    TopPickMood.FOCUS -> MoodStyle(Color(0xFF2F6E63), Color(0xFFD2F2E9), 3_600)
+    TopPickMood.HEARTBREAK -> MoodStyle(Color(0xFF9E2B3A), Color(0xFFFFD0D6), 2_700)
+    TopPickMood.LOVE -> MoodStyle(Color(0xFFD9566B), Color(0xFFFFE0E5), 1_700)
+    TopPickMood.AFTER_HOURS -> MoodStyle(Color(0xFF3F2A4F), Color(0xFFE6D2F5), 4_500)
+    TopPickMood.ALONE_TIME -> MoodStyle(Color(0xFF4A5B66), Color(0xFFDCE8EF), 4_000)
+    TopPickMood.CHILL -> MoodStyle(Color(0xFF3E7A6E), Color(0xFFD4F1E9), 5_000)
+    TopPickMood.COMMUTING -> MoodStyle(Color(0xFF8A5A3C), Color(0xFFF6DEC9), 2_400)
+    TopPickMood.EATING_COOKING -> MoodStyle(Color(0xFFD0612B), Color(0xFFFFE0C4), 3_200)
+    TopPickMood.EVENING -> MoodStyle(Color(0xFF4B3566), Color(0xFFE3D6FA), 6_000)
+    TopPickMood.FITNESS -> MoodStyle(Color(0xFFC2421F), Color(0xFFFFD9C7), 2_000)
+    TopPickMood.GAMING -> MoodStyle(Color(0xFF2E5E57), Color(0xFFCFEDE6), 6_000)
+    TopPickMood.HOME -> MoodStyle(Color(0xFFA8683F), Color(0xFFF8E1CE), 4_000)
+    TopPickMood.MORNING -> MoodStyle(Color(0xFFE7A23B), Color(0xFFFFF1D6), 5_000)
+    TopPickMood.MOTIVATION -> MoodStyle(Color(0xFFB8322A), Color(0xFFFFD3CC), 1_800)
+    TopPickMood.OUTDOORS -> MoodStyle(Color(0xFF5F7A3A), Color(0xFFE3F0CC), 6_000)
+    TopPickMood.PARTY -> MoodStyle(Color(0xFFC2405A), Color(0xFFFFD6DF), 3_000)
+    TopPickMood.SLEEP -> MoodStyle(Color(0xFF2E2A45), Color(0xFFD9D4F5), 4_500)
+    TopPickMood.SOCIAL -> MoodStyle(Color(0xFFD97A4A), Color(0xFFFFE6D6), 3_000)
+    TopPickMood.SPORTS -> MoodStyle(Color(0xFFA53E22), Color(0xFFFFD8C8), 3_000)
+    TopPickMood.SUMMERTIME -> MoodStyle(Color(0xFFEE8A2A), Color(0xFFFFEDD0), 8_000)
+    TopPickMood.HOLIDAY -> MoodStyle(Color(0xFF8F2A2A), Color(0xFFFFD2CC), 8_000)
+    TopPickMood.WEEKEND -> MoodStyle(Color(0xFFB4527A), Color(0xFFFFDCEB), 2_400)
+    TopPickMood.WELLBEING -> MoodStyle(Color(0xFF6E8C6A), Color(0xFFE6F2E3), 5_000)
+    TopPickMood.WORK -> MoodStyle(Color(0xFF3D4F6B), Color(0xFFD6E1F2), 2_000)
 }
 
 internal fun TopPickMood.titleRes() = when (this) {
@@ -1098,7 +1097,7 @@ private val TAU = 2f * PI.toFloat()
 /**
  * One mood card's drawing state, kept across frames: the emblem's fixed
  * outline is built once per card size instead of on every frame of its loop
- * (the spiral alone is 320 points and a path measure), along with the stroke.
+ * (the cloud alone is four shapes joined into one), along with the stroke.
  * [scratch] is for the parts that genuinely change frame to frame.
  */
 private class EmblemCache {
@@ -1148,92 +1147,122 @@ private fun DrawScope.drawEmblem(
     val segment = cache.segment
     when (mood) {
         TopPickMood.ENERGY -> {
-            val path = cache.outline(size) { bolt(it, f) }
-            // Every loop the bolt flickers: an echo jumps out to either side
-            // of it and fades, like a strobe.
-            val t = (phase - 0.28f) / 0.26f
-            val flash = if (t in 0f..1f) sin(PI.toFloat() * t) else 0f
-            if (flash > 0f) {
-                translate(left = side * 0.07f * flash) { drawPath(path, color.copy(alpha = 0.55f * flash), style = stroke) }
-                translate(left = -side * 0.05f * flash) { drawPath(path, color.copy(alpha = 0.35f * flash), style = stroke) }
+            // Three chevrons pointing up, with a glow that climbs through them.
+            for (i in 0 until 3) {
+                val cy = 0.70f - 0.20f * i
+                val glow = 0.5f + 0.5f * wave(phase, -i / 6f)
+                val lift = side * 0.025f * glow
+                val tint = color.copy(alpha = 0.4f + 0.6f * glow)
+                val tip = Offset(f.x(0.5f), f.y(cy - 0.09f) - lift)
+                drawLine(tint, Offset(f.x(0.22f), f.y(cy + 0.09f) - lift), tip, stroke.width, StrokeCap.Round)
+                drawLine(tint, tip, Offset(f.x(0.78f), f.y(cy + 0.09f) - lift), stroke.width, StrokeCap.Round)
             }
-            drawPath(path, color, style = stroke)
         }
         TopPickMood.RELAX -> {
-            // Three stones, balanced and swaying a little out of step.
-            val stones = listOf(
-                Triple(0.17f, 0.44f, 0.18f),
-                Triple(0.38f, 0.68f, 0.28f),
-                Triple(0.66f, 0.84f, 0.36f),
-            )
-            stones.forEachIndexed { index, (cy, width, height) ->
-                val sway = wave(phase, index * 0.22f)
-                val center = Offset(f.x(0.5f + 0.015f * sway), f.y(cy))
-                rotate(degrees = 4f * sway, pivot = center) {
-                    drawOval(
-                        color = color,
-                        topLeft = Offset(center.x - side * width / 2f, center.y - side * height / 2f),
-                        size = Size(side * width, side * height),
-                        style = stroke,
+            // Three slow swells drifting sideways, each a little out of step.
+            for (i in 0 until 3) {
+                val cy = 0.32f + 0.18f * i
+                val shift = phase + i * 0.17f
+                path.reset()
+                for (k in 0..32) {
+                    val t = k / 32f
+                    val x = f.x(0.10f + 0.80f * t)
+                    val y = f.y(cy + 0.045f * sin(TAU * (1.6f * t - shift)))
+                    if (k == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                drawPath(path, color, style = stroke)
+            }
+        }
+        TopPickMood.FEELING_BLUE -> {
+            drawPath(cache.outline(size) { cloud(it, f) }, color, style = stroke)
+            // Three drops falling out of step, fading as they land.
+            for (i in 0 until 3) {
+                val t = (phase + i / 3f) % 1f
+                val x = f.x(0.36f + 0.14f * i)
+                val top = f.y(0.62f + 0.22f * t)
+                drawLine(
+                    color.copy(alpha = 1f - t),
+                    Offset(x, top),
+                    Offset(x - side * 0.03f, top + side * 0.08f),
+                    stroke.width,
+                    StrokeCap.Round,
+                )
+            }
+        }
+        TopPickMood.FEEL_GOOD -> {
+            // A sun that turns an eighth of a turn per loop while its rays take
+            // turns reaching out; ray i's reach follows (i + phase), so after
+            // the turn each ray matches the one whose place it took.
+            val c = f.center
+            drawCircle(color, radius = side * 0.16f, center = c, style = stroke)
+            rotate(45f * phase, c) {
+                for (i in 0 until 8) {
+                    val angle = i * TAU / 8f
+                    val reach = 0.08f + 0.04f * (0.5f + 0.5f * cos(PI.toFloat() * (i + phase)))
+                    val dx = cos(angle)
+                    val dy = sin(angle)
+                    drawLine(
+                        color,
+                        Offset(c.x + dx * side * 0.25f, c.y + dy * side * 0.25f),
+                        Offset(c.x + dx * side * (0.25f + reach), c.y + dy * side * (0.25f + reach)),
+                        stroke.width,
+                        StrokeCap.Round,
                     )
                 }
             }
         }
-        TopPickMood.FEELING_BLUE -> {
-            cache.outline(size, measured = true) { spiral(it, f) }
-            val length = cache.length
-            // Whole, then unwinding from the top, then drawn back in.
-            val from: Float
-            val to: Float
-            when {
-                phase < 0.35f -> { from = 0f; to = length }
-                phase < 0.8f -> { from = length * easeInOut((phase - 0.35f) / 0.45f); to = length }
-                else -> { from = 0f; to = length * easeInOut((phase - 0.8f) / 0.2f) }
-            }
-            segment.reset()
-            if (to > from) cache.measure.getSegment(from, to, segment, true)
-            drawPath(segment, color, style = stroke)
-        }
-        TopPickMood.FEEL_GOOD -> {
-            val path = cache.outline(size) { star(it, f) }
-            val pulse = 0.9f + 0.1f * (0.5f + 0.5f * cos(TAU * phase))
-            withTransform({
-                rotate(8f * wave(phase, 0f), f.center)
-                scale(pulse, pulse, f.center)
-            }) { drawPath(path, color, style = stroke) }
-        }
         TopPickMood.FOCUS -> {
-            // Rings drawn in toward the centre: each one shrinks, the innermost
-            // fades away and a new one fades in at the edge.
-            for (i in 0 until 4) {
-                val share = (i + 1 - phase) / 4
-                drawCircle(color.copy(alpha = edgeFade(share)), radius = side * 0.5f * share, center = f.center, style = stroke)
+            // Viewfinder corners closing in on a point, then easing back out.
+            val breath = 0.5f - 0.5f * cos(TAU * phase)
+            val near = 0.16f + 0.05f * breath
+            val far = 0.84f - 0.05f * breath
+            for (corner in 0 until 4) {
+                val left = corner % 2 == 0
+                val upper = corner < 2
+                val p = f.at(if (left) near else far, if (upper) near else far)
+                val arm = side * 0.17f
+                drawLine(color, p, Offset(p.x + if (left) arm else -arm, p.y), stroke.width, StrokeCap.Round)
+                drawLine(color, p, Offset(p.x, p.y + if (upper) arm else -arm), stroke.width, StrokeCap.Round)
             }
+            drawCircle(color.copy(alpha = 0.5f + 0.5f * breath), radius = side * 0.045f, center = f.center)
         }
         TopPickMood.HEARTBREAK -> {
-            val path = cache.outline(size) { heart(it, f) }
-            val dash = side * 0.075f
-            val gap = side * 0.055f
-            drawPath(
-                path,
-                color,
-                style = Stroke(
-                    width = stroke.width,
-                    cap = StrokeCap.Round,
-                    join = StrokeJoin.Round,
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, gap), -phase * (dash + gap) * 2f),
-                ),
-            )
+            val heartPath = cache.outline(size) { heart(it, f) }
+            // The heart parts along a jagged crack, holds, then comes back together.
+            val apart = when {
+                phase < 0.25f -> 0f
+                phase < 0.5f -> easeInOut((phase - 0.25f) / 0.25f)
+                phase < 0.75f -> 1f
+                else -> 1f - easeInOut((phase - 0.75f) / 0.25f)
+            }
+            val tip = f.at(0.5f, 0.92f)
+            crackSide(path, f, left = true)
+            crackSide(segment, f, left = false)
+            withTransform({
+                translate(left = -side * 0.06f * apart)
+                rotate(-7f * apart, tip)
+            }) {
+                clipPath(path) { drawPath(heartPath, color, style = stroke) }
+                drawCrack(f, color, stroke.width)
+            }
+            withTransform({
+                translate(left = side * 0.06f * apart)
+                rotate(7f * apart, tip)
+            }) {
+                clipPath(segment) { drawPath(heartPath, color, style = stroke) }
+                drawCrack(f, color, stroke.width)
+            }
         }
         TopPickMood.LOVE -> {
-            val path = cache.outline(size) { heart(it, f) }
-            // Lub-dub: two quick swells, then rest.
-            fun bump(at: Float): Float {
-                val d = (phase - at) / 0.06f
-                return exp(-d * d)
+            // Two hearts side by side, overlapping, bobbing out of step.
+            val small = cache.outline(size) { heart(it, f, cx = 0.37f, cy = 0.52f, s = 0.55f) }
+            for (i in 0 until 2) {
+                val bob = wave(phase, i * 0.5f)
+                withTransform({
+                    translate(left = side * 0.26f * i, top = side * 0.035f * bob)
+                    rotate((if (i == 0) -8f else 8f) + 3f * bob, f.at(0.37f, 0.52f))
+                }) { drawPath(small, color, style = stroke) }
             }
-            val beat = 1f + 0.07f * (bump(0.15f) + 0.7f * bump(0.38f))
-            scale(beat, beat, f.center) { drawPath(path, color, style = stroke) }
         }
         TopPickMood.AFTER_HOURS -> {
             drawPath(cache.outline(size) { crescent(it, f, 0.42f, 0.52f, 0.34f) }, color, style = stroke)
@@ -1529,31 +1558,7 @@ private fun edgeFade(share: Float): Float = when {
 
 private fun easeInOut(t: Float): Float = 0.5f - 0.5f * cos(PI.toFloat() * t.coerceIn(0f, 1f))
 
-/** Apple's slanted bolt, corner by corner off their artwork. */
-private fun bolt(path: Path, f: Frame) {
-    val points = listOf(
-        0.486f to 0.123f, 0.886f to 0.123f, 0.532f to 0.509f, 0.877f to 0.509f,
-        0.114f to 0.895f, 0.409f to 0.614f, 0.105f to 0.614f,
-    )
-    path.reset()
-    points.forEachIndexed { index, (x, y) ->
-        if (index == 0) path.moveTo(f.x(x), f.y(y)) else path.lineTo(f.x(x), f.y(y))
-    }
-    path.close()
-}
-
-/** Four points joined by inward curves. */
-private fun star(path: Path, f: Frame) {
-    path.reset()
-    path.moveTo(f.x(0.5f), f.y(0.06f))
-    path.quadraticTo(f.x(0.56f), f.y(0.44f), f.x(0.94f), f.y(0.5f))
-    path.quadraticTo(f.x(0.56f), f.y(0.56f), f.x(0.5f), f.y(0.94f))
-    path.quadraticTo(f.x(0.44f), f.y(0.56f), f.x(0.06f), f.y(0.5f))
-    path.quadraticTo(f.x(0.44f), f.y(0.44f), f.x(0.5f), f.y(0.06f))
-    path.close()
-}
-
-/** The same four-pointed star, small, around [center]. */
+/** A small four-pointed star around [center]. */
 private fun sparkle(path: Path, center: Offset, r: Float) {
     path.reset()
     path.moveTo(center.x, center.y - r)
@@ -1584,30 +1589,57 @@ private fun crescent(path: Path, f: Frame, cx: Float, cy: Float, r: Float) {
     path.op(disc, bite, PathOperation.Difference)
 }
 
-/** Two round lobes and straight sides down to a point. */
-private fun heart(path: Path, f: Frame) {
+/**
+ * Two round lobes and straight sides down to a point, filling the frame, or
+ * scaled by [s] about ([cx], [cy]) in shares of the frame.
+ */
+private fun heart(path: Path, f: Frame, cx: Float = 0.5f, cy: Float = 0.5f, s: Float = 1f) {
+    fun x(v: Float) = f.x(cx + (v - 0.5f) * s)
+    fun y(v: Float) = f.y(cy + (v - 0.5f) * s)
     val r = 0.24f
     path.reset()
-    path.moveTo(f.x(0.5f), f.y(0.92f))
-    path.lineTo(f.x(0.28f - r * 0.707f), f.y(0.30f + r * 0.707f))
-    path.arcTo(Rect(f.x(0.28f - r), f.y(0.30f - r), f.x(0.28f + r), f.y(0.30f + r)), 135f, 195f, false)
-    path.arcTo(Rect(f.x(0.72f - r), f.y(0.30f - r), f.x(0.72f + r), f.y(0.30f + r)), 210f, 195f, false)
+    path.moveTo(x(0.5f), y(0.92f))
+    path.lineTo(x(0.28f - r * 0.707f), y(0.30f + r * 0.707f))
+    path.arcTo(Rect(x(0.28f - r), y(0.30f - r), x(0.28f + r), y(0.30f + r)), 135f, 195f, false)
+    path.arcTo(Rect(x(0.72f - r), y(0.30f - r), x(0.72f + r), y(0.30f + r)), 210f, 195f, false)
     path.close()
 }
 
-/** A coil that narrows as it falls, like Apple's Feeling Blue twister. */
-private fun spiral(path: Path, f: Frame) {
-    val turns = 5.5f
-    val steps = 320
+/** A cloud: three domes on a flat, rounded base. Built once per card size. */
+private fun cloud(path: Path, f: Frame) {
+    fun dome(cx: Float, cy: Float, r: Float) = Path().apply { addOval(Rect(f.at(cx, cy), f.side * r)) }
+    val base = Path().apply {
+        addRoundRect(
+            androidx.compose.ui.geometry.RoundRect(
+                f.x(0.22f), f.y(0.40f), f.x(0.82f), f.y(0.55f),
+                androidx.compose.ui.geometry.CornerRadius(f.side * 0.075f),
+            ),
+        )
+    }
+    val two = Path().apply { op(dome(0.36f, 0.42f, 0.13f), dome(0.54f, 0.34f, 0.17f), PathOperation.Union) }
+    val three = Path().apply { op(two, dome(0.70f, 0.44f, 0.11f), PathOperation.Union) }
     path.reset()
-    for (k in 0..steps) {
-        val t = k.toFloat() / steps
-        val angle = PI.toFloat() + t * turns * TAU
-        val rx = 0.38f * (1f - 0.72f * t)
-        val ry = 0.075f * (1f - 0.55f * t)
-        val x = f.x(0.5f + rx * cos(angle))
-        val y = f.y(0.10f + 0.78f * t + ry * sin(angle))
-        if (k == 0) path.moveTo(x, y) else path.lineTo(x, y)
+    path.op(three, base, PathOperation.Union)
+}
+
+/** The heartbreak crack, top notch to tip, as x, y pairs in shares of the frame. */
+private val CRACK = floatArrayOf(0.50f, 0.20f, 0.43f, 0.36f, 0.56f, 0.50f, 0.44f, 0.64f, 0.54f, 0.78f, 0.50f, 0.93f)
+
+/** One side of the crack, out past the frame's edge: the clip for that half. */
+private fun crackSide(path: Path, f: Frame, left: Boolean) {
+    val edge = if (left) -0.15f else 1.15f
+    path.reset()
+    path.moveTo(f.x(0.5f), f.y(-0.1f))
+    for (i in CRACK.indices step 2) path.lineTo(f.x(CRACK[i]), f.y(CRACK[i + 1]))
+    path.lineTo(f.x(0.5f), f.y(1.1f))
+    path.lineTo(f.x(edge), f.y(1.1f))
+    path.lineTo(f.x(edge), f.y(-0.1f))
+    path.close()
+}
+
+private fun DrawScope.drawCrack(f: Frame, color: Color, width: Float) {
+    for (i in 0 until CRACK.size - 2 step 2) {
+        drawLine(color, f.at(CRACK[i], CRACK[i + 1]), f.at(CRACK[i + 2], CRACK[i + 3]), width, StrokeCap.Round)
     }
 }
 

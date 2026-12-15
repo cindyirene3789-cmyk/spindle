@@ -869,10 +869,7 @@ internal fun localizeShelfTitle(title: String): String {
             trimmed.equals("Đã đăng ký", ignoreCase = true) ||
             trimmed.equals("登録チャンネル", ignoreCase = true) ->
             stringResource(Res.string.subscriptions)
-        trimmed.equals("Trending community playlists", ignoreCase = true) ||
-            trimmed.equals("Danh sách phát cộng đồng thịnh hành", ignoreCase = true) ||
-            trimmed.equals("Danh sách phát thịnh hành trong cộng đồng người dùng", ignoreCase = true) ||
-            trimmed.equals("急上昇のコミュニティ再生リスト", ignoreCase = true) ->
+        trimmed.lowercase() in COMMUNITY_SHELF_TITLES ->
             stringResource(Res.string.shelf_trending_community_playlists)
         trimmed.equals("Featured playlists for you", ignoreCase = true) ||
             trimmed.equals("Danh sách phát đề xuất cho bạn", ignoreCase = true) ||
@@ -960,9 +957,7 @@ internal fun localizeShelfSubtitle(subtitle: String): String {
             trimmed.equals("Giai điệu hàng đầu hiện nay", ignoreCase = true) ||
             trimmed.equals("注目の曲", ignoreCase = true) ->
             stringResource(Res.string.shelf_top_tunes_right_now)
-        trimmed.equals("From the community", ignoreCase = true) ||
-            trimmed.equals("Từ cộng đồng", ignoreCase = true) ||
-            trimmed.equals("コミュニティより", ignoreCase = true) ->
+        trimmed.lowercase() in COMMUNITY_SHELF_SUBTITLES ->
             stringResource(Res.string.shelf_from_the_community)
         trimmed.equals("YouTube Charts", ignoreCase = true) ||
             trimmed.equals("Bảng xếp hạng YouTube", ignoreCase = true) ||
@@ -1034,6 +1029,7 @@ internal fun Shelf(
     Column(Modifier.padding(bottom = 26.dp)) {
         SectionHeader(shelf.title, shelf.subtitle)
         val isCurrentItem = remember(shelf.items, currentSong) { shelf.items.playingItemMatcher(currentSong) }
+        val sleeves = remember(shelf.title, shelf.subtitle) { shelf.isCommunityShelf() }
         // Prefer a stable catalogue identity. Fall back to the original position
         // only when a shelf actually repeats the same item identifier.
         val cardKeys = remember(shelf.items) {
@@ -1049,7 +1045,15 @@ internal fun Shelf(
                 key = { index, _ -> cardKeys[index] },
                 contentType = { _, _ -> shelf.layout },
             ) { _, item ->
-                if (shelf.layout == ShelfLayout.VIDEO) {
+                if (sleeves && shelf.layout != ShelfLayout.VIDEO) {
+                    CommunitySleeveCard(
+                        item = item,
+                        onClick = { onItemClick(item) },
+                        onLongPress = onItemLongPress?.let { { it(item) } },
+                        isCurrent = isCurrentItem(item),
+                        isPlaying = isCurrentItem(item) && isPlaying,
+                    )
+                } else if (shelf.layout == ShelfLayout.VIDEO) {
                     VideoShelfCard(
                         item = item,
                         onClick = { onItemClick(item) },
