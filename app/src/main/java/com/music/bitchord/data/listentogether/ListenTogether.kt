@@ -372,6 +372,12 @@ object ListenTogether {
     }
 
     /**
+     * Whether this build offers Listen Together at all: only when it ships with a
+     * party server. Without one the entry points are hidden and invites ignored.
+     */
+    val available: Boolean get() = defaultServer.isNotBlank()
+
+    /**
      * The dynamic server currently determined to be healthy and available for IDLE operations.
      * Probes custom server first if configured; falls back to [defaultServer] if custom is down.
      */

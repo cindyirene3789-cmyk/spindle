@@ -29,6 +29,7 @@ object JamInviteLink {
     /** Reads a web invite from a cold launch or a new intent on the existing task. */
     fun consume(intent: Intent?): Boolean {
         if (
+            !ListenTogether.available ||
             intent == null ||
             intent.action != Intent.ACTION_VIEW ||
             intent.getBooleanExtra(EXTRA_CONSUMED, false)

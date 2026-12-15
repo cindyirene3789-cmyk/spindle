@@ -36,11 +36,16 @@ val localProps = Properties().apply {
  * anything typed there wins and persists. So a fresh checkout without this line
  * builds and runs, and simply asks for an address the first time somebody opens
  * the screen. See ListenTogether.DEFAULT_SERVER.
+ *
+ * Spindle ships without one: upstream's default is BitChord's own server, which
+ * this fork has no arrangement to use. With it empty the phone hides Listen
+ * Together and never contacts a party server; set LISTEN_TOGETHER_SERVER to a
+ * server of our own (backend/) to bring it back.
  */
 val listenTogetherServer: String = (
     localProps.getProperty("LISTEN_TOGETHER_SERVER")?.takeIf { it.isNotBlank() }
         ?: System.getenv("LISTEN_TOGETHER_SERVER")?.takeIf { it.isNotBlank() }
-        ?: "https://bitchord-listen-together.onrender.com"
+        ?: ""
     ).trim().trimEnd('/')
 
 // See the root build.gradle.kts: one version for the phone and its watch app.

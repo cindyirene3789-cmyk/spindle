@@ -482,7 +482,7 @@ fun SettingsScreen(
                         onClick = onAccountScrobbling,
                     )
                 }
-                if (!localOnly) {
+                if (!localOnly && ListenTogether.available) {
                     // Sits with the account rather than with Playback: a party is up to
                     // five signed-in people, and being signed in is the whole of what
                     // the row needs before it will do anything.

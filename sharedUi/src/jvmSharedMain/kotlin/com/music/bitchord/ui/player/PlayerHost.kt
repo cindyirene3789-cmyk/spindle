@@ -328,6 +328,8 @@ interface PlayerSettingsSource {
     val showBestPart: StateFlow<Boolean> get() = DefaultTrue
     /** Whether the output / Listen Together pill sits under the transport. */
     val showListenTogetherButton: StateFlow<Boolean> get() = DefaultTrue
+    /** Whether this build offers Listen Together at all (false without a party server). */
+    val listenTogetherAvailable: Boolean get() = true
     val smartAnalysis: StateFlow<SmartAnalysis>
     /**
      * Automix's detailed stats line — both songs' analysis, then the planned

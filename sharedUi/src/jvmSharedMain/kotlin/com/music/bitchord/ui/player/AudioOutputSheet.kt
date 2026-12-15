@@ -137,7 +137,7 @@ internal fun AudioOutputSheet(
                     onClick = onOpenCast,
                 )
             }
-            AudioOutputOptionRow(
+            if (PlayerPlatform.host.settings.listenTogetherAvailable) AudioOutputOptionRow(
                 icon = Icons.Rounded.Groups,
                 title = stringResource(Res.string.listen_together),
                 subtitle = party.code?.takeIf { party.inParty }?.let {
