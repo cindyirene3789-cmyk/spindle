@@ -1555,11 +1555,16 @@ fun SettingsScreen(
                     }
                 }
                 val layoutTitle = stringResource(R.string.now_playing_layout)
+                val onCassette = AppSettings.vinylAppearance.collectAsStateWithLifecycle().value.cassette
                 row(layoutTitle, "player", "skin", "vinyl", "poster", "default") {
                     SettingsRow(
                         icon = SfIcons.Appearance,
                         title = layoutTitle,
-                        subtitle = nowPlayingLayoutLabel(nowPlayingLayout),
+                        subtitle = if (nowPlayingLayout == NowPlayingLayout.VINYL && onCassette) {
+                            stringResource(R.string.layout_cassette)
+                        } else {
+                            nowPlayingLayoutLabel(nowPlayingLayout)
+                        },
                         onClick = { onOpenChoice(SettingsChoiceKind.NOW_PLAYING_LAYOUT) },
                     )
                 }
@@ -4292,6 +4297,8 @@ fun SettingsChoicePage(
                 val posterVisualizer by AppSettings.posterVisualizer.collectAsStateWithLifecycle()
                 val posterInteractiveLyrics by AppSettings.posterInteractiveLyrics.collectAsStateWithLifecycle()
                 val vinylLandscapeFullDisc by AppSettings.vinylLandscapeFullDisc.collectAsStateWithLifecycle()
+                val cassetteLandscapeFullScreen by AppSettings.cassetteLandscapeFullScreen.collectAsStateWithLifecycle()
+                val cassetteOn by AppSettings.vinylAppearance.collectAsStateWithLifecycle()
                 val hideVolume: (NowPlayingLayout) -> Boolean = { skin ->
                     when (skin) {
                         NowPlayingLayout.DEFAULT -> defaultHide
@@ -4321,6 +4328,7 @@ fun SettingsChoicePage(
                     defaultArtworkFullBleed = fullBleed,
                     defaultPlayerTheme = theme,
                     availableHeight = windowHeight,
+                    onChooseCassette = { AppSettings.setVinylAppearance(AppSettings.vinylAppearance.value.copy(cassette = it)) },
                     options = { skin ->
                         Column(Modifier.fillMaxWidth()) {
                             if (skin == NowPlayingLayout.VINYL) {
@@ -4353,6 +4361,15 @@ fun SettingsChoicePage(
                                     trailing = { IosSwitch(checked = vinylLandscapeFullDisc, onCheckedChange = AppSettings::setVinylLandscapeFullDisc) },
                                     onClick = { AppSettings.setVinylLandscapeFullDisc(!vinylLandscapeFullDisc) },
                                 )
+                                if (cassetteOn.cassette) {
+                                    SettingsRow(
+                                        icon = SfIcons.Album,
+                                        title = stringResource(R.string.cassette_landscape_full_screen),
+                                        subtitle = stringResource(R.string.cassette_landscape_full_screen_subtitle),
+                                        trailing = { IosSwitch(checked = cassetteLandscapeFullScreen, onCheckedChange = AppSettings::setCassetteLandscapeFullScreen) },
+                                        onClick = { AppSettings.setCassetteLandscapeFullScreen(!cassetteLandscapeFullScreen) },
+                                    )
+                                }
                             }
                             if (skin == NowPlayingLayout.POSTER) {
                                 SettingsRow(

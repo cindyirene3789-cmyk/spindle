@@ -29,4 +29,5 @@
     <string name="widget_cassette_label">Spindle cassette</string>
     <string name="widget_cassette_description">The song on a cassette, with play and pause</string>
     <string name="filipino">Filipino</string>
+    <string name="layout_cassette">Cassette</string>
 </resources>

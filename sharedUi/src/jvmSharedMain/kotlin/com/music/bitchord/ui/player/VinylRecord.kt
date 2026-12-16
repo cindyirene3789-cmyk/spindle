@@ -191,7 +191,7 @@ internal fun VinylArtwork(
     landscape: Boolean = false,
     wholeDisc: Boolean = landscape,
 ) {
-    val saved by PlayerSettings.vinylAppearance.collectAsStateWithLifecycle()
+    val saved by rememberVinylStyle()
     val style = appearance ?: saved
     val reduced by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     val blurReduced by PlayerSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
@@ -315,6 +315,7 @@ internal fun VinylDisc(
     landscape: Boolean = false,
     dropElevation: () -> Float = { 0f },
     wholeDisc: Boolean = false,
+    cassetteFullScreen: Boolean = false,
 ) {
     if (style.cassette) {
         CassetteTape(
@@ -325,6 +326,7 @@ internal fun VinylDisc(
             maxDiscBottom = maxDiscBottom,
             landscape = landscape,
             wholeDisc = wholeDisc,
+            fullScreen = cassetteFullScreen,
         )
         return
     }

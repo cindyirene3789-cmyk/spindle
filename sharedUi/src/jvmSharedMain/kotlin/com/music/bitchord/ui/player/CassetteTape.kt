@@ -66,6 +66,7 @@ internal fun CassetteTape(
     maxDiscBottom: Float? = null,
     landscape: Boolean = false,
     wholeDisc: Boolean = false,
+    fullScreen: Boolean = false,
 ) {
     // Tape travelled, in reel-hub radii: advances while playing, kept per song.
     var travel by remember(trackKey) { mutableFloatStateOf(0f) }
@@ -92,10 +93,14 @@ internal fun CassetteTape(
         val roomH = (roomBottom - roomTop).coerceAtLeast(1f)
         val centreX = if (landscape || wholeDisc) g.center.x / density else boxW / 2f
         // 100 by 63.8 mm, a real compact cassette's face.
-        val w = min(min(boxW * 0.92f, roomH * ASPECT * 0.92f), if (landscape || wholeDisc) g.radius * 2.2f / density else boxW)
+        val w = if (fullScreen) {
+            min(boxW * 0.98f, boxH * ASPECT * 0.98f)
+        } else {
+            min(min(boxW * 0.92f, roomH * ASPECT * 0.92f), if (landscape || wholeDisc) g.radius * 2.2f / density else boxW)
+        }
         val h = w / ASPECT
-        val left = (centreX - w / 2f).coerceIn(0f, (boxW - w).coerceAtLeast(0f))
-        val top = roomTop + (roomH - h) / 2f
+        val left = if (fullScreen) (boxW - w) / 2f else (centreX - w / 2f).coerceIn(0f, (boxW - w).coerceAtLeast(0f))
+        val top = if (fullScreen) (boxH - h) / 2f else roomTop + (roomH - h) / 2f
         Box(Modifier.offset(left.dp, top.dp).size(w.dp, h.dp)) {
             Canvas(Modifier.fillMaxSize()) { drawShell(shell) }
             // The label across the top two thirds, the cover filling it.
@@ -124,6 +129,21 @@ internal fun CassetteTape(
 }
 
 /** A horizontal drag across the cassette moves through the song, like the tonearm on a record. */
+/**
+ * The whole player area as the cassette's drag-to-seek surface. Its own function so
+ * the player's large composable stays inside its DEX register budget.
+ */
+@Composable
+internal fun CassetteScrubArea(
+    progress: () -> Float,
+    onScrub: ((Float) -> Unit)?,
+    onFinish: () -> Unit,
+    onCancel: () -> Unit,
+    onSeeking: (Boolean) -> Unit,
+) {
+    Box(Modifier.fillMaxSize().cassetteScrub(progress, onScrub, onFinish, onCancel, onSeeking))
+}
+
 @Composable
 internal fun Modifier.cassetteScrub(
     progress: () -> Float,

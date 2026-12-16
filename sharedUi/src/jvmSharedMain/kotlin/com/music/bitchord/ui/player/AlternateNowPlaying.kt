@@ -446,8 +446,9 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
         }
     }
     val smoothBackdrop by backdropAnim.asState()
-    val vinylStyle by PlayerSettings.vinylAppearance.collectAsStateWithLifecycle()
+    val vinylStyle by rememberVinylStyle()
     val vinylLandscapeFullDisc by PlayerSettings.vinylLandscapeFullDisc.collectAsStateWithLifecycle()
+    val cassetteLandscapeFullScreen by PlayerSettings.cassetteLandscapeFullScreen.collectAsStateWithLifecycle()
     val lessBlur by PlayerSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val foreground = com.music.bitchord.ui.rememberIsForeground()
     val posterVisualizerEnabled by PlayerSettings.posterVisualizer.collectAsStateWithLifecycle()
@@ -744,7 +745,9 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                 val narrowLandscape = stageMaxWidth < 680.dp
                                 val shortLandscape = stageMaxHeight < 420.dp
                                 val controlsSpacing = if (shortLandscape) 2.dp else 4.dp
-                                val leftWidth = stageMaxWidth * if (narrowLandscape) 0.45f else 0.50f
+                                val fullCassette = vinyl && vinylStyle.cassette && cassetteLandscapeFullScreen &&
+                                    pane == PlayerPane.Main && !videoActive
+                                val leftWidth = if (fullCassette) stageMaxWidth else stageMaxWidth * if (narrowLandscape) 0.45f else 0.50f
                                 Box(
                                     Modifier
                                         .width(leftWidth)
@@ -801,6 +804,7 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                         mountTopInset = 0,
                                                         landscape = true,
                                                         wholeDisc = vinylLandscapeFullDisc,
+                                                        cassetteFullScreen = fullCassette,
                                                         dropElevation = if (current) {
                                                             { swipe.currentDropElevation(song) }
                                                         } else {
@@ -810,7 +814,7 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                 }
                                             }
                                             if (vinylStyle.cassette) {
-                                                Box(Modifier.fillMaxSize().cassetteScrub(shown, drag, onScrubFinished, onScrubCanceled, { seekingArm = it }))
+                                                CassetteScrubArea(shown, drag, onScrubFinished, onScrubCanceled) { seekingArm = it }
                                             } else VinylTonearm(
                                                 shown, drag, onScrubFinished, onScrubCanceled, { seekingArm = it },
                                                 reduceAnimation, lessBlur, { swipe.artworkOffset(song) }, Modifier.fillMaxSize(),
@@ -868,9 +872,19 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                             }
                                         }
                                     }
+                                    if (fullCassette) {
+                                        CassetteFullScreenControls(
+                                            Modifier
+                                                .align(Alignment.BottomCenter)
+                                                .then(if (preview) Modifier else Modifier.windowInsetsPadding(WindowInsets.safeDrawing)),
+                                            pillCount = if (rotatePill != null) 6 else 5,
+                                            credits = { PlayerLayoutCredits(song, onOpenAlbum, onOpenArtist) },
+                                            actions = { actions(true) },
+                                        ) { previous(); play(); next(); favorite(); menu(); rotatePill?.invoke() }
+                                    }
                                 }
 
-                                BoxWithConstraints(
+                                if (!fullCassette) BoxWithConstraints(
                                     Modifier
                                         .weight(1f)
                                         .fillMaxHeight()
@@ -1082,7 +1096,7 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                             }
                                         }
                                         if (vinylStyle.cassette) {
-                                            Box(Modifier.fillMaxSize().cassetteScrub(shown, drag, onScrubFinished, onScrubCanceled, { seekingArm = it }))
+                                            CassetteScrubArea(shown, drag, onScrubFinished, onScrubCanceled) { seekingArm = it }
                                         } else VinylTonearm(
                                             shown, drag, onScrubFinished, onScrubCanceled, { seekingArm = it },
                                             reduceAnimation, lessBlur, { swipe.artworkOffset(song) }, Modifier.fillMaxSize(),
@@ -2264,5 +2278,33 @@ internal fun Modifier.seekArtwork(
                 }
             }
         }
+    }
+}
+
+/**
+ * The controls laid over a full-screen cassette in landscape: song title, the
+ * playback buttons and the lyrics/queue actions on a dark band along the bottom.
+ */
+@Composable
+private fun CassetteFullScreenControls(
+    modifier: Modifier,
+    pillCount: Int,
+    credits: @Composable () -> Unit,
+    actions: @Composable () -> Unit,
+    buttons: @Composable () -> Unit,
+) {
+    Column(
+        modifier
+            .fillMaxWidth(0.7f)
+            .padding(bottom = 4.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(Color.Black.copy(alpha = 0.55f))
+            .padding(horizontal = 14.dp, vertical = 2.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { credits() }
+            AdaptivePlaybackPillRow(buttonCount = pillCount, modifier = Modifier.weight(1.5f), content = buttons)
+        }
+        actions()
     }
 }

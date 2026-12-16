@@ -4977,6 +4977,7 @@ private fun BitChordApp(
                             onDismiss = { showPlayerLayouts = false },
                             artwork = player.song?.thumbnailUrl,
                             availableHeight = dialogMaxHeight,
+                            onChooseCassette = { AppSettings.setVinylAppearance(AppSettings.vinylAppearance.value.copy(cassette = it)) },
                         )
                     }
                 }

@@ -90,12 +90,27 @@ fun NowPlayingLayoutPicker(
     defaultArtworkFullBleed: Boolean? = null,
     defaultPlayerTheme: PlayerTheme? = null,
     availableHeight: androidx.compose.ui.unit.Dp? = null,
+    /** Saves Record or Cassette for the Vinyl layout. Without it there is no Cassette card. */
+    onChooseCassette: ((Boolean) -> Unit)? = null,
 ) {
-    val layouts = NowPlayingLayout.entries
-    val pages = rememberPagerState(initialPage = initialPage.ordinal) { layouts.size }
+    val vinylLook by PlayerSettings.vinylAppearance.collectAsStateWithLifecycle()
+    val offerCassette = onChooseCassette != null
+    val layouts = remember(offerCassette) {
+        NowPlayingLayout.entries.flatMap { layout ->
+            if (layout == NowPlayingLayout.VINYL && offerCassette) {
+                listOf(LayoutChoice(layout), LayoutChoice(layout, cassette = true))
+            } else {
+                listOf(LayoutChoice(layout))
+            }
+        }
+    }
+    val startCard = layouts.indexOfFirst {
+        it.layout == initialPage && it.cassette == (initialPage == NowPlayingLayout.VINYL && offerCassette && vinylLook.cassette)
+    }.coerceAtLeast(0)
+    val pages = rememberPagerState(initialPage = startCard) { layouts.size }
     val scope = rememberCoroutineScope()
 
-    val layoutLabels = layouts.map { nowPlayingLayoutLabel(it) }
+    val layoutLabels = layouts.map { layoutChoiceLabel(it) }
     val layoutTabs: @Composable (Modifier) -> Unit = { tabModifier ->
         com.music.bitchord.ui.components.PillSegmentedControl(
             options = layoutLabels,
@@ -113,7 +128,11 @@ fun NowPlayingLayoutPicker(
         ) {
             TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
             Button(
-                onClick = { onApply(layouts[pages.settledPage]) },
+                onClick = {
+                    val choice = layouts[pages.settledPage]
+                    if (choice.layout == NowPlayingLayout.VINYL) onChooseCassette?.invoke(choice.cassette)
+                    onApply(choice.layout)
+                },
                 enabled = !pages.isScrollInProgress,
             ) { Text(stringResource(Res.string.apply_layout)) }
         }
@@ -150,9 +169,10 @@ fun NowPlayingLayoutPicker(
                                 .clickable { scope.launch { pages.animateScrollToPage(page) } },
                         ) {
                             LayoutPreview(
-                                layout = layouts[page],
+                                layout = layouts[page].layout,
+                                cassette = layouts[page].cassette,
                                 artwork = artwork,
-                                hideVolume = hideVolumeFor?.invoke(layouts[page]),
+                                hideVolume = hideVolumeFor?.invoke(layouts[page].layout),
                                 fullBleed = defaultArtworkFullBleed,
                                 playerTheme = defaultPlayerTheme,
                                 modifier = Modifier.fillMaxSize(),
@@ -207,9 +227,10 @@ fun NowPlayingLayoutPicker(
                                     .clickable { scope.launch { pages.animateScrollToPage(page) } },
                             ) {
                                 LayoutPreview(
-                                    layout = layouts[page],
+                                    layout = layouts[page].layout,
+                                    cassette = layouts[page].cassette,
                                     artwork = artwork,
-                                    hideVolume = hideVolumeFor?.invoke(layouts[page]),
+                                    hideVolume = hideVolumeFor?.invoke(layouts[page].layout),
                                     fullBleed = defaultArtworkFullBleed,
                                     playerTheme = defaultPlayerTheme,
                                     modifier = Modifier.fillMaxSize(),
@@ -225,7 +246,7 @@ fun NowPlayingLayoutPicker(
                     ) {
                         layoutTabs(Modifier.fillMaxWidth())
                         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
-                            options?.invoke(layouts[pages.currentPage])
+                            options?.invoke(layouts[pages.currentPage].layout)
                         }
                         actionButtons(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp))
                     }
@@ -263,9 +284,10 @@ fun NowPlayingLayoutPicker(
                         modifier = Modifier.fillMaxWidth(),
                     ) { page ->
                         LayoutPreview(
-                            layout = layouts[page],
+                            layout = layouts[page].layout,
+                            cassette = layouts[page].cassette,
                             artwork = artwork,
-                            hideVolume = hideVolumeFor?.invoke(layouts[page]),
+                            hideVolume = hideVolumeFor?.invoke(layouts[page].layout),
                             fullBleed = defaultArtworkFullBleed,
                             playerTheme = defaultPlayerTheme,
                             modifier = Modifier.fillMaxWidth().height(cardHeight),
@@ -274,12 +296,19 @@ fun NowPlayingLayoutPicker(
                     }
                 }
                 layoutTabs(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp))
-                options?.invoke(layouts[pages.currentPage])
+                options?.invoke(layouts[pages.currentPage].layout)
                 actionButtons(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 16.dp))
             }
         }
     }
 }
+
+/** One card in the picker. Cassette is the Vinyl layout playing a tape: the same player, its own card. */
+private data class LayoutChoice(val layout: NowPlayingLayout, val cassette: Boolean = false)
+
+@Composable
+private fun layoutChoiceLabel(choice: LayoutChoice): String =
+    if (choice.cassette) stringResource(Res.string.vinyl_medium_cassette) else nowPlayingLayoutLabel(choice.layout)
 
 /** The phone-sized screen a preview draws before scaling it into its card. */
 private val STAGE_SHORT_SIDE = 408.dp
@@ -291,14 +320,15 @@ private val LANDSCAPE_PREVIEW_RATIO = STAGE_LONG_SIDE / STAGE_SHORT_SIDE
 private fun LayoutPreview(
     layout: NowPlayingLayout, artwork: Any?, hideVolume: Boolean?,
     fullBleed: Boolean?, playerTheme: PlayerTheme?, modifier: Modifier,
-    landscape: Boolean = false, highlighted: Boolean = false,
+    landscape: Boolean = false, highlighted: Boolean = false, cassette: Boolean = false,
 ) {
     val savedHideVolume by PlayerSettings.hideVolumeBarFor(layout).collectAsStateWithLifecycle()
     val volumeHidden = hideVolume ?: savedHideVolume
     val shape = RoundedCornerShape(22.dp)
     val tint = MaterialTheme.colorScheme.primary
     val ink = MaterialTheme.colorScheme.onSurface
-    val track = Song("layout-preview", nowPlayingLayoutLabel(layout), "", artwork as? String)
+    val track = Song("layout-preview", layoutChoiceLabel(LayoutChoice(layout, cassette)), "", artwork as? String)
+    val vinylLook by PlayerSettings.vinylAppearance.collectAsStateWithLifecycle()
     val palette = rememberArtworkPlayerAnalysis(track.thumbnailUrl).accent ?: tint
     val line = stringResource(Res.string.lyrics_style_sample)
     Layout(
@@ -332,7 +362,10 @@ private fun LayoutPreview(
                         previewFullBleedArtwork = fullBleed,
                         previewPlayerTheme = playerTheme,
                     )
-                } else androidx.compose.runtime.CompositionLocalProvider(LocalPlayerAccent provides palette) {
+                } else androidx.compose.runtime.CompositionLocalProvider(
+                    LocalPlayerAccent provides palette,
+                    LocalVinylAppearanceOverride provides vinylLook.copy(cassette = cassette),
+                ) {
                     AlternateNowPlaying(
                         layout = layout, song = track, previousSong = null, nextSong = null,
                         artwork = artwork, durationMs = 225_000L, isPlaying = false, isLoading = false,
