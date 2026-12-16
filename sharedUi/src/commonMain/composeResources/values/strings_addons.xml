@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the v1.21.4 add-ons, kept in their own file. -->
+<resources>
+    <string name="vinyl_medium">Play on</string>
+    <string name="vinyl_medium_record">Record</string>
+    <string name="vinyl_medium_cassette">Cassette</string>
+    <string name="vinyl_cassette_color">Cassette color</string>
+</resources>

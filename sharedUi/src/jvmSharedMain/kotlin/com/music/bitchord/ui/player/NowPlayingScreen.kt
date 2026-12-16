@@ -2989,6 +2989,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                             onPlayPause = onPlayPause,
                             onNext = onNext,
                             compact = true,
+                            modes = if (queueOpen) null else TransportModes(shuffleEnabled, repeatMode, onToggleShuffle, onCycleRepeat),
                         )
                     },
                 )
@@ -3410,6 +3411,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                                     onNext = onNext,
                                     compact = compact,
                                     animationsActive = !panelOpen,
+                                    modes = if (queueOpen) null else TransportModes(shuffleEnabled, repeatMode, onToggleShuffle, onCycleRepeat),
                                 )
                             },
                             volume = if (hideVolumeBar) {
@@ -5339,6 +5341,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
                                 (!lyricsOpen || lyricsControlsOpen) &&
                                 (!queueOpen || queueControlsOpen) &&
                                 (!spotifyCanvasPresentation || spotifyCanvasControlsOpen || mixing),
+                            modes = if (queueOpen) null else TransportModes(shuffleEnabled, repeatMode, onToggleShuffle, onCycleRepeat),
                         )
                     }
                     if (!hideVolumeBar) {

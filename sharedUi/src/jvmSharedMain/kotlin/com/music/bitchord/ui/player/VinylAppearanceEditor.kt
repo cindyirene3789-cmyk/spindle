@@ -78,7 +78,9 @@ fun VinylAppearanceEditor(
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     val backdropBase = Color(0xFF141417)
     val backdropTint = lerp(backdropBase, activePalette, 0.34f)
-    val colorEditable = value.finish != VinylFinish.PICTURE_DISC && value.finish != VinylFinish.GOLD_RECORD
+    // A cassette's shell takes the colour choice; finishes are a record's alone.
+    val colorEditable = value.cassette ||
+        (value.finish != VinylFinish.PICTURE_DISC && value.finish != VinylFinish.GOLD_RECORD)
     val usesAccent = value.finish != VinylFinish.PLAIN && value.finish != VinylFinish.TRANSLUCENT
 
     val showcaseCard: @Composable (Modifier) -> Unit = { cardModifier ->
@@ -111,10 +113,26 @@ fun VinylAppearanceEditor(
 
     val controlsContent: @Composable (Int) -> Unit = { finishColumns ->
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    stringResource(Res.string.vinyl_medium),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                VinylSegmentedBar(
+                    options = listOf(
+                        stringResource(Res.string.vinyl_medium_record),
+                        stringResource(Res.string.vinyl_medium_cassette),
+                    ),
+                    selectedIndex = if (value.cassette) 1 else 0,
+                    onSelect = { index -> onChange(value.copy(cassette = index == 1)) },
+                )
+            }
             if (colorEditable) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        stringResource(Res.string.vinyl_color),
+                        stringResource(if (value.cassette) Res.string.vinyl_cassette_color else Res.string.vinyl_color),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -238,7 +256,7 @@ fun VinylAppearanceEditor(
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (!value.cassette) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     stringResource(Res.string.vinyl_finish),
                     style = MaterialTheme.typography.titleMedium,

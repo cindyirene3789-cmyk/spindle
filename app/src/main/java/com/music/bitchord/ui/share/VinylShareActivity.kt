@@ -99,6 +99,8 @@ class VinylShareActivity : ComponentActivity() {
             artist = intent.getStringExtra(EXTRA_ARTIST).orEmpty(),
             coverUrl = intent.getStringExtra(EXTRA_COVER),
             videoId = intent.getStringExtra(EXTRA_VIDEO_ID).orEmpty(),
+            playlistLink = intent.getStringExtra(EXTRA_PLAYLIST_LINK),
+            isPlaylist = intent.getBooleanExtra(EXTRA_IS_PLAYLIST, false),
         )
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
@@ -112,6 +114,8 @@ class VinylShareActivity : ComponentActivity() {
         private const val EXTRA_ARTIST = "artist"
         private const val EXTRA_COVER = "cover"
         private const val EXTRA_VIDEO_ID = "video_id"
+        private const val EXTRA_IS_PLAYLIST = "is_playlist"
+        private const val EXTRA_PLAYLIST_LINK = "playlist_link"
 
         fun start(context: Context, song: Song) {
             context.startActivity(
@@ -122,13 +126,36 @@ class VinylShareActivity : ComponentActivity() {
                     .putExtra(EXTRA_VIDEO_ID, song.videoId),
             )
         }
+
+        /**
+         * A playlist or album as the same spinning record: its name and cover,
+         * [subtitle] where the artist goes, and [browseId]'s YouTube Music link
+         * when it has one anyone else can open.
+         */
+        fun startPlaylist(context: Context, title: String, subtitle: String, coverUrl: String?, browseId: String) {
+            context.startActivity(
+                Intent(context, VinylShareActivity::class.java)
+                    .putExtra(EXTRA_TITLE, title)
+                    .putExtra(EXTRA_ARTIST, subtitle)
+                    .putExtra(EXTRA_COVER, coverUrl)
+                    .putExtra(EXTRA_IS_PLAYLIST, true)
+                    .putExtra(EXTRA_PLAYLIST_LINK, playlistLink(browseId)),
+            )
+        }
     }
 }
 
-private class SharedSong(val title: String, val artist: String, val coverUrl: String?, val videoId: String) {
-    /** Only a YouTube track has a link anyone else can open. */
+private class SharedSong(
+    val title: String,
+    val artist: String,
+    val coverUrl: String?,
+    val videoId: String,
+    val playlistLink: String? = null,
+    val isPlaylist: Boolean = false,
+) {
+    /** Only a YouTube track or list has a link anyone else can open. */
     val link: String?
-        get() = videoId.takeIf { it.isNotBlank() && !it.startsWith("content://") && !it.startsWith("file://") }
+        get() = if (isPlaylist) playlistLink else videoId.takeIf { it.isNotBlank() && !it.startsWith("content://") && !it.startsWith("file://") }
             ?.let { "https://music.youtube.com/watch?v=$it" }
 }
 
@@ -138,9 +165,10 @@ private enum class Busy { FACEBOOK, SHARE, SAVE }
 private fun VinylShareScreen(song: SharedSong, onClose: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val eyebrow = stringResource(R.string.vinyl_share_now_spinning)
+    val eyebrow = stringResource(if (song.isPlaylist) R.string.vinyl_share_my_playlist else R.string.vinyl_share_now_spinning)
     // The song's own colour to start with; the listener can pick another below the preview.
     var accent by remember(song.title) { mutableIntStateOf(vinylColourArgb(song.title)) }
+    var cassette by remember { mutableStateOf(false) }
     var video by remember { mutableStateOf<File?>(null) }
     var busy by remember { mutableStateOf<Busy?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -149,9 +177,9 @@ private fun VinylShareScreen(song: SharedSong, onClose: () -> Unit) {
     val cover by produceState<CoverState>(CoverState.Loading, song) {
         value = CoverState.Ready(loadVinylCover(context, song.coverUrl))
     }
-    val painter by produceState<VinylFramePainter?>(null, cover, accent) {
+    val painter by produceState<VinylFramePainter?>(null, cover, accent, cassette) {
         val loaded = cover as? CoverState.Ready ?: return@produceState
-        value = vinylPainter(context, VinylCard(song.title, song.artist, eyebrow, loaded.bitmap, accent))
+        value = vinylPainter(context, VinylCard(song.title, song.artist, eyebrow, loaded.bitmap, accent, cassette))
     }
     // The buttons wait for the drawing in the chosen colour, so the clip is never the old one.
     val ready = painter?.card?.colour == accent && busy == null
@@ -215,6 +243,25 @@ private fun VinylShareScreen(song: SharedSong, onClose: () -> Unit) {
             }
         }
         Spacer(Modifier.height(14.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for ((onCassette, label) in listOf(false to R.string.share_on_record, true to R.string.share_on_cassette)) {
+                val picked = cassette == onCassette
+                androidx.compose.material3.FilterChip(
+                    selected = picked,
+                    enabled = busy == null,
+                    onClick = {
+                        if (!picked) {
+                            cassette = onCassette
+                            // The clip already made shows the other one.
+                            video = null
+                            message = null
+                        }
+                    },
+                    label = { Text(stringResource(label)) },
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
         ColourChoices(
             selected = accent,
             enabled = busy == null,
@@ -409,3 +456,16 @@ private fun storyHandled(context: Context): Boolean {
 
 private fun facebookInstalled(context: Context): Boolean =
     runCatching { context.packageManager.getPackageInfo(FACEBOOK_PACKAGE, 0) }.isSuccess
+
+/**
+ * The public YouTube Music address of a playlist or album page, or null for one
+ * that lives only on this phone (device playlists, folders) or only in the
+ * listener's account (Liked Music, auto-playlists), which no one else could open.
+ */
+internal fun playlistLink(browseId: String): String? = when {
+    browseId.startsWith("VLLM") || browseId.startsWith("VLRDTMAK") -> null
+    browseId.startsWith("VL") -> "https://music.youtube.com/playlist?list=${browseId.removePrefix("VL")}"
+    browseId.startsWith("MPRE") -> "https://music.youtube.com/browse/$browseId"
+    browseId.startsWith("PL") || browseId.startsWith("OLAK") -> "https://music.youtube.com/playlist?list=$browseId"
+    else -> null
+}

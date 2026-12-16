@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the v1.21.4 add-ons, kept in their own file. -->
+<resources>
+    <string name="data_saver">Data saver</string>
+    <string name="data_saver_subtitle">Low quality on mobile data, downloads only on Wi-Fi</string>
+    <string name="playback_speed">Playback speed</string>
+    <string name="playback_speed_subtitle">Slower or faster, same pitch</string>
+    <string name="vinyl_crackle">Vinyl crackle</string>
+    <string name="vinyl_crackle_subtitle">A soft record crackle under the music</string>
+    <string name="side_a">Side A</string>
+    <string name="side_b">Side B</string>
+    <string name="crate_dig">Dig</string>
+    <string name="crate_digging">Crate digging</string>
+    <string name="crate_kept_count">Kept %1$d of %2$d</string>
+    <string name="crate_keep">Keep</string>
+    <string name="crate_skip">Skip</string>
+    <string name="crate_finished">That is the whole crate.</string>
+    <string name="crate_none_kept">Nothing kept this time.</string>
+    <string name="crate_play_kept">Play the %1$d you kept</string>
+    <string name="vinyl_share_my_playlist">ON MY RECORD SHELF</string>
+    <string name="share_playlist_vinyl">Share as vinyl</string>
+    <string name="widget_vinyl_label">Spindle vinyl</string>
+    <string name="widget_vinyl_description">The song on a record, with play and pause</string>
+    <string name="wake_alarm">Wake up to music</string>
+    <string name="wake_alarm_subtitle">Your last queue plays at a set time every day</string>
+    <string name="wake_alarm_on">Plays your last queue at %1$s every day. Downloaded songs work offline.</string>
+    <string name="share_on_record">Record</string>
+    <string name="share_on_cassette">Cassette</string>
+    <string name="widget_cassette_label">Spindle cassette</string>
+    <string name="widget_cassette_description">The song on a cassette, with play and pause</string>
+    <string name="filipino">Filipino</string>
+</resources>

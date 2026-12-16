@@ -1035,8 +1035,11 @@ class PlaybackService : MediaLibraryService() {
             queue.savePlaybackState(exoPlayer)
             // Not strictly needed for the glyph — onPlayWhenReadyChanged has
             // already flipped that — but this is where hasNext/hasPrevious and
-            // the artwork are known to be settled.
-            publishWidgetState()
+            // the artwork are known to be settled. Posted, because the session
+            // player only catches up in onEvents, after this callback: read now,
+            // it still holds the old play state and the widget shows the
+            // opposite glyph.
+            scope.launch { publishWidgetState() }
 
             // The listening record has to be told a pause happened, not merely
             // stop being told about play: its sampler measures the gap between

@@ -41,6 +41,8 @@ data class VinylAppearance(
     val finish: VinylFinish = VinylFinish.PLAIN,
     val customColor: Int = 0xFF275C79.toInt(),
     val secondaryColor: Int? = null,
+    /** Play on a cassette instead of a record: same layout, the tape in the record's place. */
+    val cassette: Boolean = false,
 )
 
 enum class LyricsStyle(val rises: Boolean, val blooms: Boolean, val shimmers: Boolean) {

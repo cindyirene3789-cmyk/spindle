@@ -75,6 +75,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
+import com.music.bitchord.ui.share.VinylShareActivity
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Check
@@ -214,6 +216,7 @@ import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.settings.SongSort
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.data.playlist.VinylSides
 import com.music.bitchord.data.model.SubscriptionState
 import com.music.bitchord.data.model.UiState
 import com.music.bitchord.data.model.artworkAt
@@ -1427,6 +1430,9 @@ fun DetailScreen(
                         songs = folderTree?.allRecursiveSongs ?: songs,
                         onPlay = { onPlay(folderTree?.allRecursiveSongs ?: songs) },
                         onShuffle = { onShuffle(folderTree?.allRecursiveSongs ?: songs) },
+                        // Folders keep to Play and Shuffle: their order is the
+                        // file system's, and a side of it means nothing.
+                        onPlaySide = if (folderTree == null && (page.type == BrowseType.PLAYLIST || page.type == BrowseType.ALBUM)) onPlay else null,
                         // Searching a local page gives the pills' room back; the
                         // results bar below the field plays what was found.
                         showActions = !(localPage && searching),
@@ -2246,6 +2252,8 @@ private fun ReleaseHeader(
     manualRefreshing: Boolean = false,
     /** Play and Shuffle fold away while a local page is being searched. */
     showActions: Boolean = true,
+    /** Plays one side of the list (see [VinylSides]). Null hides Side A and Side B. */
+    onPlaySide: ((List<Song>) -> Unit)? = null,
 ) {
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val sleeveMaxPx = with(LocalDensity.current) {
@@ -2766,6 +2774,74 @@ private fun ReleaseHeader(
                             onClick = {},
                             size = actionButtonSize,
                             enabled = false,
+                        )
+                    }
+                }
+                // Side A and Side B: the list cut in half by running time, each
+                // half played on its own, like turning a record over.
+                var digging by remember(page.browseId) { mutableStateOf(false) }
+                if (onPlaySide != null && VinylSides.hasSides(songs)) {
+                    Spacer(Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier
+                            .widthIn(max = RELEASE_ACTIONS_MAX_WIDTH)
+                            .fillMaxWidth()
+                            .padding(horizontal = HEADER_GUTTER),
+                        horizontalArrangement = Arrangement.spacedBy(RELEASE_ACTION_GAP),
+                    ) {
+                        ActionPill(
+                            icon = null,
+                            textStyle = MaterialTheme.typography.labelLarge,
+                            label = stringResource(R.string.side_a),
+                            onClick = { onPlaySide(VinylSides.sideA(songs)) },
+                            filled = false,
+                            size = 40.dp,
+                            horizontalPadding = 12.dp,
+                            modifier = Modifier.weight(1f),
+                        )
+                        ActionPill(
+                            icon = null,
+                            textStyle = MaterialTheme.typography.labelLarge,
+                            label = stringResource(R.string.side_b),
+                            onClick = { onPlaySide(VinylSides.sideB(songs)) },
+                            filled = false,
+                            size = 40.dp,
+                            horizontalPadding = 12.dp,
+                            modifier = Modifier.weight(1f),
+                        )
+                        ActionPill(
+                            icon = BitChordIcons.Shuffle,
+                            textStyle = MaterialTheme.typography.labelLarge,
+                            label = stringResource(R.string.crate_dig),
+                            onClick = { digging = true },
+                            filled = false,
+                            size = 40.dp,
+                            horizontalPadding = 12.dp,
+                            modifier = Modifier.weight(1f),
+                        )
+                        val shareContext = LocalContext.current
+                        val songCount = pluralStringResource(R.plurals.song_count_plural, songs.size, songs.size)
+                        CircleIconButton(
+                            icon = Icons.Rounded.Share,
+                            contentDescription = stringResource(R.string.share_playlist_vinyl),
+                            onClick = {
+                                VinylShareActivity.startPlaylist(
+                                    shareContext,
+                                    title = page.title,
+                                    subtitle = songCount,
+                                    coverUrl = page.thumbnailUrl ?: songs.firstOrNull()?.thumbnailUrl,
+                                    browseId = page.browseId,
+                                )
+                            },
+                            size = 40.dp,
+                        )
+                    }
+                    if (digging) {
+                        CrateDiggingDialog(
+                            songs = songs,
+                            onPreview = { onPlaySide(listOf(it)) },
+                            onPlayKept = onPlaySide,
+                            onDismiss = { digging = false },
                         )
                     }
                 }
@@ -3376,13 +3452,15 @@ private fun ActionRow(
  */
 @Composable
 private fun ActionPill(
-    icon: ImageVector,
+    icon: ImageVector?,
     label: String,
     onClick: () -> Unit,
     filled: Boolean,
     modifier: Modifier = Modifier,
     size: Dp = 50.dp,
     horizontalPadding: Dp = 24.dp,
+    /** The smaller row under Play (Side A, Side B, Dig) uses a smaller label so all of it fits. */
+    textStyle: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.titleMedium,
 ) {
     // Resume rather than a flat tap: both start a queue, and the rising pair
     // says so.
@@ -3410,16 +3488,18 @@ private fun ActionPill(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = content,
-            modifier = Modifier.size(18.dp),
-        )
-        Spacer(Modifier.width(8.dp))
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = content,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+        }
         Text(
             text = label,
-            style = MaterialTheme.typography.titleMedium,
+            style = textStyle,
             color = content,
             maxLines = 1,
         )

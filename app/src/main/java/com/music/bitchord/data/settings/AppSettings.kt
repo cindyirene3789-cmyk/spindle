@@ -602,6 +602,13 @@ object AppSettings {
     val equalizerPreset = MutableStateFlow(EqualizerPreset.FLAT)
 
     val playbackSpeed = MutableStateFlow(1.0f)
+
+    /** A soft record crackle under the music; read on the audio thread by VinylCrackle. */
+    val vinylCrackle = MutableStateFlow(false)
+
+    /** The wake-up alarm (see WakeAlarm): whether it is set, and its time as minutes after midnight. */
+    val wakeAlarmEnabled = MutableStateFlow(false)
+    val wakeAlarmMinute = MutableStateFlow(7 * 60)
     val themeMode = MutableStateFlow(ThemeMode.DARK)
     val appFont = MutableStateFlow(AppFont.DEFAULT)
 
@@ -858,6 +865,7 @@ object AppSettings {
     private const val VINYL_FINISH = "vinyl_finish"
     private const val VINYL_CUSTOM_COLOR = "vinyl_custom_color"
     private const val VINYL_SECONDARY_COLOR = "vinyl_secondary_color"
+    private const val VINYL_CASSETTE = "vinyl_cassette"
     val playerTheme = MutableStateFlow(PlayerTheme.DEFAULT)
 
     /** Restores the expanded player to the surface the listener left open. */
@@ -1365,6 +1373,9 @@ object AppSettings {
         equalizerCustomPresets.value = readCustomEqualizerPresets()
         equalizerPreset.value = EqualizerPreset.matching(equalizerBands.value)
         playbackSpeed.value = prefs.getFloat(KEY_SPEED, 1.0f)
+        vinylCrackle.value = prefs.getBoolean(KEY_VINYL_CRACKLE, false)
+        wakeAlarmEnabled.value = prefs.getBoolean(KEY_WAKE_ALARM_ENABLED, false)
+        wakeAlarmMinute.value = prefs.getInt(KEY_WAKE_ALARM_MINUTE, 7 * 60).coerceIn(0, 24 * 60 - 1)
         themeMode.value = runCatching {
             ThemeMode.valueOf(prefs.getString(KEY_THEME, null) ?: "DARK")
         }.getOrDefault(ThemeMode.DARK)
@@ -1481,6 +1492,7 @@ object AppSettings {
             finish = VinylFinish.entries.firstOrNull { it.name == vinylFinish } ?: defaultVinyl.finish,
             customColor = prefs.getInt(VINYL_CUSTOM_COLOR, defaultVinyl.customColor),
             secondaryColor = if (prefs.contains(VINYL_SECONDARY_COLOR)) prefs.getInt(VINYL_SECONDARY_COLOR, 0) else null,
+            cassette = prefs.getBoolean(VINYL_CASSETTE, false),
         )
         val savedLyricsStyle = prefs.getString(KEY_LYRICS_STYLE, null)
         lyricsStyle.value = LyricsStyle.entries.firstOrNull { it.name == savedLyricsStyle && it != LyricsStyle.DEFAULT }
@@ -1735,6 +1747,30 @@ object AppSettings {
     fun setWifiOnlyDownloads(value: Boolean) {
         wifiOnlyDownloads.value = value
         prefs.edit().putBoolean(KEY_WIFI_ONLY_DOWNLOADS, value).apply()
+    }
+
+    /**
+     * Data saver turns on the two settings that keep a prepaid plan alive:
+     * the lowest stream on mobile data, and downloads that wait for Wi-Fi.
+     * It has no flag of its own (see [DataSaver.isOn]), so it can never claim
+     * to be on after one of those two was changed by hand.
+     */
+    fun setDataSaver(on: Boolean) {
+        if (on) {
+            if (!DataSaver.isOn(audioQualityCellular.value, wifiOnlyDownloads.value)) {
+                prefs.edit()
+                    .putString(KEY_DATA_SAVER_PREVIOUS_CELLULAR, audioQualityCellular.value.name)
+                    .putBoolean(KEY_DATA_SAVER_PREVIOUS_WIFI_ONLY, wifiOnlyDownloads.value)
+                    .apply()
+            }
+            setAudioQualityCellular(DataSaver.CELLULAR)
+            setWifiOnlyDownloads(true)
+        } else {
+            setAudioQualityCellular(
+                DataSaver.restoredCellular(prefs.getString(KEY_DATA_SAVER_PREVIOUS_CELLULAR, null)),
+            )
+            setWifiOnlyDownloads(prefs.getBoolean(KEY_DATA_SAVER_PREVIOUS_WIFI_ONLY, true))
+        }
     }
 
     fun setCrossfadeSeconds(value: Int) {
@@ -1999,6 +2035,20 @@ object AppSettings {
     fun setPlaybackSpeed(value: Float) {
         playbackSpeed.value = value
         prefs.edit().putFloat(KEY_SPEED, value).apply()
+    }
+
+    fun setWakeAlarm(enabled: Boolean, minuteOfDay: Int = wakeAlarmMinute.value) {
+        wakeAlarmEnabled.value = enabled
+        wakeAlarmMinute.value = minuteOfDay.coerceIn(0, 24 * 60 - 1)
+        prefs.edit()
+            .putBoolean(KEY_WAKE_ALARM_ENABLED, enabled)
+            .putInt(KEY_WAKE_ALARM_MINUTE, wakeAlarmMinute.value)
+            .apply()
+    }
+
+    fun setVinylCrackle(value: Boolean) {
+        vinylCrackle.value = value
+        prefs.edit().putBoolean(KEY_VINYL_CRACKLE, value).apply()
     }
 
     fun setShowNerdStats(value: Boolean) {
@@ -2452,6 +2502,7 @@ object AppSettings {
             .putString(VINYL_COLOR_MODE, value.colorMode.name)
             .putString(VINYL_FINISH, value.finish.name)
             .putInt(VINYL_CUSTOM_COLOR, value.customColor)
+            .putBoolean(VINYL_CASSETTE, value.cassette)
         val secondary = value.secondaryColor
         if (secondary == null) editor.remove(VINYL_SECONDARY_COLOR) else editor.putInt(VINYL_SECONDARY_COLOR, secondary)
         editor.apply()
@@ -3381,6 +3432,8 @@ object AppSettings {
     private const val KEY_UPGRADE_LENGTH_SLACK_SECONDS = "upgrade_length_slack_seconds"
     private const val KEY_QUALITY_DOWNLOAD = "audio_quality_download"
     private const val KEY_WIFI_ONLY_DOWNLOADS = "wifi_only_downloads"
+    private const val KEY_DATA_SAVER_PREVIOUS_CELLULAR = "data_saver_previous_cellular"
+    private const val KEY_DATA_SAVER_PREVIOUS_WIFI_ONLY = "data_saver_previous_wifi_only"
     private const val KEY_EXPORT_DOWNLOADS = "export_downloads"
     private const val KEY_DOWNLOAD_SAVE_MODE = "download_save_mode"
     private const val KEY_DOWNLOAD_FOLDER_URI = "download_folder_uri"
@@ -3426,6 +3479,9 @@ object AppSettings {
     private const val KEY_EQ_LIMITER = "equalizer_limiter"
     private const val KEY_EQ_CUSTOM_PRESETS = "equalizer_custom_presets"
     private const val KEY_SPEED = "playback_speed"
+    private const val KEY_VINYL_CRACKLE = "vinyl_crackle"
+    private const val KEY_WAKE_ALARM_ENABLED = "wake_alarm_enabled"
+    private const val KEY_WAKE_ALARM_MINUTE = "wake_alarm_minute"
     private const val KEY_THEME = "theme_mode"
     private const val KEY_APP_FONT = "app_font"
     private const val KEY_AUTOPLAY = "autoplay"

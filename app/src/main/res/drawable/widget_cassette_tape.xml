@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The cassette widget before a song loads, and in the widget picker. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="160dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path android:fillColor="#FF151517" android:pathData="M6,21h88a4,4 0,0 1,4 4v54a4,4 0,0 1,-4 4h-88a4,4 0,0 1,-4 -4v-54a4,4 0,0 1,4 -4z" />
+    <path android:fillColor="#FF2A2A2E" android:pathData="M6,19h88a4,4 0,0 1,4 4v54a4,4 0,0 1,-4 4h-88a4,4 0,0 1,-4 -4v-54a4,4 0,0 1,4 -4z" />
+    <path android:fillColor="#FF8E2DE2" android:pathData="M9,24h82v35h-82z" />
+    <path android:fillColor="#E6141416" android:pathData="M31,36h38a7,7 0,0 1,0 14h-38a7,7 0,0 1,0 -14z" />
+    <path android:fillColor="#FF4A2E1E" android:pathData="M37,36.6a6.4,6.4 0,1 1,0 12.8a6.4,6.4 0,1 1,0 -12.8z" />
+    <path android:fillColor="#FF4A2E1E" android:pathData="M63,38.7a4.3,4.3 0,1 1,0 8.6a4.3,4.3 0,1 1,0 -8.6z" />
+    <path android:fillColor="#FFF2F2F2" android:pathData="M37,40.2a2.8,2.8 0,1 1,0 5.6a2.8,2.8 0,1 1,0 -5.6z" />
+    <path android:fillColor="#FFF2F2F2" android:pathData="M63,40.2a2.8,2.8 0,1 1,0 5.6a2.8,2.8 0,1 1,0 -5.6z" />
+    <path android:fillColor="#FF222226" android:pathData="M21,81l5,-15h48l5,15z" />
+</vector>

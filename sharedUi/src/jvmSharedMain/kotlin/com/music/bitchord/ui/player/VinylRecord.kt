@@ -202,7 +202,7 @@ internal fun VinylArtwork(
             landscape = landscape,
             wholeDisc = wholeDisc,
         )
-        if (showArm) {
+        if (showArm && !style.cassette) {
             VinylTonearm(
                 shown, onScrub, onFinish, onCancel, { seeking = it }, reduced, blurReduced, moving,
                 Modifier.fillMaxSize(),
@@ -316,6 +316,18 @@ internal fun VinylDisc(
     dropElevation: () -> Float = { 0f },
     wholeDisc: Boolean = false,
 ) {
+    if (style.cassette) {
+        CassetteTape(
+            artwork, trackKey, style, palette, spin, shown, modifier,
+            labelPlacement = labelPlacement,
+            coverAlpha = coverAlpha,
+            mountTopInset = mountTopInset,
+            maxDiscBottom = maxDiscBottom,
+            landscape = landscape,
+            wholeDisc = wholeDisc,
+        )
+        return
+    }
     var rotation by remember(trackKey) { mutableFloatStateOf(lastRecordPhases[trackKey] ?: 0f) }
     val foreground = com.music.bitchord.ui.rememberIsForeground()
     val coverAngle: () -> Float = remember(trackKey) { { rotation } }

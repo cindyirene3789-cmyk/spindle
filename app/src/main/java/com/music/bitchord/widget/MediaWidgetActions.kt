@@ -54,15 +54,27 @@ class MediaWidgetActions : BroadcastReceiver() {
 
         future.addListener(
             {
-                runCatching { future.get() }.getOrNull()?.let { controller ->
-                    runCatching { controller.execute(action) }
+                val controller = runCatching { future.get() }.getOrNull()
+                controller?.let { runCatching { it.execute(action) } }
+                // The wake-up alarm starts a closed app from the background, and
+                // Android 15 refuses audio focus to a background app until its
+                // playback service is in the foreground, which happens a moment
+                // after the first play(). Without focus the player pauses itself,
+                // so ask again once the service is up. The alarm's start allowance
+                // lasts ten seconds; these tries fall well inside it.
+                if (action == ACTION_PLAY && controller != null) {
+                    for (delay in PLAY_RETRY_MS) {
+                        handler.postDelayed({
+                            if (!done.get()) runCatching { controller.retryPlay() }
+                        }, delay)
+                    }
                 }
                 // Not released on the spot. The command has been sent, but the
                 // service still has a stream to resolve before it goes foreground
                 // and can hold itself up; dropping the last binding inside that
                 // window is how a tap on play ends with a service that shut down
                 // instead of one that started playing.
-                handler.postDelayed(::release, SETTLE_MS)
+                handler.postDelayed(::release, if (action == ACTION_PLAY) PLAY_SETTLE_MS else SETTLE_MS)
             },
             ContextCompat.getMainExecutor(app),
         )
@@ -81,6 +93,12 @@ class MediaWidgetActions : BroadcastReceiver() {
             } else {
                 // Sitting at the end of the queue, play() alone would set
                 // playWhenReady on a player with nowhere left to go.
+                if (playbackState == Player.STATE_ENDED) seekTo(0L)
+                prepareIfIdle()
+                play()
+            }
+            // The wake-up alarm: start, and never pause something already playing.
+            ACTION_PLAY -> if (!playWhenReady || playbackState == Player.STATE_ENDED) {
                 if (playbackState == Player.STATE_ENDED) seekTo(0L)
                 prepareIfIdle()
                 play()
@@ -112,6 +130,13 @@ class MediaWidgetActions : BroadcastReceiver() {
         }
     }
 
+    /** A second ask for the alarm, only if the first one was paused for want of audio focus. */
+    private fun MediaController.retryPlay() {
+        if (mediaItemCount == 0 || playWhenReady) return
+        prepareIfIdle()
+        play()
+    }
+
     /** An idle player ignores transport commands until it is prepared. */
     private fun MediaController.prepareIfIdle() {
         if (playbackState == Player.STATE_IDLE) prepare()
@@ -124,6 +149,7 @@ class MediaWidgetActions : BroadcastReceiver() {
         const val ACTION_PREVIOUS = "com.music.bitchord.widget.PREVIOUS"
         const val ACTION_LIKE = "com.music.bitchord.widget.LIKE"
         const val ACTION_SHUFFLE = "com.music.bitchord.widget.SHUFFLE"
+        const val ACTION_PLAY = "com.music.bitchord.widget.PLAY"
 
         fun pendingIntent(context: Context, action: String): PendingIntent =
             PendingIntent.getBroadcast(
@@ -137,12 +163,18 @@ class MediaWidgetActions : BroadcastReceiver() {
             )
 
         private val ACTIONS =
-            listOf(ACTION_TOGGLE, ACTION_NEXT, ACTION_PREVIOUS, ACTION_LIKE, ACTION_SHUFFLE)
+            listOf(ACTION_TOGGLE, ACTION_NEXT, ACTION_PREVIOUS, ACTION_LIKE, ACTION_SHUFFLE, ACTION_PLAY)
 
         private const val REQUEST_BASE = 100
 
         /** How long the binding is kept after the command, so the service can settle. */
         private const val SETTLE_MS = 2_000L
+
+        /** When the alarm asks again for audio focus, after the first play(). */
+        private val PLAY_RETRY_MS = longArrayOf(800L, 2_000L, 3_500L)
+
+        /** The alarm keeps its binding until its last try has had time to start. */
+        private const val PLAY_SETTLE_MS = 5_000L
 
         /** Backstop for a session that never connects. Inside the broadcast window. */
         private const val GIVE_UP_MS = 7_000L

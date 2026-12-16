@@ -39,6 +39,8 @@ object LocaleTags {
             "iw" -> "he"
             "in" -> "id"
             "ji" -> "yi"
+            // Some phones report Filipino as Tagalog.
+            "tl" -> "fil"
             else -> base.ifBlank { "en" }
         }
     }

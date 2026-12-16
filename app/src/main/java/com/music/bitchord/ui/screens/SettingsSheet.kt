@@ -181,7 +181,10 @@ import com.music.bitchord.data.model.Account
 import com.music.bitchord.data.LocalMediaRepository
 import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.listentogether.ListenTogether
+import com.music.bitchord.alarm.WakeAlarm
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.settings.DataSaver
+import com.music.bitchord.data.settings.PlaybackSpeeds
 import com.music.bitchord.data.settings.OutputPcmMode
 import com.music.bitchord.data.settings.BitPerfectMode
 import com.music.bitchord.playback.AudioOutputStatus
@@ -575,6 +578,24 @@ fun SettingsScreen(
                         badge = stringResource(R.string.in_use).takeIf { metered == true },
                         value = cellularQuality.localizedLabel(),
                         onClick = { onOpenChoice(SettingsChoiceKind.AUDIO_QUALITY_CELLULAR) },
+                    )
+                }
+                // One switch for prepaid plans: it moves the row above to Low and
+                // keeps downloads on Wi-Fi, and puts both back when turned off.
+                val dataSaverTitle = stringResource(R.string.data_saver)
+                val dataSaverOn = DataSaver.isOn(cellularQuality, wifiOnlyDownloads)
+                row(dataSaverTitle, "data saver", "prepaid", "mobile data", "cellular", "load") {
+                    SettingsRow(
+                        icon = SfIcons.SignalCellularAlt,
+                        title = dataSaverTitle,
+                        subtitle = stringResource(R.string.data_saver_subtitle),
+                        trailing = {
+                            IosSwitch(
+                                checked = dataSaverOn,
+                                onCheckedChange = AppSettings::setDataSaver,
+                            )
+                        },
+                        onClick = { AppSettings.setDataSaver(!dataSaverOn) },
                     )
                 }
                 // Sits with the quality ceilings rather than with Playback: it
@@ -1052,6 +1073,73 @@ fun SettingsScreen(
                             steps = 11,
                         )
                     }
+                }
+            }
+            // The player and the setting were already there; this is their
+            // only control. Media3 keeps the pitch where it is as speed moves.
+            val playbackSpeedTitle = stringResource(R.string.playback_speed)
+            row(playbackSpeedTitle, "speed", "tempo", "slow", "fast", "practice") {
+                val speed by AppSettings.playbackSpeed.collectAsStateWithLifecycle()
+                BypassedByBitPerfect(bitPerfectReady) {
+                    SliderRow(
+                        icon = SfIcons.PlayCircle,
+                        title = playbackSpeedTitle,
+                        subtitle = stringResource(R.string.playback_speed_subtitle),
+                        value = PlaybackSpeeds.label(speed),
+                        sliderValue = speed,
+                        onSliderValue = { AppSettings.setPlaybackSpeed(PlaybackSpeeds.snap(it)) },
+                        valueRange = PlaybackSpeeds.MIN..PlaybackSpeeds.MAX,
+                        steps = PlaybackSpeeds.STEPS,
+                    )
+                }
+            }
+            val wakeAlarmTitle = stringResource(R.string.wake_alarm)
+            row(wakeAlarmTitle, "alarm", "wake", "morning", "clock", "gising") {
+                val alarmOn by AppSettings.wakeAlarmEnabled.collectAsStateWithLifecycle()
+                val alarmMinute by AppSettings.wakeAlarmMinute.collectAsStateWithLifecycle()
+                val alarmContext = LocalContext.current
+                val is24 = android.text.format.DateFormat.is24HourFormat(alarmContext)
+                val time = WakeAlarm.label(alarmMinute, is24)
+                fun set(enabled: Boolean, minute: Int = alarmMinute) {
+                    AppSettings.setWakeAlarm(enabled, minute)
+                    WakeAlarm.sync(alarmContext)
+                }
+                fun pickTime() {
+                    android.app.TimePickerDialog(
+                        alarmContext,
+                        { _, h, m -> set(true, h * 60 + m) },
+                        alarmMinute / 60,
+                        alarmMinute % 60,
+                        is24,
+                    ).show()
+                }
+                SettingsRow(
+                    icon = SfIcons.SleepTimer,
+                    title = wakeAlarmTitle,
+                    subtitle = if (alarmOn) {
+                        stringResource(R.string.wake_alarm_on, time)
+                    } else {
+                        stringResource(R.string.wake_alarm_subtitle)
+                    },
+                    trailing = {
+                        IosSwitch(checked = alarmOn, onCheckedChange = { set(it) })
+                    },
+                    onClick = ::pickTime,
+                )
+            }
+            val vinylCrackleTitle = stringResource(R.string.vinyl_crackle)
+            row(vinylCrackleTitle, "vinyl", "crackle", "record", "lo-fi", "warm") {
+                val crackleOn by AppSettings.vinylCrackle.collectAsStateWithLifecycle()
+                BypassedByBitPerfect(bitPerfectReady) {
+                    SettingsRow(
+                        icon = SfIcons.Album,
+                        title = vinylCrackleTitle,
+                        subtitle = stringResource(R.string.vinyl_crackle_subtitle),
+                        trailing = {
+                            IosSwitch(checked = crackleOn, onCheckedChange = AppSettings::setVinylCrackle)
+                        },
+                        onClick = { AppSettings.setVinylCrackle(!crackleOn) },
+                    )
                 }
             }
             val playbackFadeTitle = stringResource(R.string.playback_fade)

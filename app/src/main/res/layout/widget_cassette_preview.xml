@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The cassette widget as the picker shows it: see VinylWidget. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="6dp">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:src="@drawable/widget_cassette_tape" />
+
+        <ImageView
+            android:layout_width="@dimen/widget_button_pill"
+            android:layout_height="@dimen/widget_button_pill"
+            android:layout_gravity="bottom|end"
+            android:background="@drawable/widget_transport_button"
+            android:contentDescription="@string/widget_play"
+            android:padding="4dp"
+            android:src="@drawable/ic_widget_play" />
+    </FrameLayout>
+
+</LinearLayout>

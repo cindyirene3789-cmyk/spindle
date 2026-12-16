@@ -36,6 +36,7 @@ class DspChain(
     val equalizer: EqualizerProcessor = EqualizerProcessor(),
     val transition: TransitionFilterProcessor = TransitionFilterProcessor(),
     val loudness: LoudnessProcessor = LoudnessProcessor(),
+    val crackle: VinylCrackle = VinylCrackle(),
 ) : FloatAudioProcessor {
 
     private var currentSampleRate: Int = 0
@@ -47,6 +48,7 @@ class DspChain(
         equalizer.configure(sampleRate, channelCount)
         transition.configure(sampleRate, channelCount)
         loudness.configure(sampleRate, channelCount)
+        crackle.configure(sampleRate, channelCount)
     }
 
     /** A new track has begun gaplessly on this sink; see [LoudnessProcessor.onStreamBoundary]. */
@@ -80,6 +82,8 @@ class DspChain(
         spatial.process(block)
         equalizer.process(block)
         transition.process(block)
+        // Before loudness, so the limiter also holds the crackle's pops in.
+        crackle.process(block)
         // The equaliser leaves its overs in place for the stages after it to
         // see; the loudness stage's limiter is what catches whatever survives.
         // Spatial width, transition filtering and echo can all push the mix
@@ -100,6 +104,7 @@ class DspChain(
         equalizer.flush()
         transition.flush()
         loudness.flush()
+        crackle.flush()
     }
 
     override fun reset() {
@@ -108,6 +113,7 @@ class DspChain(
         equalizer.reset()
         transition.reset()
         loudness.reset()
+        crackle.reset()
     }
 
     companion object {

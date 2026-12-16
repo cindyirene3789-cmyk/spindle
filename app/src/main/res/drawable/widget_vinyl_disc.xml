@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The vinyl widget before a song loads, and in the widget picker. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="160dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path android:fillColor="#FF121212" android:pathData="M50,2a48,48 0,1 1,0 96a48,48 0,1 1,0 -96z" />
+    <path android:strokeColor="#22FFFFFF" android:strokeWidth="0.6" android:pathData="M50,7a43,43 0,1 1,0 86a43,43 0,1 1,0 -86z" />
+    <path android:strokeColor="#22FFFFFF" android:strokeWidth="0.6" android:pathData="M50,13a37,37 0,1 1,0 74a37,37 0,1 1,0 -74z" />
+    <path android:strokeColor="#22FFFFFF" android:strokeWidth="0.6" android:pathData="M50,19a31,31 0,1 1,0 62a31,31 0,1 1,0 -62z" />
+    <path android:strokeColor="#22FFFFFF" android:strokeWidth="0.6" android:pathData="M50,25a25,25 0,1 1,0 50a25,25 0,1 1,0 -50z" />
+    <path android:fillColor="#FF8E2DE2" android:pathData="M50,32a18,18 0,1 1,0 36a18,18 0,1 1,0 -36z" />
+    <path android:fillColor="#FF0B0B0B" android:pathData="M50,47.5a2.5,2.5 0,1 1,0 5a2.5,2.5 0,1 1,0 -5z" />
+</vector>

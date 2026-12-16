@@ -50,6 +50,8 @@ internal class VinylCard(
     val cover: Bitmap?,
     /** The record's colour, as ARGB: the background's tint and the record's centre. */
     val colour: Int,
+    /** A cassette with turning reels in the record's place. */
+    val cassette: Boolean = false,
 )
 
 /**
@@ -96,6 +98,10 @@ internal class VinylFramePainter(context: Context, val card: VinylCard) {
     /** The frame at [ms] into the clip, on [canvas] at 1080×1920. */
     fun draw(canvas: Canvas, ms: Long) {
         canvas.drawBitmap(base, 0f, 0f, null)
+        if (card.cassette) {
+            drawCassetteReels(canvas, ms)
+            return
+        }
         val shader = labelPaint.shader
         if (shader != null) {
             val cover = card.cover!!
@@ -138,7 +144,9 @@ internal class VinylFramePainter(context: Context, val card: VinylCard) {
 
         // Without a cover the record is plain coloured vinyl, which never turns visibly
         // except at its label, so it can be drawn once here.
-        if (card.cover == null) {
+        if (card.cassette) {
+            drawCassetteShell(canvas)
+        } else if (card.cover == null) {
             fill.color = vinyl
             canvas.drawCircle(DISC_X, DISC_Y, DISC_R, fill)
             drawGrooves(canvas, groove)
@@ -156,6 +164,105 @@ internal class VinylFramePainter(context: Context, val card: VinylCard) {
         val left = (VINYL_W - total) / 2f
         drawLogo(canvas, context, right = left + LOGO_W, baseline = FOOT_BASELINE)
         canvas.drawText(BRAND, left + LOGO_W + LOGO_GAP, FOOT_BASELINE, name)
+    }
+
+    /** The parts of the cassette that stay still: shell, screws, label (the cover), the head strip. */
+    private fun drawCassetteShell(canvas: Canvas) {
+        val shell = ColorUtils.blendARGB(vinyl, 0xFF000000.toInt(), 0.35f)
+        val l = DISC_X - CASSETTE_W / 2f
+        val t = DISC_Y - CASSETTE_H / 2f
+        val r = CASSETTE_W * 0.04f
+        fill.color = ColorUtils.blendARGB(shell, 0xFF000000.toInt(), 0.5f)
+        canvas.drawRoundRect(l, t + 10f, l + CASSETTE_W, t + CASSETTE_H + 10f, r, r, fill)
+        fill.color = shell
+        canvas.drawRoundRect(l, t, l + CASSETTE_W, t + CASSETTE_H, r, r, fill)
+        val label = RectF(l + CASSETTE_W * 0.07f, t + CASSETTE_H * 0.08f, l + CASSETTE_W * 0.93f, t + CASSETTE_H * 0.64f)
+        val cover = card.cover
+        if (cover != null) {
+            val side = minOf(cover.width, cover.height)
+            val srcH = (side * label.height() / label.width()).toInt().coerceAtLeast(1)
+            val src = android.graphics.Rect(
+                (cover.width - side) / 2, (cover.height - srcH) / 2,
+                (cover.width + side) / 2, (cover.height + srcH) / 2,
+            )
+            canvas.save()
+            canvas.clipRect(label)
+            canvas.drawBitmap(cover, src, label, labelPaint.apply { shader = null })
+            canvas.restore()
+        } else {
+            fill.color = ColorUtils.blendARGB(vinyl, 0xFFFFFFFF.toInt(), 0.15f)
+            canvas.drawRect(label, fill)
+        }
+        val strip = android.graphics.Path().apply {
+            moveTo(l + CASSETTE_W * 0.20f, t + CASSETTE_H)
+            lineTo(l + CASSETTE_W * 0.25f, t + CASSETTE_H * 0.77f)
+            lineTo(l + CASSETTE_W * 0.75f, t + CASSETTE_H * 0.77f)
+            lineTo(l + CASSETTE_W * 0.80f, t + CASSETTE_H)
+            close()
+        }
+        fill.color = ColorUtils.blendARGB(shell, 0xFF000000.toInt(), 0.22f)
+        canvas.drawPath(strip, fill)
+        fill.color = 0x8C000000.toInt()
+        for (x in floatArrayOf(0.34f, 0.5f, 0.66f)) canvas.drawCircle(l + CASSETTE_W * x, t + CASSETTE_H * 0.885f, 14f, fill)
+        for ((x, y) in listOf(0.035f to 0.05f, 0.965f to 0.05f, 0.035f to 0.93f, 0.965f to 0.93f, 0.5f to 0.04f)) {
+            fill.color = 0x59000000
+            canvas.drawCircle(l + CASSETTE_W * x, t + CASSETTE_H * y, 10f, fill)
+        }
+        // The window the reels show through.
+        fill.color = 0xE6141416.toInt()
+        val win = RectF(l + CASSETTE_W * 0.24f, t + CASSETTE_H * 0.30f, l + CASSETTE_W * 0.76f, t + CASSETTE_H * 0.54f)
+        canvas.drawRoundRect(win, win.height() / 2f, win.height() / 2f, fill)
+    }
+
+    /**
+     * The reels at [ms]. The left holds more tape and turns 4 times a clip, the
+     * right 6, so tape runs at one speed between them and the clip still loops
+     * without a jump (a six-spoke hub looks the same every 60 degrees).
+     */
+    private fun drawCassetteReels(canvas: Canvas, ms: Long) {
+        val l = DISC_X - CASSETTE_W / 2f
+        val t = DISC_Y - CASSETTE_H / 2f
+        val cy = t + CASSETTE_H * 0.42f
+        val winH = CASSETTE_H * 0.24f
+        val hub = winH * 0.2f
+        // Both packs fit inside the window: the fuller one is just under half its height.
+        val leftTape = winH * 0.46f
+        val rightTape = leftTape / 1.5f
+        val leftC = l + CASSETTE_W * 0.355f
+        val rightC = l + CASSETTE_W * 0.645f
+        val win = RectF(l + CASSETTE_W * 0.24f, t + CASSETTE_H * 0.30f, l + CASSETTE_W * 0.76f, t + CASSETTE_H * 0.54f)
+        canvas.save()
+        canvas.clipPath(android.graphics.Path().apply {
+            addRoundRect(win, win.height() / 2f, win.height() / 2f, android.graphics.Path.Direction.CW)
+        })
+        fill.color = 0xFF4A2E1E.toInt()
+        canvas.drawCircle(leftC, cy, leftTape, fill)
+        canvas.drawCircle(rightC, cy, rightTape, fill)
+        canvas.restore()
+        val phase = Math.floorMod(ms, VINYL_CLIP_MS).toFloat() / VINYL_CLIP_MS
+        drawHub(canvas, leftC, cy, hub, phase * 360f * 4)
+        drawHub(canvas, rightC, cy, hub, phase * 360f * 6)
+    }
+
+    private fun drawHub(canvas: Canvas, x: Float, y: Float, hub: Float, angle: Float) {
+        fill.color = 0xFFF2F2F2.toInt()
+        canvas.drawCircle(x, y, hub, fill)
+        spoke.strokeWidth = hub * 0.22f
+        canvas.save()
+        canvas.rotate(angle, x, y)
+        for (i in 0 until 6) {
+            val a = Math.toRadians(i * 60.0)
+            canvas.drawLine(x, y, x + (Math.cos(a) * hub * 0.62).toFloat(), y + (Math.sin(a) * hub * 0.62).toFloat(), spoke)
+        }
+        canvas.restore()
+        fill.color = 0xFF1C1C1E.toInt()
+        canvas.drawCircle(x, y, hub * 0.3f, fill)
+    }
+
+    private val spoke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        color = 0xFF1C1C1E.toInt()
     }
 }
 
@@ -285,6 +392,9 @@ private const val DISC_R = 410f
 private const val LABEL_R = 150f
 private const val HOLE_R = 13f
 private const val CENTRE_R = 62f
+/** The cassette's face, 100 by 63.8 like a real one, as wide as the record. */
+private const val CASSETTE_W = DISC_R * 2.2f
+private const val CASSETTE_H = CASSETTE_W / (100f / 63.8f)
 private const val MARGIN = 80f
 private const val LOGO_W = 66f
 private const val LOGO_GAP = 20f

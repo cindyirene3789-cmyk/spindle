@@ -809,7 +809,9 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                     )
                                                 }
                                             }
-                                            VinylTonearm(
+                                            if (vinylStyle.cassette) {
+                                                Box(Modifier.fillMaxSize().cassetteScrub(shown, drag, onScrubFinished, onScrubCanceled, { seekingArm = it }))
+                                            } else VinylTonearm(
                                                 shown, drag, onScrubFinished, onScrubCanceled, { seekingArm = it },
                                                 reduceAnimation, lessBlur, { swipe.artworkOffset(song) }, Modifier.fillMaxSize(),
                                                 durationMs = durationMs,
@@ -1079,7 +1081,9 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                 )
                                             }
                                         }
-                                        VinylTonearm(
+                                        if (vinylStyle.cassette) {
+                                            Box(Modifier.fillMaxSize().cassetteScrub(shown, drag, onScrubFinished, onScrubCanceled, { seekingArm = it }))
+                                        } else VinylTonearm(
                                             shown, drag, onScrubFinished, onScrubCanceled, { seekingArm = it },
                                             reduceAnimation, lessBlur, { swipe.artworkOffset(song) }, Modifier.fillMaxSize(),
                                             durationMs = durationMs,

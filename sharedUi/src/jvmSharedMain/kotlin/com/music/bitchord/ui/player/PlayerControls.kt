@@ -600,6 +600,12 @@ internal fun TransportRow(
     onNext: () -> Unit,
     compact: Boolean = false,
     animationsActive: Boolean = true,
+    /**
+     * Shuffle and repeat at the two ends of the row, so looping a song never
+     * needs the queue opened first. Null where the queue capsule already shows
+     * them, so the two never sit on screen at once.
+     */
+    modes: TransportModes? = null,
 ) {
     val playSize = if (compact) 58.dp else 74.dp
     val playTouch = if (compact) 76.dp else 92.dp
@@ -619,6 +625,7 @@ internal fun TransportRow(
         horizontalArrangement = Arrangement.SpaceAround,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (modes != null) ShuffleGlyph(modes)
         TransportGlyph(
             icon = Res.drawable.ic_player_previous,
             contentDescription = stringResource(Res.string.widget_previous),
@@ -661,7 +668,52 @@ internal fun TransportRow(
             haptic = Haptic.SkipNext,
             skipMotion = nextMotion,
         )
+        if (modes != null) RepeatGlyph(modes)
     }
+}
+
+/** What [TransportRow] needs to draw shuffle and repeat beside the skips. */
+internal class TransportModes(
+    val shuffleEnabled: Boolean,
+    val repeatMode: Int,
+    val onToggleShuffle: () -> Unit,
+    val onCycleRepeat: () -> Unit,
+)
+
+@Composable
+private fun ShuffleGlyph(modes: TransportModes) {
+    BottomGlyph(
+        icon = BitChordIcons.Shuffle,
+        contentDescription = stringResource(
+            if (modes.shuffleEnabled) Res.string.shuffle_on else Res.string.shuffle_off,
+        ),
+        onClick = modes.onToggleShuffle,
+        highlighted = modes.shuffleEnabled,
+        haptic = if (modes.shuffleEnabled) Haptic.ToggleOff else Haptic.ToggleOn,
+        tapWindowMs = SHUFFLE_TAP_WINDOW_MS,
+    )
+}
+
+/** Off, then repeat all, then repeat one (drawn as a "1"), then off again. */
+@Composable
+private fun RepeatGlyph(modes: TransportModes) {
+    val mode = modes.repeatMode
+    BottomGlyph(
+        icon = if (mode == RepeatModes.ONE) null else BitChordIcons.Repeat,
+        label = if (mode == RepeatModes.ONE) "1" else null,
+        contentDescription = when (mode) {
+            RepeatModes.ONE -> stringResource(Res.string.repeat_one)
+            RepeatModes.ALL -> stringResource(Res.string.repeat_all)
+            else -> stringResource(Res.string.repeat_off)
+        },
+        onClick = modes.onCycleRepeat,
+        highlighted = mode != RepeatModes.OFF,
+        haptic = when (mode) {
+            RepeatModes.OFF -> Haptic.ToggleOn
+            RepeatModes.ONE -> Haptic.ToggleOff
+            else -> Haptic.Select
+        },
+    )
 }
 
 /** ThinSlider's fixed touch target at the volume bar's size: 10dp + 22dp. */

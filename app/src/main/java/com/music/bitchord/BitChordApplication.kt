@@ -171,6 +171,8 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
             CoroutineScope(Dispatchers.IO).launch { Innertube.ensureSessionScope() }
         }
         AppSettings.init(this, authStore)
+        // Android drops a force-stopped app's alarms; set the wake-up one again.
+        com.music.bitchord.alarm.WakeAlarm.sync(this)
         if (!AppSettings.reduceDynamicBlur.value) {
             com.music.bitchord.ui.components.backdrop.GlassShaderWarmup.warmUp()
         }
@@ -298,6 +300,7 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
             com.music.bitchord.ui.player.trimSharedUiPlayerCaches()
             com.music.bitchord.widget.MediaWidget.trimMemory()
             com.music.bitchord.widget.MediaWidgetPill.trimMemory()
+            com.music.bitchord.widget.VinylWidget.trimMemory()
             com.music.bitchord.data.LocalArtwork.trimMemory()
             com.music.bitchord.data.backup.DriveBackup.trimMemory()
         }
