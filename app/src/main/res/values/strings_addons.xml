@@ -32,4 +32,6 @@
     <string name="layout_cassette">Cassette</string>
     <string name="cassette_landscape_full_screen">Full-screen cassette in landscape</string>
     <string name="cassette_landscape_full_screen_subtitle">Let the cassette fill the whole screen when you turn the phone sideways, with the controls on top</string>
+    <string name="eq_preset_recommended">Recommended</string>
+    <string name="equalizer_use_recommended">Use recommended</string>
 </resources>

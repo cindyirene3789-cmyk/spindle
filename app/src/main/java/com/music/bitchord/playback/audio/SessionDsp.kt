@@ -4,7 +4,6 @@ import androidx.media3.common.C
 import androidx.media3.exoplayer.ExoPlayer
 import com.music.bitchord.data.innertube.StreamResolver
 import com.music.bitchord.data.settings.AppSettings
-import com.music.bitchord.data.settings.EqualizerMode
 import com.music.bitchord.playback.AudioOutputStatus
 import com.music.bitchord.playback.AudioRouting
 import com.music.bitchord.playback.CrossfadeController
@@ -24,8 +23,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import com.music.bitchord.playback.toneCurve
-import com.music.bitchord.playback.manualCurve
+import com.music.bitchord.playback.equalizerCurve
 
 /**
  * The effects both players carry, one set each, and which set belongs to the
@@ -178,18 +176,15 @@ internal class SessionDsp(
 
     fun applyEqualizer() {
         val enabled = AppSettings.equalizerEnabled.value
-        val curve = when (AppSettings.equalizerMode.value) {
-            EqualizerMode.DYNAMIC -> toneCurve(
-                x = AppSettings.equalizerToneX.value,
-                y = AppSettings.equalizerToneY.value,
-                focused = AppSettings.equalizerFocused.value,
-            )
-            EqualizerMode.MANUAL -> manualCurve(
-                bandsDb = AppSettings.equalizerBands.value,
-                manualPreampDb = AppSettings.equalizerPreampDb.value,
-                autoPreamp = AppSettings.equalizerAutoPreamp.value,
-            )
-        }
+        val curve = equalizerCurve(
+            mode = AppSettings.equalizerMode.value,
+            toneX = AppSettings.equalizerToneX.value,
+            toneY = AppSettings.equalizerToneY.value,
+            focused = AppSettings.equalizerFocused.value,
+            bandsDb = AppSettings.equalizerBands.value,
+            preampDb = AppSettings.equalizerPreampDb.value,
+            autoPreamp = AppSettings.equalizerAutoPreamp.value,
+        )
         val balance = AppSettings.equalizerBalance.value
         val limiter = AppSettings.equalizerLimiter.value
         first.equalizer.limiterEnabled = limiter

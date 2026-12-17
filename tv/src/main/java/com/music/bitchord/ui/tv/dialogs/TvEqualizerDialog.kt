@@ -101,6 +101,7 @@ fun TvEqualizerDialog(
     val presets: List<Pair<EqualizerPreset, String>> = remember {
         listOf(
             EqualizerPreset.FLAT to "Flat",
+            EqualizerPreset.RECOMMENDED to "Recommended",
             EqualizerPreset.ACOUSTIC to "Acoustic",
             EqualizerPreset.BASS_BOOST to "Bass Booster",
             EqualizerPreset.BASS_CUT to "Bass Reducer",

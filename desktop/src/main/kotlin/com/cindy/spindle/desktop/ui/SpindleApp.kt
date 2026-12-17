@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Search
@@ -62,12 +63,18 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 /** Where the main area is. Tabs are the roots; pages stack on top of them. */
+/** Pages asked for from outside the window's content, such as the menu bar. */
+object DesktopNav {
+    val requests = kotlinx.coroutines.flow.MutableSharedFlow<Page>(extraBufferCapacity = 1)
+}
+
 sealed interface Page {
     data object Home : Page
     data object Search : Page
     data object Explore : Page
     data object Library : Page
     data object Settings : Page
+    data object Equalizer : Page
     data class Browse(val browseId: String, val title: String, val thumbnailUrl: String?, val type: BrowseType) : Page
     data class Mood(val title: String, val browseId: String, val params: String?) : Page
 }
@@ -88,6 +95,9 @@ fun SpindleApp(settings: DesktopSettings, player: PlayerController, host: Deskto
 @Composable
 private fun SpindleAppContent(settings: DesktopSettings, player: PlayerController, host: DesktopPlayerHost) {
     val stack = remember { mutableStateListOf<Page>(Page.Home) }
+
+    // The equaliser follows the saved settings, including changes made while a song plays.
+    LaunchedEffect(settings) { settings.equalizer.collect { player.setEqualizer(it.tuning()) } }
     var nowPlayingOpen by remember { mutableStateOf(false) }
     val state by player.state.collectAsState()
     val message by host.message.collectAsState()
@@ -120,6 +130,8 @@ private fun SpindleAppContent(settings: DesktopSettings, player: PlayerControlle
         )
     }
     fun selectTab(tab: Page) { stack.clear(); stack.add(tab) }
+    // The menu bar's "Equalizer…" opens it like the sidebar does.
+    LaunchedEffect(Unit) { DesktopNav.requests.collect { nowPlayingOpen = false; selectTab(it) } }
 
     Box(
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).onPreviewKeyEvent { e ->
@@ -174,6 +186,7 @@ private fun PageContent(page: Page, settings: DesktopSettings, player: PlayerCon
         Page.Explore -> ExplorePage(actions)
         Page.Library -> LibraryPage(settings, actions, state.song, state.isPlaying)
         Page.Settings -> SettingsPage(settings)
+        Page.Equalizer -> EqualizerPage(settings)
         is Page.Browse -> BrowsePage(page, actions, state.song, state.isPlaying)
         is Page.Mood -> MoodPage(page, actions, state.song, state.isPlaying)
     }
@@ -195,6 +208,7 @@ private fun Sidebar(current: Page, onSelect: (Page) -> Unit) {
         SidebarItem("Search", Icons.Rounded.Search, current == Page.Search) { onSelect(Page.Search) }
         SidebarItem("Explore", Icons.Rounded.Explore, current == Page.Explore) { onSelect(Page.Explore) }
         SidebarItem("Library", Icons.Rounded.LibraryMusic, current == Page.Library) { onSelect(Page.Library) }
+        SidebarItem("Equalizer", Icons.Rounded.GraphicEq, current == Page.Equalizer) { onSelect(Page.Equalizer) }
         Spacer(Modifier.weight(1f))
         SidebarItem("Settings", Icons.Rounded.Settings, current == Page.Settings) { onSelect(Page.Settings) }
     }

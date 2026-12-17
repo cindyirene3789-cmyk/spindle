@@ -1,5 +1,6 @@
 package com.music.bitchord.playback
 
+import com.music.bitchord.data.settings.EqualizerMode
 import kotlin.math.abs
 import kotlin.math.log10
 import kotlin.math.pow
@@ -161,6 +162,23 @@ fun migrateEqualizerBands(saved: List<Float>): List<Float> {
     return List(EqLayout.MANUAL_COUNT) {
         sanitizeDb(saved.getOrElse(it) { 0f }, EqLayout.MANUAL_RANGE_DB)
     }
+}
+
+/**
+ * What the listener's equaliser settings sound like: the tone pad or the sliders,
+ * whichever tab [mode] says is driving. One rule for the phone and the Mac.
+ */
+fun equalizerCurve(
+    mode: EqualizerMode,
+    toneX: Int,
+    toneY: Int,
+    focused: Boolean,
+    bandsDb: List<Float>,
+    preampDb: Float,
+    autoPreamp: Boolean,
+): EqCurve = when (mode) {
+    EqualizerMode.DYNAMIC -> toneCurve(x = toneX, y = toneY, focused = focused)
+    EqualizerMode.MANUAL -> manualCurve(bandsDb = bandsDb, manualPreampDb = preampDb, autoPreamp = autoPreamp)
 }
 
 /** The twelve sliders (plus optional manual/auto preamp), as a curve. Tone-pad slots stay flat. */

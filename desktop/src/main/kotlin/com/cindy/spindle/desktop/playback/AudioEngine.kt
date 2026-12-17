@@ -1,5 +1,6 @@
 package com.cindy.spindle.desktop.playback
 
+import com.music.bitchord.playback.EqCurve
 import org.bytedeco.ffmpeg.global.avutil
 import org.bytedeco.javacv.FFmpegFrameGrabber
 import org.bytedeco.javacv.FFmpegLogCallback
@@ -37,6 +38,12 @@ class AudioEngine(private val listener: Listener) {
     @Volatile private var positionBaseMs = 0L
     @Volatile private var lineFrameAtBase = 0L
     @Volatile private var line: SourceDataLine? = null
+
+    /** The equaliser as the listener set it; each playing stream picks up a change at its next frame. */
+    class EqualizerTuning(val enabled: Boolean, val curve: EqCurve, val balance: Float, val limiter: Boolean) {
+        companion object { val OFF = EqualizerTuning(false, EqCurve.FLAT, 0f, true) }
+    }
+    @Volatile private var equalizer = EqualizerTuning.OFF
     @Volatile var durationMs = 0L
         private set
 
@@ -85,6 +92,11 @@ class AudioEngine(private val listener: Listener) {
         wake.signalAll()
     }
 
+    fun setEqualizer(tuning: EqualizerTuning) { equalizer = tuning }
+
+    /** What the next decoded frame will be shaped with. */
+    val equalizerTuning: EqualizerTuning get() = equalizer
+
     /** 0..1 on a perceptual curve, applied to the samples. */
     fun setVolume(level: Float) {
         val l = level.coerceIn(0f, 1f)
@@ -128,6 +140,8 @@ class AudioEngine(private val listener: Listener) {
             listener.onReady(session, durationMs)
 
             var bytes = ByteArray(0)
+            // Per stream, so a stream still winding down never shares filter state with the next.
+            val shaper = FrameShaper(SAMPLE_RATE, CHANNELS)
             while (isCurrent(session)) {
                 // Pause: stop the line where it is and sleep until a command arrives.
                 lock.withLock {
@@ -142,6 +156,7 @@ class AudioEngine(private val listener: Listener) {
                     output.stop()
                     output.flush()
                     grabber.setAudioTimestamp(target * 1000)
+                    shaper.flush()
                     lock.withLock {
                         positionBaseMs = target
                         lineFrameAtBase = output.longFramePosition
@@ -160,12 +175,7 @@ class AudioEngine(private val listener: Listener) {
                 val samples = frame.samples?.firstOrNull() as? ShortBuffer ?: continue
                 val count = samples.remaining()
                 if (bytes.size < count * 2) bytes = ByteArray(count * 2)
-                val g = gain
-                for (i in 0 until count) {
-                    val v = (samples.get(samples.position() + i) * g).toInt().coerceIn(-32768, 32767)
-                    bytes[i * 2] = (v and 0xFF).toByte()
-                    bytes[i * 2 + 1] = (v shr 8 and 0xFF).toByte()
-                }
+                shaper.shape(samples, count, gain, equalizer, bytes)
                 // A seek or new song while this frame was decoding: drop it.
                 if (!isCurrent(session) || pendingSeekMs != null) continue
                 output.write(bytes, 0, count * 2)

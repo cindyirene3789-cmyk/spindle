@@ -127,6 +127,18 @@ class ScreenTourTest {
             waitFor(30_000, "step") { onAllNodes(hasClickAction()).fetchSemanticsNodes().size > 20 }
             settle(2_000); shot("09-explore")
             clickText("Settings"); settle(800); shot("10-settings")
+            // The equaliser from the sidebar, with a song playing: a change there reaches the player.
+            clickText("Equalizer"); settle(800)
+            assertTrue(!player.equalizerTuning.enabled, "equaliser on before it was switched on")
+            settings.setEqualizerEnabled(true)
+            settings.setEqualizerMode(com.music.bitchord.data.settings.EqualizerMode.MANUAL)
+            settings.setEqualizerPreset(com.music.bitchord.playback.EqualizerPreset.RECOMMENDED)
+            settle(800); shot("10b-equalizer")
+            val tuning = player.equalizerTuning
+            println("TOUR equalizer enabled=${tuning.enabled} preamp=${tuning.curve.preampDb}")
+            assertTrue(tuning.enabled && tuning.curve.gainsDb.any { it != 0f }, "the player didn't get the equaliser")
+            settings.setEqualizerEnabled(false); settle(300)
+            assertTrue(!player.equalizerTuning.enabled)
 
             // The Albums filter puts albums first; the first one opens its own page.
             clickText("Search"); settle(1_000)

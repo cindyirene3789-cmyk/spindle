@@ -38,7 +38,7 @@ fun main(args: Array<String>) {
             icon = androidx.compose.ui.res.painterResource("spindle.png"),
         ) {
             window.minimumSize = java.awt.Dimension(900, 600)
-            ControlsMenu(player)
+            ControlsMenu(player, settings)
             SpindleTheme { SpindleApp(settings, player, host) }
         }
     }
@@ -46,8 +46,9 @@ fun main(args: Array<String>) {
 
 /** The Mac menu bar's Controls menu, with the usual music-app shortcuts. */
 @androidx.compose.runtime.Composable
-private fun androidx.compose.ui.window.FrameWindowScope.ControlsMenu(player: PlayerController) {
+private fun androidx.compose.ui.window.FrameWindowScope.ControlsMenu(player: PlayerController, settings: com.cindy.spindle.desktop.settings.DesktopSettings) {
     val state by player.state.collectAsState()
+    val equalizer by settings.equalizer.collectAsState()
     MenuBar {
         Menu("Controls") {
             Item(if (state.isPlaying) "Pause" else "Play", enabled = state.song != null, shortcut = KeyShortcut(Key.P, meta = true), onClick = player::togglePlayPause)
@@ -64,6 +65,9 @@ private fun androidx.compose.ui.window.FrameWindowScope.ControlsMenu(player: Pla
                 shortcut = KeyShortcut(Key.L, meta = true),
                 onClick = player::cycleRepeat,
             )
+            Separator()
+            CheckboxItem("Equalizer", checked = equalizer.enabled, shortcut = KeyShortcut(Key.E, meta = true), onCheckedChange = settings::setEqualizerEnabled)
+            Item("Equalizer Settings…", onClick = { com.cindy.spindle.desktop.ui.DesktopNav.requests.tryEmit(com.cindy.spindle.desktop.ui.Page.Equalizer) })
             Separator()
             Menu("Sleep timer") {
                 val off = state.sleepAtMs == null && !state.sleepAfterSong

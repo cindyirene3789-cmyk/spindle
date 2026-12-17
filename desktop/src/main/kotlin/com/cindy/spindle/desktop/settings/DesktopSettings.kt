@@ -4,6 +4,7 @@ import com.music.bitchord.data.lyrics.LyricsSource
 import com.music.bitchord.data.model.SearchHistoryEntity
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.settings.AudioQuality
+import com.music.bitchord.data.settings.EqualizerMode
 import com.music.bitchord.data.settings.LastPlayerScreen
 import com.music.bitchord.data.settings.LyricsStyle
 import com.music.bitchord.data.settings.MixBlend
@@ -15,6 +16,8 @@ import com.music.bitchord.data.settings.TransitionWindow
 import com.music.bitchord.data.settings.VinylAppearance
 import com.music.bitchord.data.settings.VinylColorMode
 import com.music.bitchord.data.settings.VinylFinish
+import com.music.bitchord.playback.EqLayout
+import com.music.bitchord.playback.EqualizerPreset
 import com.music.bitchord.ui.player.PlayerSettingsSource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +25,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
 
 /** What is saved between launches. Every field has a default, so older files still load. */
 @Serializable
@@ -48,6 +54,7 @@ data class SavedSettings(
     val language: String = "",
     val searchHistory: List<SearchHistoryEntity> = emptyList(),
     val recentlyPlayed: List<Song> = emptyList(),
+    val equalizer: EqualizerSettings = EqualizerSettings(),
 )
 
 /**
@@ -58,6 +65,18 @@ class DesktopSettings(private val file: File = defaultFile()) : PlayerSettingsSo
 
     private val json = Json { ignoreUnknownKeys = true; prettyPrint = true }
     private var saved: SavedSettings = load()
+
+    /** Writes the file shortly after a run of quick changes (a slider drag) stops, off the window's thread. */
+    private val saver = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "spindle-settings").apply { isDaemon = true } }
+    private var pendingSave: ScheduledFuture<*>? = null
+
+    init {
+        // Whatever a debounced save was still waiting on is written as the app quits.
+        Runtime.getRuntime().addShutdownHook(Thread { if (pendingSave?.cancel(false) == true) save() })
+    }
+
+    private val _equalizer = MutableStateFlow(saved.equalizer.normalized())
+    val equalizer = _equalizer.asStateFlow()
 
     private val _layout = MutableStateFlow(enumOr(saved.layout, NowPlayingLayout.DEFAULT))
     val layout = _layout.asStateFlow()
@@ -167,6 +186,62 @@ class DesktopSettings(private val file: File = defaultFile()) : PlayerSettingsSo
     fun setDataSaver(value: Boolean) { _dataSaver.value = value; save() }
     fun setLanguage(value: String) { _language.value = value; save() }
 
+    private fun updateEqualizer(soon: Boolean = false, change: (EqualizerSettings) -> EqualizerSettings) {
+        _equalizer.value = change(_equalizer.value)
+        if (soon) saveSoon() else save()
+    }
+
+    fun setEqualizerEnabled(value: Boolean) = updateEqualizer { it.copy(enabled = value) }
+    fun setEqualizerMode(value: EqualizerMode) = updateEqualizer { it.copy(mode = value.name) }
+    fun setEqualizerTone(x: Int, y: Int) = updateEqualizer(soon = true) {
+        it.copy(toneX = x.coerceIn(-EqLayout.TONE_STEPS, EqLayout.TONE_STEPS), toneY = y.coerceIn(-EqLayout.TONE_STEPS, EqLayout.TONE_STEPS))
+    }
+    fun setEqualizerFocused(value: Boolean) = updateEqualizer { it.copy(focused = value) }
+    fun setEqualizerBalance(value: Float) = updateEqualizer(soon = true) {
+        it.copy(balance = value.takeIf { v -> v.isFinite() }?.coerceIn(-1f, 1f) ?: 0f)
+    }
+    fun setEqualizerBands(values: List<Float>) = updateEqualizer(soon = true) { it.copy(bands = EqualizerSettings.clampBands(values)) }
+    fun setEqualizerPreampDb(value: Float) = updateEqualizer(soon = true) { it.copy(preampDb = EqualizerSettings.clampPreamp(value)) }
+    fun setEqualizerAutoPreamp(value: Boolean) = updateEqualizer { it.copy(autoPreamp = value) }
+    fun setEqualizerLimiter(value: Boolean) = updateEqualizer { it.copy(limiter = value) }
+
+    /** A built-in curve, as the phone does it: its sliders, preamp back to zero. */
+    fun setEqualizerPreset(preset: EqualizerPreset) {
+        if (preset == EqualizerPreset.CUSTOM) return
+        updateEqualizer { it.copy(bands = preset.bands, preampDb = 0f) }
+    }
+
+    fun applyCustomEqualizerPreset(id: String) = updateEqualizer { eq ->
+        val preset = eq.customPresets.firstOrNull { it.id == id } ?: return@updateEqualizer eq
+        eq.copy(bands = preset.bandsDb, preampDb = preset.preampDb)
+    }
+
+    /** Saves the current sliders under [name]; the same name (any case) replaces the older one. */
+    fun saveCustomEqualizerPreset(name: String): SavedEqualizerPreset? {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return null
+        val eq = _equalizer.value
+        val existing = eq.customPresets.firstOrNull { it.name.equals(trimmed, ignoreCase = true) }
+        val preset = SavedEqualizerPreset(
+            id = existing?.id ?: "eq_${System.currentTimeMillis()}_${trimmed.hashCode().toUInt().toString(36)}",
+            name = trimmed,
+            bandsDb = eq.bands,
+            preampDb = eq.preampDb,
+        )
+        updateEqualizer { it.copy(customPresets = listOf(preset) + it.customPresets.filterNot { p -> p.id == preset.id }) }
+        return preset
+    }
+
+    fun renameCustomEqualizerPreset(id: String, name: String) {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return
+        updateEqualizer { eq -> eq.copy(customPresets = eq.customPresets.map { if (it.id == id) it.copy(name = trimmed) else it }) }
+    }
+
+    fun deleteCustomEqualizerPreset(id: String) = updateEqualizer { eq ->
+        eq.copy(customPresets = eq.customPresets.filterNot { it.id == id })
+    }
+
     /** Remembers something opened from Search, newest first, once each. */
     fun addSearch(entry: SearchHistoryEntity) {
         _searchHistory.value = (listOf(entry) + searchHistory.value.filterNot { it.id == entry.id }).take(MAX_HISTORY)
@@ -186,7 +261,15 @@ class DesktopSettings(private val file: File = defaultFile()) : PlayerSettingsSo
     fun clearRecentlyPlayed() { _recentlyPlayed.value = emptyList(); save() }
 
     @Synchronized
+    private fun saveSoon() {
+        pendingSave?.cancel(false)
+        pendingSave = saver.schedule({ save() }, SAVE_DELAY_MS, TimeUnit.MILLISECONDS)
+    }
+
+    @Synchronized
     private fun save() {
+        pendingSave?.cancel(false)
+        pendingSave = null
         val v = vinylAppearance.value
         saved = SavedSettings(
             layout = layout.value.name,
@@ -211,6 +294,7 @@ class DesktopSettings(private val file: File = defaultFile()) : PlayerSettingsSo
             language = language.value,
             searchHistory = searchHistory.value,
             recentlyPlayed = recentlyPlayed.value,
+            equalizer = equalizer.value,
         )
         runCatching {
             file.parentFile?.mkdirs()
@@ -228,6 +312,7 @@ class DesktopSettings(private val file: File = defaultFile()) : PlayerSettingsSo
     companion object {
         private const val MAX_HISTORY = 30
         private const val MAX_RECENT = 200
+        private const val SAVE_DELAY_MS = 400L
 
         fun appDataDir(): File =
             File(System.getProperty("user.home"), "Library/Application Support/Spindle")

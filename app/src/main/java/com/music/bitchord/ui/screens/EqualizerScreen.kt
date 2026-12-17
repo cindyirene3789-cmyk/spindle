@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Delete
@@ -241,6 +242,16 @@ fun EqualizerScreen(
                             icon = Icons.Rounded.BookmarkAdd,
                             title = stringResource(R.string.equalizer_save_preset),
                             onClick = { showSavePresetDialog = true },
+                            enabled = enabled,
+                        )
+                        RowDivider()
+                        SettingsRow(
+                            icon = Icons.Rounded.AutoAwesome,
+                            title = stringResource(R.string.equalizer_use_recommended),
+                            onClick = {
+                                haptics.play(Haptic.Select)
+                                AppSettings.setEqualizerPreset(EqualizerPreset.RECOMMENDED)
+                            },
                             enabled = enabled,
                         )
                         RowDivider()
@@ -1148,6 +1159,7 @@ private fun EqualizerMode.localizedLabel(): String = stringResource(
 private fun EqualizerPreset.localizedLabel(): String = stringResource(
     when (this) {
         EqualizerPreset.FLAT -> R.string.eq_preset_flat
+        EqualizerPreset.RECOMMENDED -> R.string.eq_preset_recommended
         EqualizerPreset.ACOUSTIC -> R.string.eq_preset_acoustic
         EqualizerPreset.BASS_BOOST -> R.string.eq_preset_bass_boost
         EqualizerPreset.BASS_CUT -> R.string.eq_preset_bass_cut

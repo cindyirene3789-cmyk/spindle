@@ -19,6 +19,9 @@ data class CustomEqualizerPreset(
  */
 enum class EqualizerPreset(vararg val bandsDb: Float) {
     FLAT(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f),
+    // Spindle's suggested starting point: a little more deep bass and air, a small dip
+    // where low mids turn boxy. A taste, not a measurement; listeners edit it freely.
+    RECOMMENDED(3f, 2.5f, 1.5f, 0f, -0.5f, -0.5f, 0f, 1f, 1.5f, 1.5f, 1f, 0.5f),
     ACOUSTIC(3f, 2.5f, 1.5f, 1f, 0f, 1.5f, 2f, 2.5f, 2f, 2f, 1.5f, 1f),
     BASS_BOOST(6f, 5.5f, 4f, 2.5f, 1f, 0f, 0f, 0f, 0f, 0f, 0f, 0f),
     BASS_CUT(-6f, -5.5f, -4f, -2.5f, -1f, 0f, 0f, 0f, 0f, 0f, 0f, 0f),

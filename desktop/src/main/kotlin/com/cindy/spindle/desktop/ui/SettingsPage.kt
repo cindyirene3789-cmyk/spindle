@@ -76,7 +76,7 @@ fun SettingsPage(settings: DesktopSettings) {
 }
 
 @Composable
-private fun Section(title: String) {
+internal fun Section(title: String) {
     Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
     HorizontalDivider(Modifier.padding(top = 8.dp, bottom = 16.dp))
 }
@@ -87,9 +87,9 @@ private fun LayoutChip(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
     Row(
-        Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(vertical = 10.dp),
+        Modifier.fillMaxWidth().clickable(enabled = enabled) { onChange(!checked) }.padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -99,6 +99,7 @@ private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChang
         Switch(
             checked = checked,
             onCheckedChange = onChange,
+            enabled = enabled,
             // The default "off" track is nearly black, invisible on this background.
             colors = SwitchDefaults.colors(
                 uncheckedTrackColor = Color(0xFF3A3A3C),

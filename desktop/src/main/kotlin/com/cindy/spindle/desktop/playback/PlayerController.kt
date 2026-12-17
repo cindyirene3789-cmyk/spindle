@@ -154,6 +154,10 @@ class PlayerController(
 
     fun setVolume(level: Float) = engine.setVolume(level)
 
+    fun setEqualizer(tuning: AudioEngine.EqualizerTuning) = engine.setEqualizer(tuning)
+
+    val equalizerTuning: AudioEngine.EqualizerTuning get() = engine.equalizerTuning
+
     private fun startIfIdle() {
         if (session == 0L && _state.value.song != null) startCurrent(playWhenReady = false)
     }

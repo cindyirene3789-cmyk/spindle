@@ -31,4 +31,6 @@
     <string name="layout_cassette">Cassette</string>
     <string name="cassette_landscape_full_screen">Buong-screen na cassette sa landscape</string>
     <string name="cassette_landscape_full_screen_subtitle">Punuin ng cassette ang buong screen kapag nakahiga ang phone, nasa ibabaw ang mga control</string>
+    <string name="eq_preset_recommended">Inirerekomenda</string>
+    <string name="equalizer_use_recommended">Gamitin ang inirerekomenda</string>
 </resources>
