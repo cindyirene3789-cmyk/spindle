@@ -82,6 +82,11 @@ class AppActions(
 
 @Composable
 fun SpindleApp(settings: DesktopSettings, player: PlayerController, host: DesktopPlayerHost) {
+    VisibleWindowLifecycle { SpindleAppContent(settings, player, host) }
+}
+
+@Composable
+private fun SpindleAppContent(settings: DesktopSettings, player: PlayerController, host: DesktopPlayerHost) {
     val stack = remember { mutableStateListOf<Page>(Page.Home) }
     var nowPlayingOpen by remember { mutableStateOf(false) }
     val state by player.state.collectAsState()
