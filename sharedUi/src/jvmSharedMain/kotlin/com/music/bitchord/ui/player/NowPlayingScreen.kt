@@ -2467,6 +2467,7 @@ private fun NowPlayingScreenBody(args: NowPlayingArgs): Unit = with(args) {
             onToggleAutoplay = onToggleAutoplay,
             onOpenOutput = openAudioOutput,
             compactToFit = compactToFit,
+            edgeModes = layout != NowPlayingLayout.DEFAULT,
         )
         if (!(sideways && !fullscreenInPlace)) {
             Spacer(Modifier.height(if (compactPortrait) 8.dp else 18.dp))

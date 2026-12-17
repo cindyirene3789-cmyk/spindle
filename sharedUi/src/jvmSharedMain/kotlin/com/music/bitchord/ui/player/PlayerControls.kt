@@ -782,6 +782,60 @@ internal fun PlayerActionRow(
     onOpenOutput: () -> Unit,
     showModesInActionRow: Boolean = true,
     compactToFit: Boolean = false,
+    /**
+     * Shuffle and repeat at the row's two ends, for the layouts whose transport
+     * has no room for them. They step aside while the queue is up, where its
+     * capsule shows them, so the two never sit on screen at once.
+     */
+    edgeModes: Boolean = false,
+) {
+    val center: @Composable () -> Unit = {
+        PlayerActionRowCenter(
+            lyricsOpen, queueOpen, shuffleEnabled, repeatMode, autoplayEnabled,
+            onToggleLyrics, onToggleQueue, onToggleShuffle, onCycleRepeat, onToggleAutoplay,
+            onOpenOutput, showModesInActionRow, compactToFit,
+        )
+    }
+    if (!edgeModes) {
+        center()
+        return
+    }
+    val modes = TransportModes(shuffleEnabled, repeatMode, onToggleShuffle, onCycleRepeat)
+    val modesShown = !(queueOpen && showModesInActionRow)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        EdgeModeSlot(modesShown) { ShuffleGlyph(modes) }
+        Box(Modifier.weight(1f)) { center() }
+        EdgeModeSlot(modesShown) { RepeatGlyph(modes) }
+    }
+}
+
+/** A fixed slot, so the row between holds still as the glyph fades in and out. */
+@Composable
+private fun EdgeModeSlot(visible: Boolean, glyph: @Composable () -> Unit) {
+    Box(Modifier.size(BOTTOM_ACTION_SIZE), contentAlignment = Alignment.Center) {
+        androidx.compose.animation.AnimatedVisibility(
+            visible = visible,
+            enter = fadeIn(tween(180, delayMillis = 140)),
+            exit = fadeOut(tween(140)),
+        ) { glyph() }
+    }
+}
+
+@Composable
+private fun PlayerActionRowCenter(
+    lyricsOpen: Boolean,
+    queueOpen: Boolean,
+    shuffleEnabled: Boolean,
+    repeatMode: Int,
+    autoplayEnabled: Boolean,
+    onToggleLyrics: () -> Unit,
+    onToggleQueue: () -> Unit,
+    onToggleShuffle: () -> Unit,
+    onCycleRepeat: () -> Unit,
+    onToggleAutoplay: () -> Unit,
+    onOpenOutput: () -> Unit,
+    showModesInActionRow: Boolean,
+    compactToFit: Boolean,
 ) {
     // Just the output glyph in the middle.
     val showModes = queueOpen && showModesInActionRow

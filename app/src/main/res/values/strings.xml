@@ -1443,8 +1443,6 @@
     <string name="poster_visualizer_subtitle">Show live audio bars along the curved Poster edge</string>
     <string name="poster_interactive_lyrics">Interactive lyrics</string>
     <string name="poster_interactive_lyrics_subtitle">Show expressive animated lyrics on the Poster screen</string>
-    <string name="cassette_landscape_full_screen">Full-screen cassette in landscape</string>
-    <string name="cassette_landscape_full_screen_subtitle">Let the cassette fill the whole screen when you turn the phone sideways, with the controls on top</string>
     <string name="vinyl_landscape_full_disc">Full disc in landscape</string>
     <string name="vinyl_landscape_full_disc_subtitle">Show the whole record in landscape instead of the cropped portrait style</string>
     <string name="find_a_playlist">Find a playlist</string>
