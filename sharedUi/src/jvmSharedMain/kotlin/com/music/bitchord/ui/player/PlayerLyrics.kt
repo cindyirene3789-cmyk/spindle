@@ -156,6 +156,7 @@ import com.music.bitchord.data.lyrics.LyricWord
 import com.music.bitchord.data.lyrics.LyricLine
 import com.music.bitchord.data.lyrics.LyricsSource
 import com.music.bitchord.data.lyrics.translationLanguageName
+import com.music.bitchord.ui.theme.isTabletDevice
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.Haptics
 import com.music.bitchord.ui.haptics.rememberHaptics
@@ -629,6 +630,10 @@ internal fun PosterPlainLyricsPreview(
     onClick: () -> Unit,
     landscape: Boolean = false,
 ) {
+    // A tablet held upright has the room a phone only has sideways, so it gets
+    // the sideways type size, and more lines where the space allows.
+    val tablet = isTabletDevice()
+    val roomy = landscape || tablet
     val nonGap = remember(lines) { lines.filterNot { it.isGap || it.text.isBlank() } }
     val isSynced = remember(nonGap) { nonGap.any { it.timeMs > 0L } }
     if (nonGap.isEmpty() || !isSynced) {
@@ -645,20 +650,20 @@ internal fun PosterPlainLyricsPreview(
             )
             return
         }
-        val previewLines = remember(nonGap, landscape) { nonGap.take(if (landscape) 5 else 4) }
+        val previewLines = remember(nonGap, roomy) { nonGap.take(if (roomy) 5 else 4) }
         val accent = LocalPlayerAccent.current
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onClick)
                 .padding(vertical = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(if (landscape) 10.dp else 8.dp),
+            verticalArrangement = Arrangement.spacedBy(if (roomy) 10.dp else 8.dp),
         ) {
             previewLines.forEachIndexed { idx, line ->
                 Text(
                     text = line.text,
                     color = accent.copy(alpha = if (idx == 0) 0.90f else (0.58f - idx * 0.08f).coerceAtLeast(0.28f)),
-                    style = if (landscape) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
+                    style = if (roomy) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
                     fontWeight = if (idx == 0) FontWeight.Bold else FontWeight.SemiBold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -687,12 +692,14 @@ internal fun PosterPlainLyricsPreview(
                 maxHeight < 92.dp -> 2
                 maxHeight < 148.dp -> 3
                 maxHeight < 210.dp -> 4
-                else -> 5
+                !tablet || maxHeight < 290.dp -> 5
+                maxHeight < 350.dp -> 6
+                else -> 7
             }
             val startIdx = if (activeIdx > 0 && maxCount >= 3) anchor - 1 else anchor
             val endIdx = (startIdx + maxCount).coerceAtMost(nonGap.size)
-            val lineStyle = if (landscape && !compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium
-            val spacing = if (compact) 4.dp else if (landscape) 10.dp else 8.dp
+            val lineStyle = if (roomy && !compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium
+            val spacing = if (compact) 4.dp else if (roomy) 10.dp else 8.dp
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(spacing),

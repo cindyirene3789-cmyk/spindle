@@ -2,6 +2,7 @@ package com.music.bitchord.ui.player
 
 import androidx.compose.runtime.Composable
 import com.music.bitchord.sharedui.resources.*
+import com.music.bitchord.ui.theme.isTabletDevice
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -20,7 +21,18 @@ internal fun outputLabel(device: AudioOutputDevice, accountName: String?): Strin
         device.kind == AudioOutputKind.WIRED -> stringResource(Res.string.wired_headphones)
         device.kind == AudioOutputKind.USB -> stringResource(Res.string.usb_audio)
         device.kind == AudioOutputKind.HDMI -> stringResource(Res.string.hdmi_output)
+        else -> ownDeviceLabel(firstName)
+    }
+}
+
+/** The device's own speaker: "This phone", or "This tablet" on a tablet. */
+@Composable
+private fun ownDeviceLabel(firstName: String?): String {
+    val tablet = isTabletDevice()
+    return when {
+        firstName != null && tablet -> stringResource(Res.string.personal_tablet, firstName)
         firstName != null -> stringResource(Res.string.personal_phone, firstName)
+        tablet -> stringResource(Res.string.this_tablet)
         else -> stringResource(Res.string.this_phone)
     }
 }
@@ -36,13 +48,8 @@ internal fun outputLabel(device: AudioOutputDevice, accountName: String?): Strin
 internal fun rememberAudioOutputName(accountName: String?): String {
     val outputs = rememberAudioOutputs()
     val active = outputs.firstOrNull { it.isActive }
-        ?: return if (accountName.isNullOrBlank()) {
-            stringResource(Res.string.this_phone)
-        } else {
-            stringResource(
-                Res.string.personal_phone,
-                accountName.trim().split(Regex("\\s+")).first(),
-            )
-        }
+        ?: return ownDeviceLabel(
+            accountName?.trim()?.split(Regex("\\s+"))?.firstOrNull()?.takeIf { it.isNotBlank() },
+        )
     return outputLabel(active, accountName)
 }

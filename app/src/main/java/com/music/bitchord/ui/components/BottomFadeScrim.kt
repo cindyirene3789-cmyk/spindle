@@ -13,7 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
@@ -110,9 +114,36 @@ fun BottomFadeScrim(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
+            .then(if (sideBySide) Modifier.featheredSides() else Modifier)
             .background(brush),
     )
 }
+
+/**
+ * How far in from each side the fade takes to reach full strength.
+ *
+ * Side by side, the caller caps the strip's width short of the screen, so its
+ * left and right edges land over the feed. On a phone the cap is close to the
+ * screen width and the edges barely show; on a tablet they sit far in, and
+ * over a bright card they read as the sides of a dark box.
+ */
+private val SIDE_FEATHER = 120.dp
+
+private fun Modifier.featheredSides(): Modifier = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val feather = (SIDE_FEATHER.toPx() / size.width).coerceIn(0f, 0.5f)
+        drawRect(
+            brush = Brush.horizontalGradient(
+                0f to Color.Transparent,
+                feather to Color.Black,
+                1f - feather to Color.Black,
+                1f to Color.Transparent,
+            ),
+            blendMode = BlendMode.DstIn,
+        )
+    }
 
 /**
  * How far above the floating bars the page stops taking touches. A tap that

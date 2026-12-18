@@ -139,6 +139,8 @@
     <string name="hdmi_output">HDMI</string>
     <string name="personal_phone">Phone ni %1$s</string>
     <string name="this_phone">Ang phone na ito</string>
+    <string name="this_tablet">Ang tablet na ito</string>
+    <string name="personal_tablet">Tablet ni %1$s</string>
     <string name="albums">Mga Album</string>
     <string name="artists">Mga Artist</string>
     <string name="card_plays_format">%1$s plays</string>
