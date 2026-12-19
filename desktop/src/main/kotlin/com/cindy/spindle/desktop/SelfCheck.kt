@@ -54,6 +54,27 @@ fun runSelfCheck(): Nothing {
             grabber.stop(); grabber.release()
             "1 s of audio decoded, song is ${length / 1000} s long"
         }
+        step("download") {
+            // Saved and played back the way a Download button saves a song, then thrown away.
+            val file = java.io.File.createTempFile("spindle-self-check", ".audio")
+            try {
+                val song = com.music.bitchord.data.model.Song(videoId = videoId, title = title, artist = artist, thumbnailUrl = null, fromAutoplay = false)
+                val ext = file.outputStream().buffered().use { com.cindy.spindle.desktop.download.DesktopDownloads.fetchFromYouTube(song, it) {} }
+                val grabber = FFmpegFrameGrabber(file.absolutePath).apply {
+                    sampleMode = FrameGrabber.SampleMode.SHORT
+                    audioChannels = 2
+                    sampleRate = 48_000
+                    start()
+                }
+                var samples = 0L
+                while (samples < 48_000 * 2) { val frame = grabber.grabSamples() ?: break; samples += frame.samples?.firstOrNull()?.limit() ?: 0 }
+                grabber.stop(); grabber.release()
+                check(samples > 0) { "the saved file has no audio" }
+                "${file.length() / 1024} KB saved as .$ext, 1 s played back from the file"
+            } finally {
+                file.delete()
+            }
+        }
         step("lyrics") {
             LyricsRepository.lyrics(videoId, title, artist, 219_000)?.let { "${it.lines.size} lines from ${it.source}" }
                 ?: error("no lyrics found")

@@ -20,23 +20,31 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.cindy.spindle.desktop.download.DesktopDownloads
 import com.cindy.spindle.desktop.settings.DesktopSettings
 import com.music.bitchord.data.model.Song
 
-/** Songs played on this computer. Saved on this computer only, no account needed. */
+/** Downloads and songs played on this computer. Saved on this computer only, no account needed. */
 @Composable
 fun LibraryPage(settings: DesktopSettings, actions: AppActions, currentSong: Song?, isPlaying: Boolean) {
     val recent by settings.recentlyPlayed.collectAsState()
+    val saved by DesktopDownloads.shared.saved.collectAsState()
+    val collections by DesktopDownloads.shared.collections.collectAsState()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 40.dp, vertical = 32.dp)) {
         item {
+            Text("Library", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(24.dp))
+        }
+        downloadsSection(actions, saved.size, collections)
+        item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Library", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-                    Text("Recently played on this ${com.cindy.spindle.desktop.Platform.deviceName}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                Text(
+                    "Recently played on this ${com.cindy.spindle.desktop.Platform.deviceName}",
+                    style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
+                )
                 if (recent.isNotEmpty()) TextButton(onClick = settings::clearRecentlyPlayed) { Text("Clear") }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(12.dp))
         }
         if (recent.isEmpty()) {
             item {

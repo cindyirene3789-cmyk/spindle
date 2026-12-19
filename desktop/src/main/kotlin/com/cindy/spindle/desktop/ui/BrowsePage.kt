@@ -45,6 +45,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.cindy.spindle.desktop.download.DesktopDownloads
+import com.cindy.spindle.desktop.download.SavedCollection
 import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.HomeShelf
@@ -110,7 +112,17 @@ fun BrowsePage(page: Page.Browse, actions: AppActions, currentSong: Song?, isPla
     when (val s = state) {
         UiState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         is UiState.Error -> ErrorState(s.message) { loadBrowse(page, flow) }
-        is UiState.Success -> BrowseBody(s.data, actions, currentSong, isPlaying)
+        is UiState.Success -> BrowseBody(
+            s.data, actions, currentSong, isPlaying,
+            // Albums and playlists can be downloaded whole; an artist page is not one list to keep.
+            download = if (page.type == BrowseType.ARTIST) null else SavedCollection(
+                id = page.browseId,
+                title = s.data.title,
+                thumbnailUrl = s.data.thumbnailUrl,
+                album = page.type == BrowseType.ALBUM,
+                videoIds = s.data.songs.map { it.videoId },
+            ),
+        )
     }
 }
 
@@ -128,7 +140,7 @@ internal fun ErrorState(message: String, onRetry: () -> Unit) {
 }
 
 @Composable
-private fun BrowseBody(content: BrowseContent, actions: AppActions, currentSong: Song?, isPlaying: Boolean) {
+private fun BrowseBody(content: BrowseContent, actions: AppActions, currentSong: Song?, isPlaying: Boolean, download: SavedCollection?) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 40.dp, end = 40.dp, top = 64.dp, bottom = 32.dp)) {
         item {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
@@ -156,6 +168,7 @@ private fun BrowseBody(content: BrowseContent, actions: AppActions, currentSong:
                             OutlinedButton(onClick = { actions.play(content.songs.shuffled(), 0) }) {
                                 Icon(Icons.Rounded.Shuffle, null); Spacer(Modifier.width(6.dp)); Text("Shuffle")
                             }
+                            if (download != null) CollectionDownloadButton(content.songs, download)
                         }
                     }
                 }
@@ -193,13 +206,19 @@ private fun BrowseBody(content: BrowseContent, actions: AppActions, currentSong:
     }
 }
 
-/** One song in a list: click plays, right-click offers Play next and Add to queue. */
+/** One song in a list: click plays, right-click offers Play next, Add to queue and Download. */
 @Composable
 internal fun SongRow(song: Song, number: Int?, playing: Boolean, actions: AppActions, onClick: () -> Unit) {
+    val downloads = DesktopDownloads.shared
     ContextMenuArea(items = {
         listOf(
             ContextMenuItem("Play next") { actions.playNext(song) },
             ContextMenuItem("Add to queue") { actions.addToQueue(song) },
+            if (song.videoId in downloads.saved.value) {
+                ContextMenuItem("Remove download") { downloads.remove(song.videoId) }
+            } else {
+                ContextMenuItem("Download") { downloads.download(listOf(song)) }
+            },
         )
     }) {
         Row(
@@ -219,6 +238,7 @@ internal fun SongRow(song: Song, number: Int?, playing: Boolean, actions: AppAct
                 Text(song.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = if (playing) FontWeight.SemiBold else FontWeight.Normal)
                 Text(song.artist, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            SongDownloadMark(song.videoId)
             song.durationText?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
         }
     }

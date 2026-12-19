@@ -95,6 +95,8 @@ compose.desktop {
 // The screen tour plays real songs over the network, so it runs only when asked: -PuiTour=<folder for the pictures>
 tasks.test {
     systemProperty("spindle.uiTour", (project.findProperty("uiTour") as String?) ?: "")
+    // Tests never save into the listener's real downloads folder.
+    systemProperty("spindle.downloadsDir", layout.buildDirectory.dir("test-downloads").get().asFile.absolutePath)
 }
 
 // The GPL travels inside the app (no click-through screen on the .dmg: the GPL asks no one to accept it to use the app).

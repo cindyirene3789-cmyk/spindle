@@ -28,6 +28,19 @@ object Platform {
             File(roaming, "Spindle")
         }
 
+    /**
+     * Where downloaded songs are kept. On Windows that is the local AppData folder, not the
+     * roaming one the settings use: a few gigabytes of songs must not follow a roaming profile around.
+     */
+    fun downloadsDir(): File =
+        if (isMac) {
+            File(appDataDir(), "Downloads")
+        } else {
+            val local = System.getenv("LOCALAPPDATA")?.takeIf { it.isNotBlank() }
+                ?: File(System.getProperty("user.home"), "AppData/Local").path
+            File(File(local, "Spindle"), "Downloads")
+        }
+
     /** A menu shortcut on the system's own command key: Cmd on a Mac, Ctrl on Windows. */
     fun shortcut(key: Key): KeyShortcut = if (isMac) KeyShortcut(key, meta = true) else KeyShortcut(key, ctrl = true)
 }

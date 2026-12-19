@@ -77,6 +77,8 @@ sealed interface Page {
     data object Equalizer : Page
     data class Browse(val browseId: String, val title: String, val thumbnailUrl: String?, val type: BrowseType) : Page
     data class Mood(val title: String, val browseId: String, val params: String?) : Page
+    /** A downloaded album or playlist; null lists every downloaded song. */
+    data class Downloaded(val collectionId: String?) : Page
 }
 
 /** What every page can ask of the app. */
@@ -189,6 +191,7 @@ private fun PageContent(page: Page, settings: DesktopSettings, player: PlayerCon
         Page.Equalizer -> EqualizerPage(settings)
         is Page.Browse -> BrowsePage(page, actions, state.song, state.isPlaying)
         is Page.Mood -> MoodPage(page, actions, state.song, state.isPlaying)
+        is Page.Downloaded -> DownloadedPage(page, actions, state.song, state.isPlaying)
     }
 }
 

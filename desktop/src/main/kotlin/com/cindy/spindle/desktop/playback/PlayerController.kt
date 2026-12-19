@@ -1,5 +1,6 @@
 package com.cindy.spindle.desktop.playback
 
+import com.cindy.spindle.desktop.download.DesktopDownloads
 import com.music.bitchord.data.innertube.StreamResolver
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.playback.PlaybackPosition
@@ -35,6 +36,8 @@ data class PlayerState(
  */
 class PlayerController(
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    /** The downloaded file for a song, if there is one; it plays instead of the stream. */
+    private val savedFile: (String) -> java.io.File? = { DesktopDownloads.shared.fileFor(it) },
 ) : AudioEngine.Listener {
 
     private val engine = AudioEngine(this)
@@ -171,7 +174,7 @@ class PlayerController(
 
     // The window and the audio thread (a song ending) can both start a song; one at a time.
     @Synchronized
-    private fun startCurrent(playWhenReady: Boolean, startMs: Long = 0L) {
+    private fun startCurrent(playWhenReady: Boolean, startMs: Long = 0L, useSaved: Boolean = true) {
         val song = _state.value.song ?: return
         loadJob?.cancel()
         engine.stop()
@@ -179,8 +182,10 @@ class PlayerController(
         _state.update { it.copy(isLoading = true, isPlaying = playWhenReady, durationMs = 0L, error = null) }
         loadJob = scope.launch {
             try {
-                val url = withContext(Dispatchers.IO) { StreamResolver.resolve(song.videoId) }
-                val headers = StreamResolver.mediaHeadersFor(url)
+                // A downloaded song plays from its file, with or without internet.
+                val saved = if (useSaved) savedFile(song.videoId) else null
+                val url = saved?.absolutePath ?: withContext(Dispatchers.IO) { StreamResolver.resolve(song.videoId) }
+                val headers = if (saved != null) emptyMap() else StreamResolver.mediaHeadersFor(url)
                 if (_state.value.song?.videoId != song.videoId) return@launch
                 session = engine.load(url, headers, startMs, playWhenReady)
             } catch (t: Throwable) {
@@ -224,8 +229,9 @@ class PlayerController(
         // A stream link can expire mid-song. Ask for a fresh one once, from where it stopped.
         if (songId != null && retriedSongId != songId) {
             retriedSongId = songId
-            StreamResolver.onSessionChanged()
-            startCurrent(playWhenReady = _state.value.isPlaying, startMs = engine.positionMs)
+            // A saved file that won't play is retried from the internet; a stream with a fresh link.
+            if (savedFile(songId) == null) StreamResolver.onSessionChanged()
+            startCurrent(playWhenReady = _state.value.isPlaying, startMs = engine.positionMs, useSaved = false)
             return
         }
         this.session = 0L
