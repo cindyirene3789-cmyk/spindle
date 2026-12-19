@@ -308,7 +308,7 @@ private fun DrawScope.drawShell(shell: Color) {
 /** A cross-head screw. Shared with the reel-to-reel deck. */
 internal fun DrawScope.drawScrew(c: Offset, r: Float) {
     drawCircle(
-        Brush.radialGradient(listOf(Color(0xFFEDEDF0), Color(0xFF85858B)), center = c - Offset(r * 0.35f, r * 0.35f), radius = r * 1.5f),
+        Brush.radialGradient(listOf(Color(Steel.T1), Color(Steel.T6)), center = c - Offset(r * 0.35f, r * 0.35f), radius = r * 1.5f),
         radius = r,
         center = c,
     )
@@ -379,13 +379,13 @@ private fun DrawScope.drawWindow(progress: Float, travel: Float) {
 
 /** A silver-rimmed dark hub with six white teeth, turned to [angle] degrees. */
 private fun DrawScope.drawCassetteHub(center: Offset, hub: Float, angle: Float) {
-    drawCircle(Color(0xFFCFCFD4), radius = hub, center = center)
+    drawCircle(Color(Steel.T2), radius = hub, center = center)
     drawCircle(Color(0xFF17171A), radius = hub * 0.80f, center = center)
     rotate(angle, pivot = center) {
         for (i in 0 until 6) {
             val a = i * PI.toFloat() / 3f
             drawLine(
-                Color(0xFFF4F4F6),
+                Color(Steel.T0),
                 Offset(center.x + cos(a) * hub * 0.42f, center.y + sin(a) * hub * 0.42f),
                 Offset(center.x + cos(a) * hub * 0.72f, center.y + sin(a) * hub * 0.72f),
                 strokeWidth = hub * 0.16f,
@@ -393,7 +393,7 @@ private fun DrawScope.drawCassetteHub(center: Offset, hub: Float, angle: Float) 
             )
         }
     }
-    drawCircle(Color(0xFFBFC0C4), radius = hub * 0.26f, center = center)
+    drawCircle(Color(Steel.T3), radius = hub * 0.26f, center = center)
     drawCircle(Color(0xFF2A2A2E), radius = hub * 0.11f, center = center)
 }
 

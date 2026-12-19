@@ -119,6 +119,8 @@ class ScreenTourTest {
             settings.setLayout(NowPlayingLayout.VINYL); settle(2_000); shot("05-player-vinyl")
             settings.setVinylAppearance(settings.vinylAppearance.value.copy(medium = VinylMedium.CASSETTE)); settle(2_000); shot("06-player-cassette")
             settings.setVinylAppearance(settings.vinylAppearance.value.copy(medium = VinylMedium.REEL)); settle(2_000); shot("06b-player-reel")
+            settings.setVinylAppearance(settings.vinylAppearance.value.copy(medium = VinylMedium.CD)); settle(2_000); shot("06c-player-cd")
+            settings.setVinylAppearance(settings.vinylAppearance.value.copy(medium = VinylMedium.OPEN_REEL)); settle(2_000); shot("06d-player-open-reel")
             settings.setVinylAppearance(settings.vinylAppearance.value.copy(medium = VinylMedium.RECORD))
             settings.setLayout(NowPlayingLayout.POSTER); settle(2_000); shot("07-player-poster")
             settings.setLayout(NowPlayingLayout.DEFAULT)

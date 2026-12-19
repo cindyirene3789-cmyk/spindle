@@ -1,5 +1,6 @@
 package com.cindy.spindle.desktop.share
 
+import com.music.bitchord.ui.player.Steel
 import com.music.bitchord.ui.player.CassetteFace
 import com.music.bitchord.ui.player.ReelDeck
 import org.jetbrains.skia.Canvas
@@ -204,7 +205,7 @@ internal class TapeDeckSkia {
         drawRunningLight(canvas, l + w * ReelDeck.LIGHT_X, t + w * ReelDeck.LIGHT_Y, w, tilt)
         for (i in rollers.indices step 2) drawRoller(canvas, l + w * rollers[i], t + w * rollers[i + 1], w * r)
 
-        val metal = mix(0xFF9A9AA0.toInt(), tint, 0.25f)
+        val metal = mix(Steel.T5, tint, 0.25f)
         drawReelFace(canvas, lx, ly, w, leftPack, leftAngle, metal, cover, tapePath)
         drawReelFace(canvas, rx, ry, w, rightPack, rightAngle, metal, cover, tapePath)
     }
@@ -218,13 +219,13 @@ internal class TapeDeckSkia {
         fill.shader = null
         fill.color = 0x66000000
         canvas.drawCircle(x + r * 0.18f, y + r * 0.30f, r * 1.12f, fill)
-        fill.shader = radial(x - r * 0.35f, y - r * 0.35f, r * 1.6f, intArrayOf(0xFFF6F6F8.toInt(), 0xFFB4B4BA.toInt(), 0xFF7C7C82.toInt()))
+        fill.shader = radial(x - r * 0.35f, y - r * 0.35f, r * 1.6f, intArrayOf(Steel.T0, Steel.T4, Steel.T6))
         canvas.drawCircle(x, y, r, fill)
         fill.shader = null
         stroke(0x4D000000, r * 0.08f) { canvas.drawCircle(x, y, r, it) }
         fill.color = 0xFF1A1A1D.toInt()
         canvas.drawCircle(x, y, r * 0.30f, fill)
-        fill.color = 0xFF55555B.toInt()
+        fill.color = Steel.T8
         canvas.drawCircle(x - r * 0.55f, y - r * 0.30f, r * 0.10f, fill)
         canvas.drawCircle(x + r * 0.55f, y - r * 0.30f, r * 0.10f, fill)
     }
@@ -239,17 +240,17 @@ internal class TapeDeckSkia {
         var b = Rect.makeLTRB(cx - hw * 0.62f, cy - hh * 0.40f, cx - hw * 0.08f, cy + hh * 0.40f)
         fill.color = 0x59000000
         canvas.drawRRect(RRect.makeLTRB(b.left + hw * 0.04f, b.top + hw * 0.06f, b.right + hw * 0.04f, b.bottom + hw * 0.06f, hw * 0.08f), fill)
-        fill.shader = linear(b.left, 0f, b.right, 0f, intArrayOf(0xFFDCDCE0.toInt(), 0xFFA4A4AA.toInt(), 0xFF8A8A90.toInt()))
+        fill.shader = linear(b.left, 0f, b.right, 0f, intArrayOf(Steel.T2, Steel.T4, Steel.T6))
         canvas.drawRRect(RRect.makeLTRB(b.left, b.top, b.right, b.bottom, hw * 0.08f), fill)
         fill.shader = null
         fill.color = 0xFF3A3A3F.toInt()
         for (dy in floatArrayOf(-0.24f, 0.24f)) canvas.drawCircle(b.left + hw * 0.14f, cy + hh * dy, hw * 0.05f, fill)
         b = Rect.makeLTRB(cx - hw * 0.16f, cy - hh * 0.28f, cx + hw * 0.02f, cy + hh * 0.28f)
-        fill.shader = linear(b.left, 0f, b.right, 0f, intArrayOf(0xFFF4F4F6.toInt(), 0xFFCFCFD4.toInt()))
+        fill.shader = linear(b.left, 0f, b.right, 0f, intArrayOf(Steel.T0, Steel.T2))
         canvas.drawRRect(RRect.makeLTRB(b.left, b.top, b.right, b.bottom, hw * 0.05f), fill)
         fill.shader = null
         val face = b
-        stroke(0xFF4A4A50.toInt(), w * 0.0015f) { canvas.drawLine(face.left, cy, face.right, cy, it) }
+        stroke(Steel.T9, w * 0.0015f) { canvas.drawLine(face.left, cy, face.right, cy, it) }
         val frameL = cx + hw * 0.04f
         val frameT = cy - hh * 0.46f
         val frameR = cx + hw * 0.52f
@@ -259,7 +260,7 @@ internal class TapeDeckSkia {
         fill.color = 0xFF1C1C20.toInt()
         val frame = RRect.makeLTRB(frameL, frameT, frameR, frameB, hw * 0.06f)
         canvas.drawRRect(frame, fill)
-        stroke(0xFF8E8E94.toInt(), w * 0.0015f) { canvas.drawRRect(frame, it) }
+        stroke(Steel.T5, w * 0.0015f) { canvas.drawRRect(frame, it) }
         val padL = frameL + hw * 0.03f
         val padT = cy - hh * 0.26f
         val padR = frameL + hw * 0.22f
@@ -351,7 +352,7 @@ internal class TapeDeckSkia {
         val windows = windowShape.done()
         canvas.save()
         canvas.clipPath(windows, ClipMode.INTERSECT, true)
-        canvas.drawPaint(Paint().apply { color = 0xFF070708.toInt() })
+        canvas.drawPaint(Paint().apply { color = 0xFF1E1F23.toInt() })
         val packR = reel * pack
         fill.shader = radial(cx, cy, packR, intArrayOf(0xFF8C5E3E.toInt(), 0xFF6B4329.toInt(), 0xFF3E2716.toInt()))
         canvas.drawCircle(cx, cy, packR, fill)
@@ -375,13 +376,13 @@ internal class TapeDeckSkia {
         stroke(0xBFC98B5E.toInt(), w * 0.0022f) { canvas.drawCircle(cx, cy, packR, it) }
         drawTape(canvas, tapePath, w)
         canvas.restore()
-        stroke(0x73000000, w * 0.004f) { canvas.drawPath(windows, it) }
-        stroke(0x80FFFFFF.toInt(), w * 0.0016f) { canvas.drawPath(windows, it) }
+        stroke(0x47000000, w * 0.004f) { canvas.drawPath(windows, it) }
+        stroke(0x99FFFFFF.toInt(), w * 0.0016f) { canvas.drawPath(windows, it) }
 
         val rimW = reel * (1f - ReelDeck.RIM)
         line.shader = linear(
             cx - reel, cy - reel, cx + reel, cy + reel,
-            intArrayOf(0xFFF4F4F7.toInt(), 0xFFA2A2A8.toInt(), 0xFFE4E4E8.toInt(), 0xFF707077.toInt()),
+            intArrayOf(Steel.T0, Steel.T4, Steel.T1, Steel.T7),
         )
         line.strokeWidth = rimW
         canvas.drawCircle(cx, cy, reel - rimW / 2f, line)
@@ -392,7 +393,7 @@ internal class TapeDeckSkia {
         val cap = reel * ReelDeck.CAP
         fill.color = 0x59000000
         canvas.drawCircle(cx, cy + cap * 0.18f, cap * 1.15f, fill)
-        fill.shader = radial(cx - cap * 0.3f, cy - cap * 0.3f, cap * 1.5f, intArrayOf(0xFFF6F6F8.toInt(), 0xFFA6A6AC.toInt(), 0xFF6C6C72.toInt()))
+        fill.shader = radial(cx - cap * 0.3f, cy - cap * 0.3f, cap * 1.5f, intArrayOf(Steel.T0, Steel.T4, Steel.T7))
         canvas.drawCircle(cx, cy, cap, fill)
         fill.shader = null
         for (k in 0 until 3) {
@@ -408,11 +409,11 @@ internal class TapeDeckSkia {
     }
 
     private fun drawCassetteHub(canvas: Canvas, x: Float, y: Float, hub: Float, angle: Float) {
-        fill.color = 0xFFCFCFD4.toInt()
+        fill.color = Steel.T2
         canvas.drawCircle(x, y, hub, fill)
         fill.color = 0xFF17171A.toInt()
         canvas.drawCircle(x, y, hub * 0.80f, fill)
-        line.color = 0xFFF4F4F6.toInt()
+        line.color = Steel.T0
         line.strokeWidth = hub * 0.16f
         val turn = Math.toRadians(angle.toDouble())
         for (i in 0 until 6) {
@@ -421,14 +422,14 @@ internal class TapeDeckSkia {
             val s = sin(a).toFloat()
             canvas.drawLine(x + c * hub * 0.42f, y + s * hub * 0.42f, x + c * hub * 0.72f, y + s * hub * 0.72f, line)
         }
-        fill.color = 0xFFBFC0C4.toInt()
+        fill.color = Steel.T3
         canvas.drawCircle(x, y, hub * 0.26f, fill)
         fill.color = 0xFF2A2A2E.toInt()
         canvas.drawCircle(x, y, hub * 0.11f, fill)
     }
 
     private fun drawScrew(canvas: Canvas, x: Float, y: Float, r: Float) {
-        fill.shader = radial(x - r * 0.35f, y - r * 0.35f, r * 1.5f, intArrayOf(0xFFEDEDF0.toInt(), 0xFF85858B.toInt()))
+        fill.shader = radial(x - r * 0.35f, y - r * 0.35f, r * 1.5f, intArrayOf(Steel.T1, Steel.T6))
         canvas.drawCircle(x, y, r, fill)
         fill.shader = null
         stroke(0x8C000000.toInt(), r * 0.18f) { canvas.drawCircle(x, y, r, it) }

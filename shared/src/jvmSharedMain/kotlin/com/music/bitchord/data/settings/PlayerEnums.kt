@@ -41,18 +41,18 @@ data class VinylAppearance(
     val finish: VinylFinish = VinylFinish.PLAIN,
     val customColor: Int = 0xFF275C79.toInt(),
     val secondaryColor: Int? = null,
-    /** What plays in the record's place: the record, a cassette or a reel-to-reel deck. Same layout. */
+    /** What plays in the record's place: the record, a cassette, a reel-to-reel deck, a CD player or two open reels filling the screen. */
     val medium: VinylMedium = VinylMedium.RECORD,
 ) {
     val cassette: Boolean get() = medium == VinylMedium.CASSETTE
 
-    /** A cassette or a reel-to-reel: tape, so no tonearm and a drag scrubs. */
+    /** Anything but the record (tape or a CD): no tonearm, and a drag across it scrubs. */
     val onTape: Boolean get() = medium != VinylMedium.RECORD
 }
 
 /** What the Vinyl layout plays on. Saved by name. */
 enum class VinylMedium {
-    RECORD, CASSETTE, REEL;
+    RECORD, CASSETTE, REEL, CD, OPEN_REEL;
 
     companion object {
         /**

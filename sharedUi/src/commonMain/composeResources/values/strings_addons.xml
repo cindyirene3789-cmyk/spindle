@@ -7,4 +7,8 @@
     <string name="vinyl_cassette_color">Cassette color</string>
     <string name="vinyl_medium_reel">Reel-to-Reel</string>
     <string name="vinyl_reel_color">Reel color</string>
+    <string name="vinyl_medium_cd">CD player</string>
+    <string name="vinyl_cd_color">CD player color</string>
+    <string name="vinyl_medium_open_reel">Open Reel</string>
+    <string name="vinyl_open_reel_color">Open reel color</string>
 </resources>

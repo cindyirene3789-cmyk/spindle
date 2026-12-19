@@ -6,4 +6,8 @@
     <string name="vinyl_cassette_color">Kulay ng cassette</string>
     <string name="vinyl_medium_reel">Reel-to-Reel</string>
     <string name="vinyl_reel_color">Kulay ng reel</string>
+    <string name="vinyl_medium_cd">CD player</string>
+    <string name="vinyl_cd_color">Kulay ng CD player</string>
+    <string name="vinyl_medium_open_reel">Open Reel</string>
+    <string name="vinyl_open_reel_color">Kulay ng open reel</string>
 </resources>

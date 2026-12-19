@@ -1,5 +1,6 @@
 package com.cindy.spindle.desktop.share
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -62,6 +63,8 @@ import kotlinx.coroutines.withContext
 import com.music.bitchord.sharedui.resources.Res
 import com.music.bitchord.sharedui.resources.desktop_layout_cassette
 import com.music.bitchord.sharedui.resources.desktop_layout_reel
+import com.music.bitchord.sharedui.resources.vinyl_medium_cd
+import com.music.bitchord.sharedui.resources.vinyl_medium_open_reel
 import com.music.bitchord.sharedui.resources.desktop_share_colour
 import com.music.bitchord.sharedui.resources.desktop_share_copy_link
 import com.music.bitchord.sharedui.resources.desktop_share_failed
@@ -159,8 +162,8 @@ private fun ShareContent(item: ShareItem) {
             }
         }
         Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for ((choice, label) in listOf(VinylMedium.RECORD to Res.string.desktop_share_record, VinylMedium.CASSETTE to Res.string.desktop_layout_cassette, VinylMedium.REEL to Res.string.desktop_layout_reel)) {
+        Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for ((choice, label) in listOf(VinylMedium.RECORD to Res.string.desktop_share_record, VinylMedium.CASSETTE to Res.string.desktop_layout_cassette, VinylMedium.REEL to Res.string.desktop_layout_reel, VinylMedium.CD to Res.string.vinyl_medium_cd, VinylMedium.OPEN_REEL to Res.string.vinyl_medium_open_reel)) {
                 FilterChip(
                     selected = medium == choice,
                     enabled = !busy,

@@ -15,7 +15,17 @@ import com.music.bitchord.ui.player.ShareClip.LABEL_R
 import com.music.bitchord.ui.player.ShareClip.REEL_DECK_W
 import com.music.bitchord.ui.player.ShareClip.REEL_LEFT_PACK
 import com.music.bitchord.ui.player.ShareClip.WIDTH
+import com.music.bitchord.ui.player.CdDeck
 import com.music.bitchord.ui.player.ReelDeck
+import com.music.bitchord.ui.player.drawCdDeck
+import com.music.bitchord.ui.player.drawOpenReelDeck
+import com.music.bitchord.ui.player.OpenReelDeck
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.asComposeCanvas
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.FilterTileMode
 import org.jetbrains.skia.Font
@@ -59,6 +69,9 @@ class ShareCard(
 class ShareClipPainter(val card: ShareCard) {
     private val vinyl = card.colour
     private val tape = TapeDeckSkia()
+    /** The CD is drawn with the player's own Compose drawing, through this scope onto the frame. */
+    private val cdScope = CanvasDrawScope()
+    private val cdCover = card.cover?.toComposeImageBitmap()
     private val fill = Paint().apply { isAntiAlias = true }
     private val sheen = Paint().apply {
         isAntiAlias = true
@@ -101,8 +114,40 @@ class ShareClipPainter(val card: ShareCard) {
                 leftPack = REEL_LEFT_PACK, rightPack = REEL_LEFT_PACK / 1.5f,
                 leftAngle = phase * 360f * 4, rightAngle = phase * 360f * 6,
             )
+            VinylMedium.CD -> drawCd(canvas, ms)
+            VinylMedium.OPEN_REEL -> drawOpenReel(canvas, ms)
             VinylMedium.RECORD -> drawRecord(canvas, ms)
         }
+    }
+
+    /** Open Reel at [ms]: the lower reel turns [ShareClip.OPEN_REEL_LOWER_TURNS] whole times a clip and the upper one [ShareClip.OPEN_REEL_UPPER_TURNS], so it loops. */
+    private fun drawOpenReel(canvas: Canvas, ms: Long) {
+        val u = ShareClip.OPEN_REEL_UNIT
+        val phase = ShareClip.tapePhase(ms)
+        canvas.save()
+        canvas.translate(DISC_X - u / 2f, DISC_Y - u * OpenReelDeck.HEIGHT / 2f)
+        cdScope.draw(Density(1f), LayoutDirection.Ltr, canvas.asComposeCanvas(), Size(u, u * OpenReelDeck.HEIGHT)) {
+            drawOpenReelDeck(
+                cdCover, u,
+                upperAngle = phase * 360f * ShareClip.OPEN_REEL_UPPER_TURNS,
+                lowerAngle = phase * 360f * ShareClip.OPEN_REEL_LOWER_TURNS,
+                progress = 0.3f, running = true,
+                tint = androidx.compose.ui.graphics.Color(mix(vinyl, BLACK, 0.35f)),
+            )
+        }
+        canvas.restore()
+    }
+
+    /** The CD player at [ms]: the disc turns [ShareClip.CD_TURNS] whole times a clip, so it loops. */
+    private fun drawCd(canvas: Canvas, ms: Long) {
+        val w = ShareClip.CD_DECK_W
+        val h = w * CdDeck.HEIGHT
+        canvas.save()
+        canvas.translate(DISC_X - w / 2f, DISC_Y - h / 2f)
+        cdScope.draw(Density(1f), LayoutDirection.Ltr, canvas.asComposeCanvas(), Size(w, h)) {
+            drawCdDeck(cdCover, ShareClip.cdAngleAt(ms), progress = 0.3f, running = true, tint = androidx.compose.ui.graphics.Color(mix(vinyl, BLACK, 0.35f)))
+        }
+        canvas.restore()
     }
 
     private fun drawRecord(canvas: Canvas, ms: Long) {
@@ -151,7 +196,7 @@ class ShareClipPainter(val card: ShareCard) {
                 fallback = mix(vinyl, WHITE, 0.15f),
             )
             // The whole deck turns or moves, so it is drawn each frame.
-            card.medium == VinylMedium.REEL -> Unit
+            card.medium == VinylMedium.REEL || card.medium == VinylMedium.CD || card.medium == VinylMedium.OPEN_REEL -> Unit
             // Plain coloured vinyl never turns visibly except at its label, so it is drawn once here.
             card.cover == null -> {
                 fill.color = vinyl

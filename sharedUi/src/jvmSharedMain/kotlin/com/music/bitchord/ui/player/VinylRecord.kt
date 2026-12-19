@@ -330,7 +330,20 @@ internal fun VinylDisc(
         )
         return
     }
-    if (style.medium == com.music.bitchord.data.settings.VinylMedium.REEL) {
+    if (style.medium == com.music.bitchord.data.settings.VinylMedium.CD) {
+        CdPlayer(
+            artwork, trackKey, style, palette, spin, shown, modifier,
+            labelPlacement = labelPlacement,
+            coverAlpha = coverAlpha,
+            mountTopInset = mountTopInset,
+            maxDiscBottom = maxDiscBottom,
+            landscape = landscape,
+            wholeDisc = wholeDisc,
+        )
+        return
+    }
+    // Open Reel fills the whole player itself (OpenReelScreen); anywhere it shows as a small disc, such as a pane fading out, it borrows the reel deck.
+    if (style.medium == com.music.bitchord.data.settings.VinylMedium.REEL || style.medium == com.music.bitchord.data.settings.VinylMedium.OPEN_REEL) {
         ReelToReel(
             artwork, trackKey, style, palette, spin, shown, modifier,
             labelPlacement = labelPlacement,
@@ -1136,12 +1149,12 @@ internal fun VinylTonearm(
             val round = CornerRadius(mountSize.width * 0.46f)
             val cueBase = g.pivot + Offset(u * 0.044f, u * 0.095f)
             val mountFill = Brush.verticalGradient(
-                listOf(Color(0xFF353A43), Color(0xFF1A1D24), Color(0xFF0E1015)),
+                listOf(Color(Steel.T9), Color(0xFF1A1D24), Color(0xFF0E1015)),
                 mount.y,
                 mount.y + mountSize.height,
             )
             val outerRingFill = Brush.radialGradient(
-                listOf(Color(0xFFDCE3EC), Color(0xFF9EA6B2), Color(0xFF535A66)),
+                listOf(Color(Steel.T1), Color(Steel.T4), Color(Steel.T8)),
                 center = g.pivot - Offset(u * 0.014f, u * 0.016f),
                 radius = (u * 0.066f).coerceAtLeast(1f),
             )
@@ -1151,7 +1164,7 @@ internal fun VinylTonearm(
                 radius = (u * 0.048f).coerceAtLeast(1f),
             )
             val innerCapFill = Brush.radialGradient(
-                listOf(Color(0xFFC8D0DA), Color(0xFF7B8390), Color(0xFF3B404A)),
+                listOf(Color(Steel.T2), Color(Steel.T6), Color(Steel.T9)),
                 center = g.pivot - Offset(u * 0.010f, u * 0.010f),
                 radius = (u * 0.042f).coerceAtLeast(1f),
             )
@@ -1167,8 +1180,8 @@ internal fun VinylTonearm(
                     )
                 }
                 drawRoundRect(mountFill, mount, mountSize, round)
-                drawLine(Color(0xFFB6BFC9), cueBase, cueBase + Offset(u * 0.022f, u * 0.014f), u * 0.0055f, StrokeCap.Round)
-                drawCircle(Color(0xFFE3E8F0), u * 0.0065f, cueBase + Offset(u * 0.024f, u * 0.015f))
+                drawLine(Color(Steel.T3), cueBase, cueBase + Offset(u * 0.022f, u * 0.014f), u * 0.0055f, StrokeCap.Round)
+                drawCircle(Color(Steel.T1), u * 0.0065f, cueBase + Offset(u * 0.024f, u * 0.015f))
                 drawCircle(outerRingFill, u * 0.058f, g.pivot)
                 drawCircle(bearingWellFill, u * 0.047f, g.pivot)
                 drawCircle(innerCapFill, u * 0.039f, g.pivot)
@@ -1249,10 +1262,10 @@ private fun DrawScope.drawArm(pivot: Offset, length: Float, unit: Float, shadow:
         Brush.linearGradient(listOf(shadow, shadow))
     } else {
         Brush.verticalGradient(
-            0f to Color(0xFF9EA6B2),
-            0.28f to Color(0xFFF2F6FA),
-            0.55f to Color(0xFFC2CAD4),
-            1f to Color(0xFF6B737E),
+            0f to Color(Steel.T4),
+            0.28f to Color(Steel.T0),
+            0.55f to Color(Steel.T3),
+            1f to Color(Steel.T7),
             startY = shaftAt - shaftWidth * 0.45f,
             endY = shaftAt + shaftWidth * 0.45f,
         )
@@ -1272,11 +1285,11 @@ private fun DrawScope.drawArm(pivot: Offset, length: Float, unit: Float, shadow:
     val cwCorner = CornerRadius(unit * 0.012f)
     drawRoundRect(
         shadow?.let { Brush.linearGradient(listOf(it, it)) } ?: Brush.verticalGradient(
-            0f to Color(0xFFB8C0CA),
-            0.22f to Color(0xFFF3F6FA),
-            0.52f to Color(0xFFB4BCC7),
-            0.84f to Color(0xFF6E7682),
-            1f to Color(0xFF8C94A0),
+            0f to Color(Steel.T3),
+            0.22f to Color(Steel.T0),
+            0.52f to Color(Steel.T3),
+            0.84f to Color(Steel.T7),
+            1f to Color(Steel.T5),
             startY = cwPos.y,
             endY = cwPos.y + cwHeight,
         ),
@@ -1318,11 +1331,11 @@ private fun DrawScope.drawArm(pivot: Offset, length: Float, unit: Float, shadow:
         val tubeTop = minOf(shaftAt, socket.y) - shaftWidth * 0.55f
         val tubeBottom = maxOf(shaftAt, socket.y) + shaftWidth * 0.55f
         val silverTubeBrush = Brush.verticalGradient(
-            0f to Color(0xFF9AA2AE),
-            0.26f to Color(0xFFF6F9FC),
-            0.52f to Color(0xFFC9D1DC),
-            0.84f to Color(0xFF7B8390),
-            1f to Color(0xFF9AA2AE),
+            0f to Color(Steel.T5),
+            0.26f to Color(Steel.T0),
+            0.52f to Color(Steel.T2),
+            0.84f to Color(Steel.T6),
+            1f to Color(Steel.T5),
             startY = shaftAt - shaftWidth * 0.5f,
             endY = shaftAt + shaftWidth * 0.5f,
             tileMode = TileMode.Clamp,
@@ -1343,10 +1356,10 @@ private fun DrawScope.drawArm(pivot: Offset, length: Float, unit: Float, shadow:
     val bearingAt = pivot - Offset(bearing.width * 0.5f, bearing.height * 0.64f)
     drawRoundRect(
         shadow?.let { Brush.linearGradient(listOf(it, it)) } ?: Brush.verticalGradient(
-            0f to Color(0xFFCCD4DE),
-            0.26f to Color(0xFFF0F4F9),
-            0.60f to Color(0xFFA2AAB6),
-            1f to Color(0xFF636B77),
+            0f to Color(Steel.T2),
+            0.26f to Color(Steel.T0),
+            0.60f to Color(Steel.T4),
+            1f to Color(Steel.T7),
             startY = bearingAt.y,
             endY = bearingAt.y + bearing.height,
         ),
@@ -1355,10 +1368,10 @@ private fun DrawScope.drawArm(pivot: Offset, length: Float, unit: Float, shadow:
         CornerRadius(unit * 0.020f),
     )
     if (shadow == null) {
-        drawCircle(Color(0xFF565E6A), unit * 0.012f, pivot - Offset(unit * 0.017f, unit * 0.009f))
+        drawCircle(Color(Steel.T8), unit * 0.012f, pivot - Offset(unit * 0.017f, unit * 0.009f))
         drawCircle(Color(0xFF1F232B), unit * 0.0065f, pivot - Offset(unit * 0.017f, unit * 0.009f))
-        drawCircle(Color(0xFF6E7682), unit * 0.0085f, pivot + Offset(unit * 0.022f, -unit * 0.009f))
-        drawCircle(Color(0xFFE4EBF3), unit * 0.0038f, pivot + Offset(unit * 0.021f, -unit * 0.010f))
+        drawCircle(Color(Steel.T7), unit * 0.0085f, pivot + Offset(unit * 0.022f, -unit * 0.009f))
+        drawCircle(Color(Steel.T1), unit * 0.0038f, pivot + Offset(unit * 0.021f, -unit * 0.010f))
     }
 
     rotate(bend, tip) {
@@ -1367,10 +1380,10 @@ private fun DrawScope.drawArm(pivot: Offset, length: Float, unit: Float, shadow:
         val collarSize = Size(unit * 0.040f, unit * 0.030f)
         drawRoundRect(
             shadow?.let { Brush.linearGradient(listOf(it, it)) } ?: Brush.verticalGradient(
-                0f to Color(0xFFAEB6C2),
-                0.28f to Color(0xFFF0F4F9),
-                0.62f to Color(0xFF9EA6B2),
-                1f to Color(0xFF666E7A),
+                0f to Color(Steel.T4),
+                0.28f to Color(Steel.T0),
+                0.62f to Color(Steel.T4),
+                1f to Color(Steel.T7),
                 startY = collarAt.y,
                 endY = collarAt.y + collarSize.height,
             ),
@@ -1408,7 +1421,7 @@ private fun DrawScope.drawArm(pivot: Offset, length: Float, unit: Float, shadow:
             drawPath(
                 liftPath,
                 Brush.linearGradient(
-                    listOf(Color(0xFF9EA6B2), Color(0xFFECF1F7), Color(0xFFB5BDC8)),
+                    listOf(Color(Steel.T4), Color(Steel.T0), Color(Steel.T3)),
                     start = Offset(left.x + headLength * 0.56f, left.y + height * 0.85f),
                     end = Offset(left.x + headLength * 1.12f, left.y + height * 1.38f),
                 ),
@@ -1430,11 +1443,11 @@ private fun DrawScope.drawArm(pivot: Offset, length: Float, unit: Float, shadow:
         }
         // Fine silver cantilever + diamond stylus tip glint at the groove contact point.
         drawLine(
-            shadow ?: Color(0xFFD5DCE5), tip - Offset(unit * 0.024f, -unit * 0.005f), tip,
+            shadow ?: Color(Steel.T2), tip - Offset(unit * 0.024f, -unit * 0.005f), tip,
             unit * 0.0046f, StrokeCap.Round,
         )
         if (shadow == null) {
-            drawCircle(Color(0xFFF8FAFC), unit * 0.0036f, tip)
+            drawCircle(Color(Steel.T0), unit * 0.0036f, tip)
         }
         // Matte-black cartridge body beneath the headshell.
         drawRoundRect(
@@ -1459,7 +1472,7 @@ private fun DrawScope.drawArm(pivot: Offset, length: Float, unit: Float, shadow:
             // Subtle machined silver cartridge mounting screws recessed on top of the black headshell.
             for (row in listOf(0.32f, 0.64f)) {
                 val fastener = left + Offset(headLength * 0.44f, height * row)
-                drawCircle(Color(0xFF9EA6B2), unit * 0.0038f, fastener)
+                drawCircle(Color(Steel.T4), unit * 0.0038f, fastener)
                 drawCircle(Color(0xFF23272F), unit * 0.0018f, fastener)
             }
         }

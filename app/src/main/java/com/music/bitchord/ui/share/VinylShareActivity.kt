@@ -10,6 +10,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -244,11 +245,17 @@ private fun VinylShareScreen(song: SharedSong, onClose: () -> Unit) {
             }
         }
         Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Four choices outgrow a small phone's width, so the row scrolls sideways there.
+        Row(
+            Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             for ((choice, label) in listOf(
                 com.music.bitchord.data.settings.VinylMedium.RECORD to R.string.share_on_record,
                 com.music.bitchord.data.settings.VinylMedium.CASSETTE to R.string.share_on_cassette,
                 com.music.bitchord.data.settings.VinylMedium.REEL to R.string.share_on_reel,
+                com.music.bitchord.data.settings.VinylMedium.CD to R.string.share_on_cd,
+                com.music.bitchord.data.settings.VinylMedium.OPEN_REEL to R.string.share_on_open_reel,
             )) {
                 val picked = medium == choice
                 androidx.compose.material3.FilterChip(

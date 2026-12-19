@@ -1,7 +1,16 @@
 package com.music.bitchord.ui.share
 
 import com.music.bitchord.data.settings.VinylMedium
+import com.music.bitchord.ui.player.CdDeck
 import com.music.bitchord.ui.player.ReelDeck
+import com.music.bitchord.ui.player.drawCdDeck
+import com.music.bitchord.ui.player.drawOpenReelDeck
+import com.music.bitchord.ui.player.OpenReelDeck
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -81,6 +90,9 @@ internal class VinylFramePainter(context: Context, val card: VinylCard) {
     }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val tape = TapeDeckPainter()
+    /** The CD is drawn with the player's own Compose drawing, through this scope onto the frame. */
+    private val cdScope = CanvasDrawScope()
+    private val cdCover = card.cover?.asImageBitmap()
     private val labelMatrix = Matrix()
     private val arcBox = RectF(
         DISC_X - DISC_R * 0.8f, DISC_Y - DISC_R * 0.8f,
@@ -150,7 +162,7 @@ internal class VinylFramePainter(context: Context, val card: VinylCard) {
                 cover = card.cover,
                 fallback = ColorUtils.blendARGB(vinyl, 0xFFFFFFFF.toInt(), 0.15f),
             )
-        } else if (card.medium == VinylMedium.REEL) {
+        } else if (card.medium == VinylMedium.REEL || card.medium == VinylMedium.CD || card.medium == VinylMedium.OPEN_REEL) {
             // The whole deck turns or moves, so it is drawn each frame.
         } else if (card.cover == null) {
             fill.color = vinyl
@@ -191,8 +203,43 @@ internal class VinylFramePainter(context: Context, val card: VinylCard) {
                 leftPack = REEL_LEFT_PACK, rightPack = REEL_LEFT_PACK / 1.5f,
                 leftAngle = phase * 360f * 4, rightAngle = phase * 360f * 6,
             )
+            VinylMedium.CD -> drawCd(canvas, ms)
+            VinylMedium.OPEN_REEL -> drawOpenReel(canvas, ms)
             VinylMedium.RECORD -> Unit
         }
+    }
+
+    /** Open Reel at [ms]: the lower reel turns [ShareClip.OPEN_REEL_LOWER_TURNS] whole times a clip and the upper one [ShareClip.OPEN_REEL_UPPER_TURNS], so it loops. */
+    private fun drawOpenReel(canvas: Canvas, ms: Long) {
+        val u = ShareClip.OPEN_REEL_UNIT
+        val phase = ShareClip.tapePhase(ms)
+        canvas.save()
+        canvas.translate(DISC_X - u / 2f, DISC_Y - u * OpenReelDeck.HEIGHT / 2f)
+        cdScope.draw(Density(1f), LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(canvas), Size(u, u * OpenReelDeck.HEIGHT)) {
+            drawOpenReelDeck(
+                cdCover, u,
+                upperAngle = phase * 360f * ShareClip.OPEN_REEL_UPPER_TURNS,
+                lowerAngle = phase * 360f * ShareClip.OPEN_REEL_LOWER_TURNS,
+                progress = 0.3f, running = true,
+                tint = androidx.compose.ui.graphics.Color(ColorUtils.blendARGB(vinyl, 0xFF000000.toInt(), 0.35f)),
+            )
+        }
+        canvas.restore()
+    }
+
+    /** The CD player at [ms]: the disc turns [ShareClip.CD_TURNS] whole times a clip, so it loops. */
+    private fun drawCd(canvas: Canvas, ms: Long) {
+        val w = ShareClip.CD_DECK_W
+        val h = w * CdDeck.HEIGHT
+        canvas.save()
+        canvas.translate(DISC_X - w / 2f, DISC_Y - h / 2f)
+        cdScope.draw(Density(1f), LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(canvas), Size(w, h)) {
+            drawCdDeck(
+                cdCover, ShareClip.cdAngleAt(ms), progress = 0.3f, running = true,
+                tint = androidx.compose.ui.graphics.Color(ColorUtils.blendARGB(vinyl, 0xFF000000.toInt(), 0.35f)),
+            )
+        }
+        canvas.restore()
     }
 }
 

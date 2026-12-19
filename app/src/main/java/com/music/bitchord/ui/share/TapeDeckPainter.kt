@@ -1,5 +1,6 @@
 package com.music.bitchord.ui.share
 
+import com.music.bitchord.ui.player.Steel
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Canvas
@@ -223,7 +224,7 @@ internal class TapeDeckPainter {
         drawRunningLight(canvas, l + w * ReelDeck.LIGHT_X, t + w * ReelDeck.LIGHT_Y, w, tilt)
         for (i in rollers.indices step 2) drawRoller(canvas, l + w * rollers[i], t + w * rollers[i + 1], w * r)
 
-        val metal = mix(0xFF9A9AA0.toInt(), tint, 0.25f)
+        val metal = mix(Steel.T5, tint, 0.25f)
         drawReelFace(canvas, lx, ly, w, leftPack, leftAngle, metal, cover)
         drawReelFace(canvas, rx, ry, w, rightPack, rightAngle, metal, cover)
     }
@@ -239,14 +240,14 @@ internal class TapeDeckPainter {
         canvas.drawCircle(x + r * 0.18f, y + r * 0.30f, r * 1.12f, fill)
         fill.shader = RadialGradient(
             x - r * 0.35f, y - r * 0.35f, r * 1.6f,
-            intArrayOf(0xFFF6F6F8.toInt(), 0xFFB4B4BA.toInt(), 0xFF7C7C82.toInt()), null, Shader.TileMode.CLAMP,
+            intArrayOf(Steel.T0, Steel.T4, Steel.T6), null, Shader.TileMode.CLAMP,
         )
         canvas.drawCircle(x, y, r, fill)
         fill.shader = null
         stroke(canvas, 0x4D000000, r * 0.08f) { drawCircle(x, y, r, it) }
         fill.color = 0xFF1A1A1D.toInt()
         canvas.drawCircle(x, y, r * 0.30f, fill)
-        fill.color = 0xFF55555B.toInt()
+        fill.color = Steel.T8
         canvas.drawCircle(x - r * 0.55f, y - r * 0.30f, r * 0.10f, fill)
         canvas.drawCircle(x + r * 0.55f, y - r * 0.30f, r * 0.10f, fill)
     }
@@ -263,17 +264,17 @@ internal class TapeDeckPainter {
         canvas.drawRoundRect(box.left + hw * 0.04f, box.top + hw * 0.06f, box.right + hw * 0.04f, box.bottom + hw * 0.06f, hw * 0.08f, hw * 0.08f, fill)
         fill.shader = LinearGradient(
             box.left, 0f, box.right, 0f,
-            intArrayOf(0xFFDCDCE0.toInt(), 0xFFA4A4AA.toInt(), 0xFF8A8A90.toInt()), null, Shader.TileMode.CLAMP,
+            intArrayOf(Steel.T2, Steel.T4, Steel.T6), null, Shader.TileMode.CLAMP,
         )
         canvas.drawRoundRect(box, hw * 0.08f, hw * 0.08f, fill)
         fill.shader = null
         fill.color = 0xFF3A3A3F.toInt()
         for (dy in floatArrayOf(-0.24f, 0.24f)) canvas.drawCircle(box.left + hw * 0.14f, cy + hh * dy, hw * 0.05f, fill)
         box.set(cx - hw * 0.16f, cy - hh * 0.28f, cx + hw * 0.02f, cy + hh * 0.28f)
-        fill.shader = LinearGradient(box.left, 0f, box.right, 0f, 0xFFF4F4F6.toInt(), 0xFFCFCFD4.toInt(), Shader.TileMode.CLAMP)
+        fill.shader = LinearGradient(box.left, 0f, box.right, 0f, Steel.T0, Steel.T2, Shader.TileMode.CLAMP)
         canvas.drawRoundRect(box, hw * 0.05f, hw * 0.05f, fill)
         fill.shader = null
-        stroke(canvas, 0xFF4A4A50.toInt(), w * 0.0015f) { drawLine(box.left, cy, box.right, cy, it) }
+        stroke(canvas, Steel.T9, w * 0.0015f) { drawLine(box.left, cy, box.right, cy, it) }
         val frameL = cx + hw * 0.04f
         val frameT = cy - hh * 0.46f
         val frameR = cx + hw * 0.52f
@@ -282,7 +283,7 @@ internal class TapeDeckPainter {
         canvas.drawRoundRect(frameL + hw * 0.04f, frameT + hw * 0.06f, frameR + hw * 0.04f, frameB + hw * 0.06f, hw * 0.06f, hw * 0.06f, fill)
         fill.color = 0xFF1C1C20.toInt()
         canvas.drawRoundRect(frameL, frameT, frameR, frameB, hw * 0.06f, hw * 0.06f, fill)
-        stroke(canvas, 0xFF8E8E94.toInt(), w * 0.0015f) { drawRoundRect(frameL, frameT, frameR, frameB, hw * 0.06f, hw * 0.06f, it) }
+        stroke(canvas, Steel.T5, w * 0.0015f) { drawRoundRect(frameL, frameT, frameR, frameB, hw * 0.06f, hw * 0.06f, it) }
         val padL = frameL + hw * 0.03f
         val padT = cy - hh * 0.26f
         val padR = frameL + hw * 0.22f
@@ -381,7 +382,7 @@ internal class TapeDeckPainter {
         }
         canvas.save()
         canvas.clipPath(windowPath)
-        canvas.drawColor(0xFF070708.toInt())
+        canvas.drawColor(0xFF1E1F23.toInt())
         val packR = reel * pack
         fill.shader = RadialGradient(
             cx, cy, packR, intArrayOf(0xFF8C5E3E.toInt(), 0xFF6B4329.toInt(), 0xFF3E2716.toInt()), null, Shader.TileMode.CLAMP,
@@ -407,13 +408,13 @@ internal class TapeDeckPainter {
         stroke(canvas, 0xBFC98B5E.toInt(), w * 0.0022f) { drawCircle(cx, cy, packR, it) }
         drawTape(canvas, w)
         canvas.restore()
-        stroke(canvas, 0x73000000, w * 0.004f) { drawPath(windowPath, it) }
-        stroke(canvas, 0x80FFFFFF.toInt(), w * 0.0016f) { drawPath(windowPath, it) }
+        stroke(canvas, 0x47000000, w * 0.004f) { drawPath(windowPath, it) }
+        stroke(canvas, 0x99FFFFFF.toInt(), w * 0.0016f) { drawPath(windowPath, it) }
 
         val rimW = reel * (1f - ReelDeck.RIM)
         line.shader = LinearGradient(
             cx - reel, cy - reel, cx + reel, cy + reel,
-            intArrayOf(0xFFF4F4F7.toInt(), 0xFFA2A2A8.toInt(), 0xFFE4E4E8.toInt(), 0xFF707077.toInt()), null, Shader.TileMode.CLAMP,
+            intArrayOf(Steel.T0, Steel.T4, Steel.T1, Steel.T7), null, Shader.TileMode.CLAMP,
         )
         line.strokeWidth = rimW
         canvas.drawCircle(cx, cy, reel - rimW / 2f, line)
@@ -426,7 +427,7 @@ internal class TapeDeckPainter {
         canvas.drawCircle(cx, cy + cap * 0.18f, cap * 1.15f, fill)
         fill.shader = RadialGradient(
             cx - cap * 0.3f, cy - cap * 0.3f, cap * 1.5f,
-            intArrayOf(0xFFF6F6F8.toInt(), 0xFFA6A6AC.toInt(), 0xFF6C6C72.toInt()), null, Shader.TileMode.CLAMP,
+            intArrayOf(Steel.T0, Steel.T4, Steel.T7), null, Shader.TileMode.CLAMP,
         )
         canvas.drawCircle(cx, cy, cap, fill)
         fill.shader = null
@@ -443,11 +444,11 @@ internal class TapeDeckPainter {
     }
 
     private fun drawCassetteHub(canvas: Canvas, x: Float, y: Float, hub: Float, angle: Float) {
-        fill.color = 0xFFCFCFD4.toInt()
+        fill.color = Steel.T2
         canvas.drawCircle(x, y, hub, fill)
         fill.color = 0xFF17171A.toInt()
         canvas.drawCircle(x, y, hub * 0.80f, fill)
-        line.color = 0xFFF4F4F6.toInt()
+        line.color = Steel.T0
         line.strokeWidth = hub * 0.16f
         val turn = Math.toRadians(angle.toDouble())
         for (i in 0 until 6) {
@@ -456,14 +457,14 @@ internal class TapeDeckPainter {
             val s = sin(a).toFloat()
             canvas.drawLine(x + c * hub * 0.42f, y + s * hub * 0.42f, x + c * hub * 0.72f, y + s * hub * 0.72f, line)
         }
-        fill.color = 0xFFBFC0C4.toInt()
+        fill.color = Steel.T3
         canvas.drawCircle(x, y, hub * 0.26f, fill)
         fill.color = 0xFF2A2A2E.toInt()
         canvas.drawCircle(x, y, hub * 0.11f, fill)
     }
 
     private fun drawScrew(canvas: Canvas, x: Float, y: Float, r: Float) {
-        fill.shader = RadialGradient(x - r * 0.35f, y - r * 0.35f, r * 1.5f, 0xFFEDEDF0.toInt(), 0xFF85858B.toInt(), Shader.TileMode.CLAMP)
+        fill.shader = RadialGradient(x - r * 0.35f, y - r * 0.35f, r * 1.5f, Steel.T1, Steel.T6, Shader.TileMode.CLAMP)
         canvas.drawCircle(x, y, r, fill)
         fill.shader = null
         stroke(canvas, 0x8C000000.toInt(), r * 0.18f) { drawCircle(x, y, r, it) }
@@ -489,7 +490,7 @@ internal class TapeDeckPainter {
     private fun mix(a: Int, b: Int, amount: Float): Int = ColorUtils.blendARGB(a, b, amount)
 
     private companion object {
-        const val WHITE = 0xFFFFFFFF.toInt()
+        const val WHITE = Steel.T0
         const val BLACK = 0xFF000000.toInt()
         const val TAPE = 0xFFB07A4E.toInt()
         /** Where a reel's first window starts at rest, as in the player. */

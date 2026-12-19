@@ -136,8 +136,7 @@ private fun DrawScope.tapePath(progress: Float): Path {
     }
 }
 
-private fun DrawScope.drawTape(tape: Path) {
-    val w = size.width
+internal fun DrawScope.drawTape(tape: Path, w: Float = size.width) {
     drawPath(tape, TAPE, style = Stroke(w * 0.0045f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     drawPath(tape, Color.White.copy(alpha = 0.22f), style = Stroke(w * 0.0012f, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
@@ -165,34 +164,37 @@ private fun DrawScope.drawDeck(tape: Path, running: Boolean, tint: Color) {
     drawRunningLight(Offset(w * ReelDeck.LIGHT_X, w * ReelDeck.LIGHT_Y), tilt, running)
     for (i in rollers.indices step 2) drawRoller(Offset(w * rollers[i], w * rollers[i + 1]), w * r)
 
-    val metal = lerp(Color(0xFF9A9AA0), tint, 0.25f)
+    val metal = lerp(Color(Steel.T5), tint, 0.25f)
     for (c in reels) drawCircle(metal, radius = reel * ReelDeck.RIM, center = c)
 }
 
-private fun DrawScope.drawRoller(c: Offset, r: Float) {
+internal fun DrawScope.drawRoller(c: Offset, r: Float) {
     drawCircle(Color.Black.copy(alpha = 0.40f), radius = r * 1.12f, center = c + Offset(r * 0.18f, r * 0.30f))
     drawCircle(
-        Brush.radialGradient(listOf(Color(0xFFF6F6F8), Color(0xFFB4B4BA), Color(0xFF7C7C82)), center = c - Offset(r * 0.35f, r * 0.35f), radius = r * 1.6f),
+        Brush.radialGradient(listOf(Color(Steel.T0), Color(Steel.T4), Color(Steel.T6)), center = c - Offset(r * 0.35f, r * 0.35f), radius = r * 1.6f),
         radius = r,
         center = c,
     )
     drawCircle(Color.Black.copy(alpha = 0.30f), radius = r, center = c, style = Stroke(r * 0.08f))
     drawCircle(Color(0xFF1A1A1D), radius = r * 0.30f, center = c)
-    drawCircle(Color(0xFF55555B), radius = r * 0.10f, center = c + Offset(-r * 0.55f, -r * 0.30f))
-    drawCircle(Color(0xFF55555B), radius = r * 0.10f, center = c + Offset(r * 0.55f, -r * 0.30f))
+    drawCircle(Color(Steel.T8), radius = r * 0.10f, center = c + Offset(-r * 0.55f, -r * 0.30f))
+    drawCircle(Color(Steel.T8), radius = r * 0.10f, center = c + Offset(r * 0.55f, -r * 0.30f))
 }
 
 /** The head: a silver bracket on the tape's left, the head face it runs over, and the pressure pad on its right. */
-private fun DrawScope.drawHead(c: Offset, tilt: Float) {
-    val w = size.width
-    val hw = w * ReelDeck.HEAD_W
-    val hh = w * ReelDeck.HEAD_H
+internal fun DrawScope.drawHead(
+    c: Offset,
+    tilt: Float,
+    w: Float = size.width,
+    hw: Float = w * ReelDeck.HEAD_W,
+    hh: Float = w * ReelDeck.HEAD_H,
+) {
     rotate(tilt, pivot = c) {
         // Bracket.
         val bracket = Rect(c.x - hw * 0.62f, c.y - hh * 0.40f, c.x - hw * 0.08f, c.y + hh * 0.40f)
         drawRoundRect(Color.Black.copy(alpha = 0.35f), bracket.topLeft + Offset(hw * 0.04f, hw * 0.06f), bracket.size, CornerRadius(hw * 0.08f))
         drawRoundRect(
-            Brush.horizontalGradient(listOf(Color(0xFFDCDCE0), Color(0xFFA4A4AA), Color(0xFF8A8A90)), startX = bracket.left, endX = bracket.right),
+            Brush.horizontalGradient(listOf(Color(Steel.T2), Color(Steel.T4), Color(Steel.T6)), startX = bracket.left, endX = bracket.right),
             bracket.topLeft,
             bracket.size,
             CornerRadius(hw * 0.08f),
@@ -203,17 +205,17 @@ private fun DrawScope.drawHead(c: Offset, tilt: Float) {
         // Head face, with its gap.
         val face = Rect(c.x - hw * 0.16f, c.y - hh * 0.28f, c.x + hw * 0.02f, c.y + hh * 0.28f)
         drawRoundRect(
-            Brush.horizontalGradient(listOf(Color(0xFFF4F4F6), Color(0xFFCFCFD4)), startX = face.left, endX = face.right),
+            Brush.horizontalGradient(listOf(Color(Steel.T0), Color(Steel.T2)), startX = face.left, endX = face.right),
             face.topLeft,
             face.size,
             CornerRadius(hw * 0.05f),
         )
-        drawLine(Color(0xFF4A4A50), Offset(face.left, c.y), Offset(face.right, c.y), strokeWidth = w * 0.0015f)
+        drawLine(Color(Steel.T9), Offset(face.left, c.y), Offset(face.right, c.y), strokeWidth = w * 0.0015f)
         // Pressure pad in its dark frame.
         val frame = Rect(c.x + hw * 0.04f, c.y - hh * 0.46f, c.x + hw * 0.52f, c.y + hh * 0.46f)
         drawRoundRect(Color.Black.copy(alpha = 0.35f), frame.topLeft + Offset(hw * 0.04f, hw * 0.06f), frame.size, CornerRadius(hw * 0.06f))
         drawRoundRect(Color(0xFF1C1C20), frame.topLeft, frame.size, CornerRadius(hw * 0.06f))
-        drawRoundRect(Color(0xFF8E8E94), frame.topLeft, frame.size, CornerRadius(hw * 0.06f), style = Stroke(w * 0.0015f))
+        drawRoundRect(Color(Steel.T5), frame.topLeft, frame.size, CornerRadius(hw * 0.06f), style = Stroke(w * 0.0015f))
         val pad = Rect(frame.left + hw * 0.03f, c.y - hh * 0.26f, frame.left + hw * 0.22f, c.y + hh * 0.26f)
         drawRect(Color(0xFFD9BF8C), pad.topLeft, pad.size)
         var y = pad.top + hh * 0.05f
@@ -240,8 +242,7 @@ private fun DrawScope.drawHead(c: Offset, tilt: Float) {
 }
 
 /** A small dark panel: green while the tape runs, with two dim red lights beside it. */
-private fun DrawScope.drawRunningLight(c: Offset, tilt: Float, running: Boolean) {
-    val w = size.width
+internal fun DrawScope.drawRunningLight(c: Offset, tilt: Float, running: Boolean, w: Float = size.width) {
     val panel = Size(w * 0.064f, w * 0.032f)
     rotate(tilt, pivot = c) {
         val tl = c - Offset(panel.width / 2f, panel.height / 2f)
@@ -275,11 +276,11 @@ private fun DrawScope.drawBrushedMetal(xShare: Float, yShare: Float) {
     drawCircle(
         Brush.sweepGradient(
             listOf(
-                Color(0xFFE8E8EC).copy(alpha = 0.52f),
-                Color(0xFF8A8A90).copy(alpha = 0.30f),
-                Color(0xFFE8E8EC).copy(alpha = 0.46f),
-                Color(0xFF4A4A50).copy(alpha = 0.36f),
-                Color(0xFFE8E8EC).copy(alpha = 0.52f),
+                Color(Steel.T1).copy(alpha = 0.52f),
+                Color(Steel.T6).copy(alpha = 0.30f),
+                Color(Steel.T1).copy(alpha = 0.46f),
+                Color(Steel.T9).copy(alpha = 0.36f),
+                Color(Steel.T1).copy(alpha = 0.52f),
             ),
             center = c,
         ),
@@ -314,7 +315,7 @@ private fun DrawScope.drawReelFace(xShare: Float, yShare: Float, pack: Float, an
 
     val windows = windowsPath(c, reel, angle)
     clipPath(windows) {
-        drawRect(Color(0xFF070708))
+        drawRect(REEL_WINDOW)
         val packR = reel * pack
         drawCircle(
             Brush.radialGradient(listOf(Color(0xFF8C5E3E), Color(0xFF6B4329), Color(0xFF3E2716)), center = c, radius = packR),
@@ -351,13 +352,13 @@ private fun DrawScope.drawReelFace(xShare: Float, yShare: Float, pack: Float, an
         drawCircle(Color(0xFFC98B5E).copy(alpha = 0.75f), radius = packR, center = c, style = Stroke(w * 0.0022f))
         drawTape(tape)
     }
-    drawPath(windows, Color.Black.copy(alpha = 0.45f), style = Stroke(w * 0.004f))
-    drawPath(windows, Color.White.copy(alpha = 0.50f), style = Stroke(w * 0.0016f))
+    drawPath(windows, Color.Black.copy(alpha = 0.28f), style = Stroke(w * 0.004f))
+    drawPath(windows, Color.White.copy(alpha = 0.60f), style = Stroke(w * 0.0016f))
 
     val rimW = reel * (1f - ReelDeck.RIM)
     drawCircle(
         Brush.linearGradient(
-            listOf(Color(0xFFF4F4F7), Color(0xFFA2A2A8), Color(0xFFE4E4E8), Color(0xFF707077)),
+            listOf(Color(Steel.T0), Color(Steel.T4), Color(Steel.T1), Color(Steel.T7)),
             start = c - Offset(reel, reel),
             end = c + Offset(reel, reel),
         ),
@@ -371,7 +372,7 @@ private fun DrawScope.drawReelFace(xShare: Float, yShare: Float, pack: Float, an
     val cap = reel * ReelDeck.CAP
     drawCircle(Color.Black.copy(alpha = 0.35f), radius = cap * 1.15f, center = c + Offset(0f, cap * 0.18f))
     drawCircle(
-        Brush.radialGradient(listOf(Color(0xFFF6F6F8), Color(0xFFA6A6AC), Color(0xFF6C6C72)), center = c - Offset(cap * 0.3f, cap * 0.3f), radius = cap * 1.5f),
+        Brush.radialGradient(listOf(Color(Steel.T0), Color(Steel.T4), Color(Steel.T7)), center = c - Offset(cap * 0.3f, cap * 0.3f), radius = cap * 1.5f),
         radius = cap,
         center = c,
     )
@@ -406,3 +407,5 @@ private const val REEL_TAPE_SPEED = 2.5f
 /** Where the first window starts at rest, in degrees clockwise from three o'clock: the upper left, as in a photo of a real reel. */
 private const val WINDOW_START = 190f
 private val TAPE = Color(0xFFB07A4E)
+/** Smoked steel behind the tape in each window: dark enough to show the pack, softer than black. Matched by both share painters. */
+private val REEL_WINDOW = Color(0xFF1E1F23)

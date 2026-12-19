@@ -125,6 +125,8 @@ fun VinylAppearanceEditor(
                         stringResource(Res.string.vinyl_medium_record),
                         stringResource(Res.string.vinyl_medium_cassette),
                         stringResource(Res.string.vinyl_medium_reel),
+                        stringResource(Res.string.vinyl_medium_cd),
+                        stringResource(Res.string.vinyl_medium_open_reel),
                     ),
                     selectedIndex = value.medium.ordinal,
                     onSelect = { index -> onChange(value.copy(medium = com.music.bitchord.data.settings.VinylMedium.entries[index])) },
@@ -138,6 +140,8 @@ fun VinylAppearanceEditor(
                                 com.music.bitchord.data.settings.VinylMedium.RECORD -> Res.string.vinyl_color
                                 com.music.bitchord.data.settings.VinylMedium.CASSETTE -> Res.string.vinyl_cassette_color
                                 com.music.bitchord.data.settings.VinylMedium.REEL -> Res.string.vinyl_reel_color
+                                com.music.bitchord.data.settings.VinylMedium.CD -> Res.string.vinyl_cd_color
+                                com.music.bitchord.data.settings.VinylMedium.OPEN_REEL -> Res.string.vinyl_open_reel_color
                             },
                         ),
                         style = MaterialTheme.typography.titleMedium,

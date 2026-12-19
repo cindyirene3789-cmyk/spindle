@@ -740,7 +740,20 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                     val stageMaxHeight = maxHeight
                     var posterSidewaysSeekExpand by remember { mutableStateOf(0f) }
                     CompositionLocalProvider(LocalPosterTitleTarget provides { creditsTitleCoords }) {
-                        if (landscape) {
+                        if (vinyl && vinylStyle.medium == com.music.bitchord.data.settings.VinylMedium.OPEN_REEL &&
+                            pane == PlayerPane.Main && !videoActive
+                        ) {
+                            OpenReelScreen(
+                                currentCoverModel, song.swipeIdentity, vinylStyle, recordPalette, spinRecord && !reduceAnimation, shown,
+                                onScrub.takeIf { canSeek }, onScrubFinished, onScrubCanceled, landscape, preview,
+                                credits = {
+                                    PlayerLayoutCredits(song, onOpenAlbum, onOpenArtist)
+                                    if (playbackOrigin != null) {
+                                        PlaybackOriginCaption(playbackOrigin, onOpenPlaybackOrigin, TextAlign.Start, PaddingValues(0.dp))
+                                    }
+                                },
+                            ) { rotatePill?.invoke(); menu(); favorite(); previous(); play(); next() }
+                        } else if (landscape) {
                             Row(Modifier.fillMaxSize()) {
                                 val narrowLandscape = stageMaxWidth < 680.dp
                                 val shortLandscape = stageMaxHeight < 420.dp
@@ -2290,6 +2303,56 @@ internal fun Modifier.seekArtwork(
                     if (!committed) cancel()
                 }
             }
+        }
+    }
+}
+
+/**
+ * The Open Reel skin's whole screen: the two reels filling it ([OpenReelStage]),
+ * the song's title and where it plays from at the foot on the left, and one
+ * column of round buttons on the right ([buttons]: rotate, More, heart,
+ * previous, play and next). Nothing else, by design: dragging across the reels
+ * scrubs. Sideways the reels lie left and right and the column keeps the right edge.
+ */
+@Composable
+private fun OpenReelScreen(
+    artwork: Any?,
+    trackKey: String,
+    style: com.music.bitchord.data.settings.VinylAppearance,
+    palette: Color,
+    spin: Boolean,
+    shown: () -> Float,
+    onScrub: ((Float) -> Unit)?,
+    onScrubFinished: () -> Unit,
+    onScrubCanceled: () -> Unit,
+    sideways: Boolean,
+    preview: Boolean,
+    credits: @Composable () -> Unit,
+    buttons: @Composable () -> Unit,
+) {
+    Box(Modifier.fillMaxSize()) {
+        OpenReelStage(
+            artwork, trackKey, style, palette, spin, shown, sideways,
+            onScrub, onScrubFinished, onScrubCanceled, Modifier.fillMaxSize(),
+        )
+        BoxWithConstraints(
+            Modifier
+                .fillMaxSize()
+                .then(if (preview) Modifier else Modifier.windowInsetsPadding(WindowInsets.safeDrawing))
+                .padding(start = 18.dp, end = 10.dp, bottom = 8.dp),
+        ) {
+            val short = maxHeight < 380.dp
+            CompositionLocalProvider(LocalPlaybackPillWidth provides if (short) 44.dp else 52.dp) {
+                Column(
+                    Modifier.align(if (sideways) Alignment.CenterEnd else Alignment.BottomEnd),
+                    verticalArrangement = Arrangement.spacedBy(if (short) 0.dp else 4.dp),
+                ) { buttons() }
+            }
+            Column(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth(if (sideways) 0.46f else 0.70f),
+            ) { credits() }
         }
     }
 }

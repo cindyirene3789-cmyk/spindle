@@ -29,6 +29,15 @@ object ShareClip {
     /** How full the cassette's left pack is; the right holds two thirds as much. */
     const val CASSETTE_LEFT_PACK = 0.45f
     const val REEL_DECK_W = DISC_R * 2f
+    /** The CD player, as wide as the reel deck; it is [CdDeck.HEIGHT] times taller than wide. */
+    const val CD_DECK_W = DISC_R * 2f
+    /** Open Reel's deck width: its reels and tape fill the space between the eyebrow and the title. */
+    const val OPEN_REEL_UNIT = 588f
+    /** Whole turns a clip for the fuller lower reel and the emptier upper one, so tape runs at one speed and the clip loops. */
+    const val OPEN_REEL_LOWER_TURNS = 4
+    const val OPEN_REEL_UPPER_TURNS = 6
+    /** Whole turns of the disc a clip, so the clip loops without a jump. */
+    const val CD_TURNS = 4
     /** How full the deck's left reel is; the right holds two thirds as much. */
     const val REEL_LEFT_PACK = 0.84f
 
@@ -54,6 +63,9 @@ object ShareClip {
      * and the clip still loops without a jump.
      */
     fun tapePhase(ms: Long): Float = Math.floorMod(ms, CLIP_MS).toFloat() / CLIP_MS
+
+    /** Where the CD has turned to at [ms] into the clip, in degrees. */
+    fun cdAngleAt(ms: Long): Float = tapePhase(ms) * 360f * CD_TURNS
 
     /** The record's grooves, as shares of its radius, inside to out. */
     val grooveShares: List<Float> = generateSequence(0.24f) { it + 0.06f }.takeWhile { it < 0.97f }.toList()

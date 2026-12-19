@@ -313,6 +313,8 @@ private fun layoutChoiceLabel(choice: LayoutChoice): String = when (choice.mediu
     VinylMedium.RECORD -> nowPlayingLayoutLabel(choice.layout)
     VinylMedium.CASSETTE -> stringResource(Res.string.vinyl_medium_cassette)
     VinylMedium.REEL -> stringResource(Res.string.vinyl_medium_reel)
+    VinylMedium.CD -> stringResource(Res.string.vinyl_medium_cd)
+    VinylMedium.OPEN_REEL -> stringResource(Res.string.vinyl_medium_open_reel)
 }
 
 /** The phone-sized screen a preview draws before scaling it into its card. */

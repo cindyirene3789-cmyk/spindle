@@ -1565,6 +1565,8 @@ fun SettingsScreen(
                             nowPlayingLayout != NowPlayingLayout.VINYL -> nowPlayingLayoutLabel(nowPlayingLayout)
                             vinylMedium == com.music.bitchord.data.settings.VinylMedium.CASSETTE -> stringResource(R.string.layout_cassette)
                             vinylMedium == com.music.bitchord.data.settings.VinylMedium.REEL -> stringResource(R.string.layout_reel)
+                            vinylMedium == com.music.bitchord.data.settings.VinylMedium.CD -> stringResource(R.string.layout_cd)
+                            vinylMedium == com.music.bitchord.data.settings.VinylMedium.OPEN_REEL -> stringResource(R.string.layout_open_reel)
                             else -> nowPlayingLayoutLabel(nowPlayingLayout)
                         },
                         onClick = { onOpenChoice(SettingsChoiceKind.NOW_PLAYING_LAYOUT) },

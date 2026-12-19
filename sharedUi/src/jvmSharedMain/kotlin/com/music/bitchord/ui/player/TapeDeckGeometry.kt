@@ -172,3 +172,151 @@ fun tangentPoint(px: Float, py: Float, cx: Float, cy: Float, r: Float, towardLef
     val a = if (towardLeft) base + spread else base - spread
     return floatArrayOf(cx + cos(a) * r, cy + sin(a) * r)
 }
+
+/**
+ * The CD player, as fractions of its width for both x and y (it is [HEIGHT]
+ * times taller than wide): an open tray seen from above, the disc in its well,
+ * and below it a small display with the power light and a row of segments that
+ * fill as the song plays. Shared by the player, the widget and the share clip.
+ */
+object CdDeck {
+    const val HEIGHT = 1.18f
+    const val ASPECT = 1f / HEIGHT
+    const val CORNER = 0.07f
+
+    const val DISC_X = 0.5f
+    const val DISC_Y = 0.50f
+    const val DISC_R = 0.43f
+    /** The recess the disc sits in. */
+    const val WELL_R = 0.455f
+
+    // Of the disc's radius, after a real 120 mm disc.
+    /** The spindle hole. */
+    const val HOLE = 0.125f
+    /** The chrome hub that grips the disc, a little wider than the hole. */
+    const val SPINDLE = 0.15f
+    /** The raised stacking ring on the clear centre. */
+    const val STACK_RING = 0.27f
+    /** Where the clear centre ends and the printed face begins. */
+    const val CLEAR = 0.38f
+    /** Where the printed face ends and the clear outer lip begins. */
+    const val PRINT_EDGE = 0.975f
+
+    const val DISPLAY_LEFT = 0.10f
+    const val DISPLAY_RIGHT = 0.90f
+    const val DISPLAY_TOP = 1.005f
+    const val DISPLAY_BOTTOM = 1.105f
+    /** The blue power light, inside the display at its left end. */
+    const val LIGHT_X = 0.155f
+    const val LIGHT_Y = (DISPLAY_TOP + DISPLAY_BOTTOM) / 2f
+    const val LIGHT_R = 0.014f
+    const val SEGMENTS_LEFT = 0.22f
+    const val SEGMENTS_RIGHT = 0.86f
+    const val SEGMENTS = 24
+
+    /** The four screws, x then y, one near each corner. */
+    val SCREWS = floatArrayOf(0.055f, 0.055f, 0.945f, 0.055f, 0.055f, HEIGHT - 0.055f, 0.945f, HEIGHT - 0.055f)
+    const val SCREW_R = 0.012f
+
+    /** Degrees a second while playing: about one turn every 1.7 s, steady enough to read the cover. */
+    const val SPIN_DEG_PER_SEC = 210f
+    /** Extra turns over the whole song, so a scrub visibly turns the disc. */
+    const val SCRUB_TURNS = 2f
+
+    /** Segments lit [progress] of the way through the song: none at the start, all at the end. */
+    fun segmentsLit(progress: Float): Int = (progress.coerceIn(0f, 1f) * SEGMENTS + 0.5f).toInt().coerceIn(0, SEGMENTS)
+
+    /** Where the disc has turned to, in degrees, after [playedSeconds] of playing and at [progress] through the song. */
+    fun discAngle(playedSeconds: Float, progress: Float): Float =
+        (playedSeconds * SPIN_DEG_PER_SEC + progress.coerceIn(0f, 1f) * SCRUB_TURNS * 360f) % 360f
+}
+
+/**
+ * Open Reel: two big reels filling the player, one up on the right and one down
+ * on the left, both running off the screen's edges, with the tape threaded
+ * between them past three rollers and the head. Measured upright, in widths of
+ * the deck for both x and y (it is [HEIGHT] widths tall); sideways the same
+ * picture is turned a quarter turn ([sideways]). The tape runs off the lower
+ * reel onto the upper one as the song goes on.
+ */
+object OpenReelDeck {
+    const val HEIGHT = 1.70f
+
+    const val REEL_R = 0.42f
+    const val UPPER_X = 0.76f
+    const val UPPER_Y = 0.40f
+    const val LOWER_X = 0.22f
+    const val LOWER_Y = 1.28f
+
+    // Of the reel's radius.
+    /** The inner edge of the rim; the cover is printed inside it. */
+    const val RIM = 0.965f
+    /** The chrome hub with its three spokes. */
+    const val HUB = 0.095f
+    const val FULL_PACK = 0.90f
+    const val EMPTY_PACK = 0.40f
+
+    const val ROLLER_R = 0.024f
+    /** The guide rollers, x then y, in the order the tape meets them: low, middle, top. */
+    val ROLLERS = floatArrayOf(0.05f, 0.84f, 0.17f, 0.66f, 0.26f, 0.34f)
+    const val HEAD_W = 0.10f
+    const val HEAD_H = 0.13f
+    /** How far the running light sits to the left of the tape, square to it. */
+    const val LIGHT_GAP = 0.085f
+
+    /** Tape on the lower reel, which gives it up, [progress] of the way through. */
+    fun lowerPack(progress: Float): Float = packRadius(EMPTY_PACK, FULL_PACK, 1f - progress)
+
+    fun upperPack(progress: Float): Float = packRadius(EMPTY_PACK, FULL_PACK, progress)
+
+    /**
+     * The tape, as x,y pairs: off the left side of the lower pack (radius
+     * [lowerPack] of a reel), up the left of the three rollers, over the top one
+     * and onto the top of the upper pack, leaving each pack where a straight
+     * line to its roller just touches it.
+     */
+    fun tapePath(lowerPack: Float, upperPack: Float): FloatArray {
+        val r = ROLLER_R
+        val low = floatArrayOf(ROLLERS[0] - r, ROLLERS[1])
+        val off = tangentPoints(low[0], low[1], LOWER_X, LOWER_Y, lowerPack * REEL_R).minBy { it[0] }
+        val over = floatArrayOf(ROLLERS[4], ROLLERS[5] - r)
+        val on = tangentPoints(over[0], over[1], UPPER_X, UPPER_Y, upperPack * REEL_R).minBy { it[1] }
+        return floatArrayOf(
+            off[0], off[1],
+            low[0], low[1],
+            ROLLERS[2] - r, ROLLERS[3],
+            ROLLERS[4] - r, ROLLERS[5],
+            over[0], over[1],
+            on[0], on[1],
+        )
+    }
+
+    /** The head sits on the tape halfway between the middle and top rollers: its centre, x then y. */
+    fun head(): FloatArray {
+        val r = ROLLER_R
+        return floatArrayOf((ROLLERS[2] + ROLLERS[4]) / 2f - r, (ROLLERS[3] + ROLLERS[5]) / 2f)
+    }
+
+    /** How far that stretch of tape leans from upright, in degrees, positive leaning right going up. */
+    fun headTilt(): Float =
+        Math.toDegrees(kotlin.math.atan2((ROLLERS[4] - ROLLERS[2]).toDouble(), (ROLLERS[3] - ROLLERS[5]).toDouble())).toFloat()
+
+    /** The running light: on the tape's left, a third of the way from the head to the top roller. */
+    fun light(): FloatArray {
+        val h = head()
+        val t = Math.toRadians(headTilt().toDouble())
+        val along = 0.07f
+        val x = h[0] + (kotlin.math.sin(t) * along).toFloat() - (kotlin.math.cos(t) * LIGHT_GAP).toFloat()
+        val y = h[1] - (kotlin.math.cos(t) * along).toFloat() - (kotlin.math.sin(t) * LIGHT_GAP).toFloat()
+        return floatArrayOf(x, y)
+    }
+
+    /** Where the upright point ([x], [y]) lands with the deck turned sideways: [HEIGHT] widths wide and one tall. */
+    fun sideways(x: Float, y: Float): FloatArray = floatArrayOf(HEIGHT - y, x)
+
+    /** Each reel's turn, in degrees, after [travel] empty-reel radii of tape at [progress]: the emptier reel turns faster. */
+    fun reelAngle(travel: Float, progress: Float, pack: Float): Float =
+        (travel * EMPTY_PACK / pack * DEGREES_PER_RADIAN_GEOMETRY + progress * 1080f) % 360f
+}
+
+private const val DEGREES_PER_RADIAN_GEOMETRY = 57.29578f

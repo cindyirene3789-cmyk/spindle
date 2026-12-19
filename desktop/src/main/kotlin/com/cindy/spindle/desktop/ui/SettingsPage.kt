@@ -55,6 +55,8 @@ import com.music.bitchord.sharedui.resources.desktop_language_filipino
 import com.music.bitchord.sharedui.resources.desktop_language_system
 import com.music.bitchord.sharedui.resources.desktop_layout_cassette
 import com.music.bitchord.sharedui.resources.desktop_layout_reel
+import com.music.bitchord.sharedui.resources.vinyl_medium_cd
+import com.music.bitchord.sharedui.resources.vinyl_medium_open_reel
 import com.music.bitchord.sharedui.resources.desktop_playback_speed
 import com.music.bitchord.sharedui.resources.desktop_reduce_animation
 import com.music.bitchord.sharedui.resources.desktop_reduce_animation_subtitle
@@ -103,7 +105,7 @@ fun SettingsPage(settings: DesktopSettings) {
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LayoutChip(stringResource(layoutLabel(NowPlayingLayout.DEFAULT)), layout == NowPlayingLayout.DEFAULT) { settings.setLayout(NowPlayingLayout.DEFAULT) }
-                for ((label, medium) in listOf(Res.string.layout_vinyl to VinylMedium.RECORD, Res.string.desktop_layout_cassette to VinylMedium.CASSETTE, Res.string.desktop_layout_reel to VinylMedium.REEL)) {
+                for ((label, medium) in listOf(Res.string.layout_vinyl to VinylMedium.RECORD, Res.string.desktop_layout_cassette to VinylMedium.CASSETTE, Res.string.desktop_layout_reel to VinylMedium.REEL, Res.string.vinyl_medium_cd to VinylMedium.CD, Res.string.vinyl_medium_open_reel to VinylMedium.OPEN_REEL)) {
                     LayoutChip(stringResource(label), layout == NowPlayingLayout.VINYL && vinyl.medium == medium) {
                         settings.setLayout(NowPlayingLayout.VINYL); settings.setVinylAppearance(vinyl.copy(medium = medium))
                     }
