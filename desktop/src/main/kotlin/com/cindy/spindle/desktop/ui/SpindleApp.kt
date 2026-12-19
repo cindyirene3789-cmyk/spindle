@@ -58,7 +58,21 @@ import com.cindy.spindle.desktop.playback.PlayerController
 import com.cindy.spindle.desktop.settings.DesktopSettings
 import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.sharedui.resources.Res
+import com.music.bitchord.sharedui.resources.desktop_added_to_queue
+import com.music.bitchord.sharedui.resources.desktop_back
+import com.music.bitchord.sharedui.resources.desktop_equalizer
+import com.music.bitchord.sharedui.resources.desktop_home
+import com.music.bitchord.sharedui.resources.desktop_playing_next
+import com.music.bitchord.sharedui.resources.desktop_settings
+import com.music.bitchord.sharedui.resources.explore
+import com.music.bitchord.sharedui.resources.library
+import com.music.bitchord.sharedui.resources.search
+import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
@@ -77,6 +91,8 @@ sealed interface Page {
     data object Equalizer : Page
     data class Browse(val browseId: String, val title: String, val thumbnailUrl: String?, val type: BrowseType) : Page
     data class Mood(val title: String, val browseId: String, val params: String?) : Page
+    /** Find Your Mood's Show all: every mood and activity as a tile. */
+    data object Moods : Page
     /** A downloaded album or playlist; null lists every downloaded song. */
     data class Downloaded(val collectionId: String?) : Page
 }
@@ -87,22 +103,29 @@ class AppActions(
     val open: (Page) -> Unit,
     val playNext: (Song) -> Unit,
     val addToQueue: (Song) -> Unit,
+    /** A short note at the bottom of the window. */
+    val showMessage: (String) -> Unit = {},
 )
 
 @Composable
-fun SpindleApp(settings: DesktopSettings, player: PlayerController, host: DesktopPlayerHost) {
-    VisibleWindowLifecycle { SpindleAppContent(settings, player, host) }
+fun SpindleApp(settings: DesktopSettings, player: PlayerController, host: DesktopPlayerHost, startPage: Page = Page.Home) {
+    VisibleWindowLifecycle { SpindleAppContent(settings, player, host, startPage) }
 }
 
 @Composable
-private fun SpindleAppContent(settings: DesktopSettings, player: PlayerController, host: DesktopPlayerHost) {
-    val stack = remember { mutableStateListOf<Page>(Page.Home) }
+private fun SpindleAppContent(settings: DesktopSettings, player: PlayerController, host: DesktopPlayerHost, startPage: Page) {
+    val stack = remember { mutableStateListOf(startPage) }
+    val scope = rememberCoroutineScope()
 
     // The equaliser follows the saved settings, including changes made while a song plays.
     LaunchedEffect(settings) { settings.equalizer.collect { player.setEqualizer(it.tuning()) } }
+    LaunchedEffect(settings) { settings.playbackSpeed.collect(player::setSpeed) }
+    LaunchedEffect(settings) { settings.vinylCrackle.collect(player::setCrackle) }
     var nowPlayingOpen by remember { mutableStateOf(false) }
     val state by player.state.collectAsState()
     val message by host.message.collectAsState()
+    val sharing by com.cindy.spindle.desktop.share.DesktopShare.request.collectAsState()
+    sharing?.let { item -> com.cindy.spindle.desktop.share.ShareWindow(item) { com.cindy.spindle.desktop.share.DesktopShare.request.value = null } }
 
     // Loop and Shuffle are saved as they change, so they come back next launch.
     LaunchedEffect(player) {
@@ -121,14 +144,21 @@ private fun SpindleAppContent(settings: DesktopSettings, player: PlayerControlle
     LaunchedEffect(message) {
         if (message != null) { delay(4_000); host.clearMessage() }
     }
-    LaunchedEffect(state.error) { state.error?.let(host::showMessage) }
+    LaunchedEffect(state.error) { state.error?.let { host.showMessage(getString(it.message)) } }
 
     val actions = remember(player) {
         AppActions(
             play = { songs, index -> player.playSongs(songs, index) },
             open = { page -> stack.add(page) },
-            playNext = { song -> player.playNext(song); host.showMessage("Playing next: ${song.title}") },
-            addToQueue = { song -> player.addToQueue(song); host.showMessage("Added to queue: ${song.title}") },
+            playNext = { song ->
+                player.playNext(song)
+                scope.launch { host.showMessage(getString(Res.string.desktop_playing_next, song.title)) }
+            },
+            addToQueue = { song ->
+                player.addToQueue(song)
+                scope.launch { host.showMessage(getString(Res.string.desktop_added_to_queue, song.title)) }
+            },
+            showMessage = host::showMessage,
         )
     }
     fun selectTab(tab: Page) { stack.clear(); stack.add(tab) }
@@ -155,7 +185,7 @@ private fun SpindleAppContent(settings: DesktopSettings, player: PlayerControlle
                             onClick = { stack.removeAt(stack.lastIndex) },
                             modifier = Modifier.padding(12.dp).size(40.dp).clip(RoundedCornerShape(20.dp))
                                 .background(Color.Black.copy(alpha = 0.55f)),
-                        ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White) }
+                        ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.desktop_back), tint = Color.White) }
                     }
                 }
             }
@@ -191,6 +221,7 @@ private fun PageContent(page: Page, settings: DesktopSettings, player: PlayerCon
         Page.Equalizer -> EqualizerPage(settings)
         is Page.Browse -> BrowsePage(page, actions, state.song, state.isPlaying)
         is Page.Mood -> MoodPage(page, actions, state.song, state.isPlaying)
+        Page.Moods -> MoodsPage(actions)
         is Page.Downloaded -> DownloadedPage(page, actions, state.song, state.isPlaying)
     }
 }
@@ -207,13 +238,13 @@ private fun Sidebar(current: Page, onSelect: (Page) -> Unit) {
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(start = 12.dp, bottom = 20.dp),
         )
-        SidebarItem("Home", Icons.Rounded.Home, current == Page.Home) { onSelect(Page.Home) }
-        SidebarItem("Search", Icons.Rounded.Search, current == Page.Search) { onSelect(Page.Search) }
-        SidebarItem("Explore", Icons.Rounded.Explore, current == Page.Explore) { onSelect(Page.Explore) }
-        SidebarItem("Library", Icons.Rounded.LibraryMusic, current == Page.Library) { onSelect(Page.Library) }
-        SidebarItem("Equalizer", Icons.Rounded.GraphicEq, current == Page.Equalizer) { onSelect(Page.Equalizer) }
+        SidebarItem(stringResource(Res.string.desktop_home), Icons.Rounded.Home, current == Page.Home) { onSelect(Page.Home) }
+        SidebarItem(stringResource(Res.string.search), Icons.Rounded.Search, current == Page.Search) { onSelect(Page.Search) }
+        SidebarItem(stringResource(Res.string.explore), Icons.Rounded.Explore, current == Page.Explore) { onSelect(Page.Explore) }
+        SidebarItem(stringResource(Res.string.library), Icons.Rounded.LibraryMusic, current == Page.Library) { onSelect(Page.Library) }
+        SidebarItem(stringResource(Res.string.desktop_equalizer), Icons.Rounded.GraphicEq, current == Page.Equalizer) { onSelect(Page.Equalizer) }
         Spacer(Modifier.weight(1f))
-        SidebarItem("Settings", Icons.Rounded.Settings, current == Page.Settings) { onSelect(Page.Settings) }
+        SidebarItem(stringResource(Res.string.desktop_settings), Icons.Rounded.Settings, current == Page.Settings) { onSelect(Page.Settings) }
     }
 }
 

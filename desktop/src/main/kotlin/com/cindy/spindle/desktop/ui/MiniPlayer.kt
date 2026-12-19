@@ -28,6 +28,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import com.music.bitchord.sharedui.resources.Res
+import com.music.bitchord.sharedui.resources.desktop_open_player
+import com.music.bitchord.sharedui.resources.pause
+import com.music.bitchord.sharedui.resources.play
+import com.music.bitchord.sharedui.resources.repeat_all
+import com.music.bitchord.sharedui.resources.repeat_one
+import com.music.bitchord.sharedui.resources.repeat_off
+import com.music.bitchord.sharedui.resources.shuffle_off
+import com.music.bitchord.sharedui.resources.shuffle_on
+import com.music.bitchord.sharedui.resources.widget_next
+import com.music.bitchord.sharedui.resources.widget_previous
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -70,7 +82,7 @@ fun MiniPlayer(state: PlayerState, player: PlayerController, onOpen: () -> Unit)
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             AsyncImage(
-                model = song.thumbnailUrl, contentDescription = "Open the player", contentScale = ContentScale.Crop,
+                model = song.thumbnailUrl, contentDescription = stringResource(Res.string.desktop_open_player), contentScale = ContentScale.Crop,
                 modifier = Modifier.size(56.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xFF1C1C1E)),
             )
             Column {
@@ -82,12 +94,12 @@ fun MiniPlayer(state: PlayerState, player: PlayerController, onOpen: () -> Unit)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 IconButton(onClick = player::toggleShuffle) {
                     Icon(
-                        Icons.Rounded.Shuffle, contentDescription = if (state.queue.shuffle) "Shuffle on" else "Shuffle off",
+                        Icons.Rounded.Shuffle, contentDescription = stringResource(if (state.queue.shuffle) Res.string.shuffle_on else Res.string.shuffle_off),
                         tint = if (state.queue.shuffle) Color.White else Dim,
                     )
                 }
                 IconButton(onClick = player::previous) {
-                    Icon(Icons.Rounded.SkipPrevious, contentDescription = "Previous")
+                    Icon(Icons.Rounded.SkipPrevious, contentDescription = stringResource(Res.string.widget_previous))
                 }
                 Box(
                     Modifier.size(44.dp).clip(RoundedCornerShape(22.dp)).background(Color.White).clickable(onClick = player::togglePlayPause),
@@ -98,22 +110,24 @@ fun MiniPlayer(state: PlayerState, player: PlayerController, onOpen: () -> Unit)
                     } else {
                         Icon(
                             if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            contentDescription = if (state.isPlaying) "Pause" else "Play", tint = Color.Black,
+                            contentDescription = stringResource(if (state.isPlaying) Res.string.pause else Res.string.play), tint = Color.Black,
                         )
                     }
                 }
                 IconButton(onClick = player::next, enabled = state.queue.hasNext) {
-                    Icon(Icons.Rounded.SkipNext, contentDescription = "Next")
+                    Icon(Icons.Rounded.SkipNext, contentDescription = stringResource(Res.string.widget_next))
                 }
                 IconButton(onClick = player::cycleRepeat) {
                     val mode = state.queue.repeatMode
                     Icon(
                         if (mode == RepeatModes.ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
-                        contentDescription = when (mode) {
-                            RepeatModes.ONE -> "Repeat one"
-                            RepeatModes.ALL -> "Repeat all"
-                            else -> "Repeat off"
-                        },
+                        contentDescription = stringResource(
+                            when (mode) {
+                                RepeatModes.ONE -> Res.string.repeat_one
+                                RepeatModes.ALL -> Res.string.repeat_all
+                                else -> Res.string.repeat_off
+                            },
+                        ),
                         tint = if (mode == RepeatModes.OFF) Dim else Color.White,
                     )
                 }

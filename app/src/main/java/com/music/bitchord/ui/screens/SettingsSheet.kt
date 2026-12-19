@@ -182,6 +182,7 @@ import com.music.bitchord.data.LocalMediaRepository
 import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.alarm.WakeAlarm
+import com.music.bitchord.alarm.WakeTimes
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.data.settings.DataSaver
 import com.music.bitchord.data.settings.PlaybackSpeeds
@@ -1099,7 +1100,7 @@ fun SettingsScreen(
                 val alarmMinute by AppSettings.wakeAlarmMinute.collectAsStateWithLifecycle()
                 val alarmContext = LocalContext.current
                 val is24 = android.text.format.DateFormat.is24HourFormat(alarmContext)
-                val time = WakeAlarm.label(alarmMinute, is24)
+                val time = WakeTimes.label(alarmMinute, is24)
                 fun set(enabled: Boolean, minute: Int = alarmMinute) {
                     AppSettings.setWakeAlarm(enabled, minute)
                     WakeAlarm.sync(alarmContext)

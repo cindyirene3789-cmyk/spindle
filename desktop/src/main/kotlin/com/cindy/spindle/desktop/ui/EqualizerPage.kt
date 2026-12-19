@@ -67,6 +67,64 @@ import com.cindy.spindle.desktop.settings.SavedEqualizerPreset
 import com.music.bitchord.data.settings.EqualizerMode
 import com.music.bitchord.playback.EqLayout
 import com.music.bitchord.playback.EqualizerPreset
+import com.music.bitchord.sharedui.resources.Res
+import com.music.bitchord.sharedui.resources.cancel
+import com.music.bitchord.sharedui.resources.desktop_delete
+import com.music.bitchord.sharedui.resources.desktop_eq_auto_preamp
+import com.music.bitchord.sharedui.resources.desktop_eq_auto_preamp_subtitle
+import com.music.bitchord.sharedui.resources.desktop_eq_balance
+import com.music.bitchord.sharedui.resources.desktop_eq_balance_footer
+import com.music.bitchord.sharedui.resources.desktop_eq_balance_left
+import com.music.bitchord.sharedui.resources.desktop_eq_balance_right
+import com.music.bitchord.sharedui.resources.desktop_eq_bands
+import com.music.bitchord.sharedui.resources.desktop_eq_bands_footer
+import com.music.bitchord.sharedui.resources.desktop_eq_broad
+import com.music.bitchord.sharedui.resources.desktop_eq_broad_footer
+import com.music.bitchord.sharedui.resources.desktop_eq_builtin_presets
+import com.music.bitchord.sharedui.resources.desktop_eq_contour
+import com.music.bitchord.sharedui.resources.desktop_eq_custom_presets
+import com.music.bitchord.sharedui.resources.desktop_eq_dynamic
+import com.music.bitchord.sharedui.resources.desktop_eq_focused
+import com.music.bitchord.sharedui.resources.desktop_eq_focused_footer
+import com.music.bitchord.sharedui.resources.desktop_eq_limiter
+import com.music.bitchord.sharedui.resources.desktop_eq_limiter_subtitle
+import com.music.bitchord.sharedui.resources.desktop_eq_manual
+import com.music.bitchord.sharedui.resources.desktop_eq_preamp
+import com.music.bitchord.sharedui.resources.desktop_eq_preamp_value
+import com.music.bitchord.sharedui.resources.desktop_eq_preset
+import com.music.bitchord.sharedui.resources.desktop_eq_preset_acoustic
+import com.music.bitchord.sharedui.resources.desktop_eq_preset_bass_boost
+import com.music.bitchord.sharedui.resources.desktop_eq_preset_bass_cut
+import com.music.bitchord.sharedui.resources.desktop_eq_preset_classical
+import com.music.bitchord.sharedui.resources.desktop_eq_preset_electronic
+import com.music.bitchord.sharedui.resources.desktop_eq_preset_flat
+import com.music.bitchord.sharedui.resources.desktop_eq_preset_hip_hop
+import com.music.bitchord.sharedui.resources.desktop_eq_preset_jazz
+import com.music.bitchord.sharedui.resources.desktop_eq_preset_late_night
+import com.music.bitchord.sharedui.resources.desktop_eq_preset_loudness
+import com.music.bitchord.sharedui.resources.desktop_eq_preset_name
+import com.music.bitchord.sharedui.resources.desktop_eq_preset_recommended
+import com.music.bitchord.sharedui.resources.desktop_eq_preset_rock
+import com.music.bitchord.sharedui.resources.desktop_eq_preset_small_speakers
+import com.music.bitchord.sharedui.resources.desktop_eq_preset_spoken_word
+import com.music.bitchord.sharedui.resources.desktop_eq_preset_treble_boost
+import com.music.bitchord.sharedui.resources.desktop_eq_preset_treble_cut
+import com.music.bitchord.sharedui.resources.desktop_eq_preset_vocal
+import com.music.bitchord.sharedui.resources.desktop_eq_rename_preset
+import com.music.bitchord.sharedui.resources.desktop_eq_reset_bands
+import com.music.bitchord.sharedui.resources.desktop_eq_save_as_preset
+import com.music.bitchord.sharedui.resources.desktop_eq_save_preset_title
+import com.music.bitchord.sharedui.resources.desktop_eq_subtitle
+import com.music.bitchord.sharedui.resources.desktop_eq_tilt
+import com.music.bitchord.sharedui.resources.desktop_eq_tone
+import com.music.bitchord.sharedui.resources.desktop_eq_tone_pad_description
+import com.music.bitchord.sharedui.resources.desktop_eq_use_recommended
+import com.music.bitchord.sharedui.resources.desktop_equalizer
+import com.music.bitchord.sharedui.resources.desktop_save
+import com.music.bitchord.sharedui.resources.selected
+import com.music.bitchord.sharedui.resources.vinyl_custom
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -83,15 +141,15 @@ fun EqualizerPage(settings: DesktopSettings) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 40.dp, vertical = 32.dp)) {
         item {
           Column(Modifier.widthIn(max = 820.dp)) {
-            Text("Equalizer", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+            Text(stringResource(Res.string.desktop_equalizer), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(20.dp))
-            ToggleRow("Equalizer", "Shapes the sound inside Spindle, before it reaches the system.", on, settings::setEqualizerEnabled)
+            ToggleRow(stringResource(Res.string.desktop_equalizer), stringResource(Res.string.desktop_eq_subtitle), on, settings::setEqualizerEnabled)
             Spacer(Modifier.height(16.dp))
             // Off, everything below reads as unavailable rather than idle.
             Column(Modifier.alpha(if (on) 1f else 0.38f)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(eq.modeValue == EqualizerMode.DYNAMIC, { settings.setEqualizerMode(EqualizerMode.DYNAMIC) }, { Text("Dynamic") }, enabled = on)
-                    FilterChip(eq.modeValue == EqualizerMode.MANUAL, { settings.setEqualizerMode(EqualizerMode.MANUAL) }, { Text("Manual") }, enabled = on)
+                    FilterChip(eq.modeValue == EqualizerMode.DYNAMIC, { settings.setEqualizerMode(EqualizerMode.DYNAMIC) }, { Text(stringResource(Res.string.desktop_eq_dynamic)) }, enabled = on)
+                    FilterChip(eq.modeValue == EqualizerMode.MANUAL, { settings.setEqualizerMode(EqualizerMode.MANUAL) }, { Text(stringResource(Res.string.desktop_eq_manual)) }, enabled = on)
                 }
                 Spacer(Modifier.height(24.dp))
                 when (eq.modeValue) {
@@ -99,22 +157,22 @@ fun EqualizerPage(settings: DesktopSettings) {
                     EqualizerMode.MANUAL -> ManualSection(eq, on, settings, onSave = { saving = true }, onRename = { renaming = it }, onDelete = { deleting = it })
                 }
                 Spacer(Modifier.height(28.dp))
-                Section("Balance")
+                Section(stringResource(Res.string.desktop_eq_balance))
                 BalanceSlider(eq.balance, on, settings::setEqualizerBalance)
-                Footer("Shifts the sound towards one ear by quietening the other.")
+                Footer(stringResource(Res.string.desktop_eq_balance_footer))
             }
           }
         }
     }
 
     if (saving) {
-        NameDialog("Save equalizer preset", initial = "", onDismiss = { saving = false }) {
+        NameDialog(stringResource(Res.string.desktop_eq_save_preset_title), initial = "", onDismiss = { saving = false }) {
             settings.saveCustomEqualizerPreset(it)
             saving = false
         }
     }
     renaming?.let { target ->
-        NameDialog("Rename preset", initial = target.name, onDismiss = { renaming = null }) {
+        NameDialog(stringResource(Res.string.desktop_eq_rename_preset), initial = target.name, onDismiss = { renaming = null }) {
             settings.renameCustomEqualizerPreset(target.id, it)
             renaming = null
         }
@@ -122,33 +180,29 @@ fun EqualizerPage(settings: DesktopSettings) {
     deleting?.let { target ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text("Delete", maxLines = 1) },
+            title = { Text(stringResource(Res.string.desktop_delete), maxLines = 1) },
             text = { Text(target.name) },
-            confirmButton = { TextButton({ settings.deleteCustomEqualizerPreset(target.id); deleting = null }) { Text("Delete") } },
-            dismissButton = { TextButton({ deleting = null }) { Text("Cancel") } },
+            confirmButton = { TextButton({ settings.deleteCustomEqualizerPreset(target.id); deleting = null }) { Text(stringResource(Res.string.desktop_delete)) } },
+            dismissButton = { TextButton({ deleting = null }) { Text(stringResource(Res.string.cancel)) } },
         )
     }
 }
 
 @Composable
 private fun ToneSection(eq: EqualizerSettings, on: Boolean, settings: DesktopSettings) {
-    Section("Tone")
+    Section(stringResource(Res.string.desktop_eq_tone))
     TonePad(eq.toneX, eq.toneY, on, settings::setEqualizerTone)
     Text(
-        "Tilt ${signed(eq.toneX)}     Contour ${signed(eq.toneY)}",
+        stringResource(Res.string.desktop_eq_tilt, signed(eq.toneX)) + "     " + stringResource(Res.string.desktop_eq_contour, signed(eq.toneY)),
         style = MaterialTheme.typography.bodyLarge,
         textAlign = TextAlign.Center,
         modifier = Modifier.width(PAD_WIDTH).padding(vertical = 12.dp),
     )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(!eq.focused, { settings.setEqualizerFocused(false) }, { Text("Broad") }, enabled = on)
-        FilterChip(eq.focused, { settings.setEqualizerFocused(true) }, { Text("Focused") }, enabled = on)
+        FilterChip(!eq.focused, { settings.setEqualizerFocused(false) }, { Text(stringResource(Res.string.desktop_eq_broad)) }, enabled = on)
+        FilterChip(eq.focused, { settings.setEqualizerFocused(true) }, { Text(stringResource(Res.string.desktop_eq_focused)) }, enabled = on)
     }
-    Footer(
-        "Drag left for a warmer sound and right for a brighter one; down scoops the middle, up brings it forward. " +
-            if (eq.focused) "Focused works on narrower stretches, so it changes less around what it moves."
-            else "Broad moves wide stretches of the spectrum at once.",
-    )
+    Footer(stringResource(if (eq.focused) Res.string.desktop_eq_focused_footer else Res.string.desktop_eq_broad_footer))
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -162,9 +216,9 @@ private fun ManualSection(
     onDelete: (SavedEqualizerPreset) -> Unit,
 ) {
     val activeCustom = eq.matchingCustomPreset
-    Section("Preset")
+    Section(stringResource(Res.string.desktop_eq_preset))
     if (eq.customPresets.isNotEmpty()) {
-        Text("Custom presets", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(Res.string.desktop_eq_custom_presets), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(6.dp))
         eq.customPresets.forEach { custom ->
             Row(
@@ -172,18 +226,18 @@ private fun ManualSection(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
-                    if (custom == activeCustom) Icon(Icons.Rounded.Check, "Selected", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                    if (custom == activeCustom) Icon(Icons.Rounded.Check, stringResource(Res.string.selected), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                 }
                 Column(Modifier.weight(1f)) {
                     Text(custom.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("Preamp ${formatGain(custom.preampDb)} dB", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(Res.string.desktop_eq_preamp_value, formatGain(custom.preampDb)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                IconButton({ onRename(custom) }, enabled = on) { Icon(Icons.Rounded.Edit, "Rename preset", Modifier.size(18.dp)) }
-                IconButton({ onDelete(custom) }, enabled = on) { Icon(Icons.Rounded.Delete, "Delete", Modifier.size(18.dp)) }
+                IconButton({ onRename(custom) }, enabled = on) { Icon(Icons.Rounded.Edit, stringResource(Res.string.desktop_eq_rename_preset), Modifier.size(18.dp)) }
+                IconButton({ onDelete(custom) }, enabled = on) { Icon(Icons.Rounded.Delete, stringResource(Res.string.desktop_delete), Modifier.size(18.dp)) }
             }
         }
         Spacer(Modifier.height(12.dp))
-        Text("Built-in presets", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(Res.string.desktop_eq_builtin_presets), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(6.dp))
     }
     val selected = eq.preset
@@ -194,32 +248,32 @@ private fun ManualSection(
                 FilterChip(
                     selected = activeCustom == null && preset == selected,
                     onClick = { settings.setEqualizerPreset(preset) },
-                    label = { Text(presetLabel(preset)) },
+                    label = { Text(stringResource(presetLabel(preset))) },
                     enabled = on && preset != EqualizerPreset.CUSTOM,
                 )
             }
     }
     Spacer(Modifier.height(24.dp))
-    Section("Bands")
+    Section(stringResource(Res.string.desktop_eq_bands))
     BandSliders(eq, on, settings)
-    Footer("Moving a band leaves the preset behind and the curve becomes your own.")
+    Footer(stringResource(Res.string.desktop_eq_bands_footer))
     Spacer(Modifier.height(12.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        OutlinedButton(onSave, enabled = on) { Text("Save as preset") }
-        FilledTonalButton({ settings.setEqualizerPreset(EqualizerPreset.RECOMMENDED) }, enabled = on) { Text("Use recommended") }
+        OutlinedButton(onSave, enabled = on) { Text(stringResource(Res.string.desktop_eq_save_as_preset)) }
+        FilledTonalButton({ settings.setEqualizerPreset(EqualizerPreset.RECOMMENDED) }, enabled = on) { Text(stringResource(Res.string.desktop_eq_use_recommended)) }
         TextButton({ settings.setEqualizerPreset(EqualizerPreset.FLAT) }, enabled = on) {
-            Text("Reset all bands", color = if (on) Color(0xFFFF6961) else Color.Unspecified)
+            Text(stringResource(Res.string.desktop_eq_reset_bands), color = if (on) Color(0xFFFF6961) else Color.Unspecified)
         }
     }
     Spacer(Modifier.height(16.dp))
-    ToggleRow("Auto preamp", "Automatically lower headroom to prevent clipping when boosting bands", eq.autoPreamp, settings::setEqualizerAutoPreamp, enabled = on)
-    ToggleRow("Limiter", "Prevent output distortion when boosted frequencies exceed full scale", eq.limiter, settings::setEqualizerLimiter, enabled = on)
+    ToggleRow(stringResource(Res.string.desktop_eq_auto_preamp), stringResource(Res.string.desktop_eq_auto_preamp_subtitle), eq.autoPreamp, settings::setEqualizerAutoPreamp, enabled = on)
+    ToggleRow(stringResource(Res.string.desktop_eq_limiter), stringResource(Res.string.desktop_eq_limiter_subtitle), eq.limiter, settings::setEqualizerLimiter, enabled = on)
 }
 
 @Composable
 private fun BandSliders(eq: EqualizerSettings, on: Boolean, settings: DesktopSettings) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        FaderColumn("Preamp", eq.preampDb, EqLayout.PREAMP_RANGE_DB, on, "Preamp", settings::setEqualizerPreampDb)
+        FaderColumn(stringResource(Res.string.desktop_eq_preamp), eq.preampDb, EqLayout.PREAMP_RANGE_DB, on, "Preamp", settings::setEqualizerPreampDb)
         EqLayout.MANUAL_BANDS_HZ.forEachIndexed { index, hz ->
             FaderColumn(formatFrequency(hz), eq.bands.getOrElse(index) { 0f }, EqLayout.MANUAL_RANGE_DB, on, "band-$index") { value ->
                 settings.setEqualizerBands(List(EqLayout.MANUAL_COUNT) { i -> if (i == index) value else eq.bands.getOrElse(i) { 0f } })
@@ -302,11 +356,12 @@ private fun TonePad(x: Int, y: Int, enabled: Boolean, onChange: (Int, Int) -> Un
         val fy = ((pos.y - inset) / (h - inset * 2)).coerceIn(0f, 1f)
         return (fx * 2 * steps - steps).roundToInt() to (steps - fy * 2 * steps).roundToInt()
     }
+    val description = stringResource(Res.string.desktop_eq_tone_pad_description, signed(x), signed(y))
     Canvas(
         Modifier
             .size(width = PAD_WIDTH, height = PAD_HEIGHT)
             .testTag("tone-pad")
-            .semantics { contentDescription = "Tone pad, tilt ${signed(x)}, contour ${signed(y)}" }
+            .semantics { contentDescription = description }
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput
                 detectTapGestures(
@@ -338,7 +393,7 @@ private fun TonePad(x: Int, y: Int, enabled: Boolean, onChange: (Int, Int) -> Un
 @Composable
 private fun BalanceSlider(balance: Float, enabled: Boolean, onChange: (Float) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.widthIn(max = 520.dp)) {
-        Text("L", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(Res.string.desktop_eq_balance_left), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Slider(
             value = balance,
             // A little detent at the centre, which is where it is wanted back most.
@@ -353,7 +408,7 @@ private fun BalanceSlider(balance: Float, enabled: Boolean, onChange: (Float) ->
             ),
             modifier = Modifier.weight(1f).padding(horizontal = 12.dp).testTag("balance"),
         )
-        Text("R", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(Res.string.desktop_eq_balance_right), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -364,10 +419,10 @@ private fun NameDialog(title: String, initial: String, onDismiss: () -> Unit, on
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            OutlinedTextField(name, { name = it }, singleLine = true, placeholder = { Text("Preset name") }, modifier = Modifier.testTag("preset-name"))
+            OutlinedTextField(name, { name = it }, singleLine = true, placeholder = { Text(stringResource(Res.string.desktop_eq_preset_name)) }, modifier = Modifier.testTag("preset-name"))
         },
-        confirmButton = { TextButton({ onConfirm(name) }, enabled = name.isNotBlank()) { Text("Save") } },
-        dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton({ onConfirm(name) }, enabled = name.isNotBlank()) { Text(stringResource(Res.string.desktop_save)) } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )
 }
 
@@ -381,25 +436,25 @@ private fun Footer(text: String) {
     )
 }
 
-internal fun presetLabel(preset: EqualizerPreset): String = when (preset) {
-    EqualizerPreset.FLAT -> "Flat"
-    EqualizerPreset.RECOMMENDED -> "Recommended"
-    EqualizerPreset.ACOUSTIC -> "Acoustic"
-    EqualizerPreset.BASS_BOOST -> "Bass boost"
-    EqualizerPreset.BASS_CUT -> "Bass cut"
-    EqualizerPreset.VOCAL -> "Vocal"
-    EqualizerPreset.TREBLE_BOOST -> "Treble boost"
-    EqualizerPreset.TREBLE_CUT -> "Treble cut"
-    EqualizerPreset.LOUDNESS -> "Loudness"
-    EqualizerPreset.SPOKEN_WORD -> "Spoken word"
-    EqualizerPreset.ELECTRONIC -> "Electronic"
-    EqualizerPreset.ROCK -> "Rock"
-    EqualizerPreset.HIP_HOP -> "Hip-hop"
-    EqualizerPreset.JAZZ -> "Jazz"
-    EqualizerPreset.CLASSICAL -> "Classical"
-    EqualizerPreset.SMALL_SPEAKERS -> "Small speakers"
-    EqualizerPreset.LATE_NIGHT -> "Late night"
-    EqualizerPreset.CUSTOM -> "Custom"
+internal fun presetLabel(preset: EqualizerPreset): StringResource = when (preset) {
+    EqualizerPreset.FLAT -> Res.string.desktop_eq_preset_flat
+    EqualizerPreset.RECOMMENDED -> Res.string.desktop_eq_preset_recommended
+    EqualizerPreset.ACOUSTIC -> Res.string.desktop_eq_preset_acoustic
+    EqualizerPreset.BASS_BOOST -> Res.string.desktop_eq_preset_bass_boost
+    EqualizerPreset.BASS_CUT -> Res.string.desktop_eq_preset_bass_cut
+    EqualizerPreset.VOCAL -> Res.string.desktop_eq_preset_vocal
+    EqualizerPreset.TREBLE_BOOST -> Res.string.desktop_eq_preset_treble_boost
+    EqualizerPreset.TREBLE_CUT -> Res.string.desktop_eq_preset_treble_cut
+    EqualizerPreset.LOUDNESS -> Res.string.desktop_eq_preset_loudness
+    EqualizerPreset.SPOKEN_WORD -> Res.string.desktop_eq_preset_spoken_word
+    EqualizerPreset.ELECTRONIC -> Res.string.desktop_eq_preset_electronic
+    EqualizerPreset.ROCK -> Res.string.desktop_eq_preset_rock
+    EqualizerPreset.HIP_HOP -> Res.string.desktop_eq_preset_hip_hop
+    EqualizerPreset.JAZZ -> Res.string.desktop_eq_preset_jazz
+    EqualizerPreset.CLASSICAL -> Res.string.desktop_eq_preset_classical
+    EqualizerPreset.SMALL_SPEAKERS -> Res.string.desktop_eq_preset_small_speakers
+    EqualizerPreset.LATE_NIGHT -> Res.string.desktop_eq_preset_late_night
+    EqualizerPreset.CUSTOM -> Res.string.vinyl_custom
 }
 
 /** Half-decibel steps, with a wider one at zero so flat is easy to land on (as on the phone). */

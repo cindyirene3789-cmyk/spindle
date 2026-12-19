@@ -46,6 +46,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.cindy.spindle.desktop.download.DesktopDownloads
+import com.music.bitchord.data.playlist.VinylSides
+import androidx.compose.material.icons.rounded.Share
+import com.cindy.spindle.desktop.share.DesktopShare
+import com.cindy.spindle.desktop.share.ShareItem
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.window.DialogWindow
+import androidx.compose.ui.window.rememberDialogState
+import androidx.compose.ui.unit.DpSize
+import com.music.bitchord.ui.screens.CrateDiggingContent
 import com.cindy.spindle.desktop.download.SavedCollection
 import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.model.BrowseType
@@ -54,6 +65,25 @@ import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.UiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import com.music.bitchord.sharedui.resources.Res
+import com.music.bitchord.sharedui.resources.add_to_queue
+import com.music.bitchord.sharedui.resources.crate_dig
+import com.music.bitchord.sharedui.resources.desktop_album_dot
+import com.music.bitchord.sharedui.resources.desktop_crate_digging_title
+import com.music.bitchord.sharedui.resources.desktop_nothing_here_yet
+import com.music.bitchord.sharedui.resources.desktop_playing
+import com.music.bitchord.sharedui.resources.desktop_playlist_dot
+import com.music.bitchord.sharedui.resources.desktop_remove_download
+import com.music.bitchord.sharedui.resources.desktop_shuffle
+import com.music.bitchord.sharedui.resources.desktop_side_a
+import com.music.bitchord.sharedui.resources.desktop_side_b
+import com.music.bitchord.sharedui.resources.desktop_try_again
+import com.music.bitchord.sharedui.resources.play
+import com.music.bitchord.sharedui.resources.play_next
+import com.music.bitchord.sharedui.resources.queue_download
+import com.music.bitchord.sharedui.resources.share
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 
 /** An album, playlist or artist page, as one value whichever it is. */
 data class BrowseContent(
@@ -92,8 +122,8 @@ private fun loadBrowse(page: Page.Browse, flow: MutableStateFlow<UiState<BrowseC
             BrowseContent(
                 title = page.title,
                 subtitle = when (page.type) {
-                    BrowseType.ALBUM -> "Album · ${songs.firstOrNull()?.artist.orEmpty()}"
-                    else -> "Playlist · ${songs.size} songs"
+                    BrowseType.ALBUM -> getString(Res.string.desktop_album_dot, songs.firstOrNull()?.artist.orEmpty())
+                    else -> getString(Res.string.desktop_playlist_dot, songCountText(songs.size))
                 },
                 thumbnailUrl = page.thumbnailUrl ?: songs.firstOrNull()?.thumbnailUrl,
                 songs = songs,
@@ -135,12 +165,28 @@ internal fun ErrorState(message: String, onRetry: () -> Unit) {
     ) {
         Text(message, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(16.dp))
-        Button(onClick = onRetry) { Text("Try again") }
+        Button(onClick = onRetry) { Text(stringResource(Res.string.desktop_try_again)) }
     }
 }
 
 @Composable
 private fun BrowseBody(content: BrowseContent, actions: AppActions, currentSong: Song?, isPlaying: Boolean, download: SavedCollection?) {
+    var digging by remember(content.title) { mutableStateOf(false) }
+    if (digging) {
+        // Crate digging in a window of its own, the same screen as the phone's.
+        DialogWindow(
+            onCloseRequest = { digging = false },
+            state = rememberDialogState(size = DpSize(460.dp, 760.dp)),
+            title = stringResource(Res.string.desktop_crate_digging_title, content.title),
+        ) {
+            CrateDiggingContent(
+                songs = content.songs,
+                onPreview = { song -> actions.play(listOf(song), 0) },
+                onPlayKept = { kept -> actions.play(kept, 0) },
+                onDismiss = { digging = false },
+            )
+        }
+    }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 40.dp, end = 40.dp, top = 64.dp, bottom = 32.dp)) {
         item {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
@@ -163,12 +209,29 @@ private fun BrowseBody(content: BrowseContent, actions: AppActions, currentSong:
                                 onClick = { actions.play(content.songs, 0) },
                                 colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
                             ) {
-                                Icon(Icons.Rounded.PlayArrow, null); Spacer(Modifier.width(6.dp)); Text("Play")
+                                Icon(Icons.Rounded.PlayArrow, null); Spacer(Modifier.width(6.dp)); Text(stringResource(Res.string.play))
                             }
                             OutlinedButton(onClick = { actions.play(content.songs.shuffled(), 0) }) {
-                                Icon(Icons.Rounded.Shuffle, null); Spacer(Modifier.width(6.dp)); Text("Shuffle")
+                                Icon(Icons.Rounded.Shuffle, null); Spacer(Modifier.width(6.dp)); Text(stringResource(Res.string.desktop_shuffle))
                             }
                             if (download != null) CollectionDownloadButton(content.songs, download)
+                            if (download != null) {
+                                OutlinedButton(onClick = {
+                                    DesktopShare.open(ShareItem.collection(download.id, content.title, content.subtitle, content.thumbnailUrl))
+                                }) {
+                                    Icon(Icons.Rounded.Share, null); Spacer(Modifier.width(6.dp)); Text(stringResource(Res.string.share))
+                                }
+                            }
+                        }
+                        // Like a record: each side about half the running time, as on the phone.
+                        if (VinylSides.hasSides(content.songs)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                OutlinedButton(onClick = { actions.play(VinylSides.sideA(content.songs), 0) }) { Text(stringResource(Res.string.desktop_side_a)) }
+                                OutlinedButton(onClick = { actions.play(VinylSides.sideB(content.songs), 0) }) { Text(stringResource(Res.string.desktop_side_b)) }
+                                OutlinedButton(onClick = { digging = true }) {
+                                    Icon(Icons.Rounded.Shuffle, null); Spacer(Modifier.width(6.dp)); Text(stringResource(Res.string.crate_dig))
+                                }
+                            }
                         }
                     }
                 }
@@ -176,7 +239,7 @@ private fun BrowseBody(content: BrowseContent, actions: AppActions, currentSong:
             Spacer(Modifier.height(28.dp))
         }
         if (content.songs.isEmpty() && content.shelves.isEmpty()) {
-            item { Text("Nothing here yet.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            item { Text(stringResource(Res.string.desktop_nothing_here_yet), color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         itemsIndexed(content.songs, key = { i, s -> "${s.videoId}#$i" }) { index, song ->
             SongRow(song, index + 1, playing = currentSong?.videoId == song.videoId && isPlaying, actions) {
@@ -206,19 +269,26 @@ private fun BrowseBody(content: BrowseContent, actions: AppActions, currentSong:
     }
 }
 
-/** One song in a list: click plays, right-click offers Play next, Add to queue and Download. */
+/** One song in a list: click plays, right-click offers Play next, Add to queue, Download and Share. */
 @Composable
 internal fun SongRow(song: Song, number: Int?, playing: Boolean, actions: AppActions, onClick: () -> Unit) {
     val downloads = DesktopDownloads.shared
+    // The menu is built outside composition, so its words are read here.
+    val playNext = stringResource(Res.string.play_next)
+    val addToQueue = stringResource(Res.string.add_to_queue)
+    val removeDownload = stringResource(Res.string.desktop_remove_download)
+    val download = stringResource(Res.string.queue_download)
+    val share = stringResource(Res.string.share)
     ContextMenuArea(items = {
         listOf(
-            ContextMenuItem("Play next") { actions.playNext(song) },
-            ContextMenuItem("Add to queue") { actions.addToQueue(song) },
+            ContextMenuItem(playNext) { actions.playNext(song) },
+            ContextMenuItem(addToQueue) { actions.addToQueue(song) },
             if (song.videoId in downloads.saved.value) {
-                ContextMenuItem("Remove download") { downloads.remove(song.videoId) }
+                ContextMenuItem(removeDownload) { downloads.remove(song.videoId) }
             } else {
-                ContextMenuItem("Download") { downloads.download(listOf(song)) }
+                ContextMenuItem(download) { downloads.download(listOf(song)) }
             },
+            ContextMenuItem(share) { DesktopShare.open(ShareItem.song(song)) },
         )
     }) {
         Row(
@@ -227,7 +297,7 @@ internal fun SongRow(song: Song, number: Int?, playing: Boolean, actions: AppAct
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) {
-                if (playing) Icon(Icons.Rounded.GraphicEq, contentDescription = "Playing", tint = Color.White, modifier = Modifier.size(18.dp))
+                if (playing) Icon(Icons.Rounded.GraphicEq, contentDescription = stringResource(Res.string.desktop_playing), tint = Color.White, modifier = Modifier.size(18.dp))
                 else if (number != null) Text("$number", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             AsyncImage(

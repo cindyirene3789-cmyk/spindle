@@ -2,7 +2,9 @@ package com.cindy.spindle.desktop.playback
 
 import com.music.bitchord.playback.EqCurve
 import org.bytedeco.ffmpeg.global.avutil
+import org.bytedeco.javacv.FFmpegFrameFilter
 import org.bytedeco.javacv.FFmpegFrameGrabber
+import org.bytedeco.javacv.Frame
 import org.bytedeco.javacv.FFmpegLogCallback
 import org.bytedeco.javacv.FrameGrabber
 import java.nio.ShortBuffer
@@ -38,6 +40,8 @@ class AudioEngine(private val listener: Listener) {
     @Volatile private var positionBaseMs = 0L
     @Volatile private var lineFrameAtBase = 0L
     @Volatile private var line: SourceDataLine? = null
+    @Volatile private var speed = 1f
+    @Volatile private var crackle = false
 
     /** The equaliser as the listener set it; each playing stream picks up a change at its next frame. */
     class EqualizerTuning(val enabled: Boolean, val curve: EqCurve, val balance: Float, val limiter: Boolean) {
@@ -52,7 +56,8 @@ class AudioEngine(private val listener: Listener) {
         get() {
             val l = line ?: return positionBaseMs
             val played = (l.longFramePosition - lineFrameAtBase).coerceAtLeast(0)
-            return positionBaseMs + played * 1000 / SAMPLE_RATE
+            // At 2x, each second the speakers play covers two seconds of the song.
+            return positionBaseMs + (played * 1000 * speed / SAMPLE_RATE).toLong()
         }
 
     val isPlaying: Boolean get() = playing
@@ -94,6 +99,21 @@ class AudioEngine(private val listener: Listener) {
 
     fun setEqualizer(tuning: EqualizerTuning) { equalizer = tuning }
 
+    /** A soft record crackle under the music, picked up at the next frame. */
+    fun setCrackle(on: Boolean) { crackle = on }
+
+    /** 0.5 to 2, pitch kept; the playing stream picks it up at its next frame. */
+    fun setSpeed(value: Float) = lock.withLock {
+        val next = value.coerceIn(MIN_SPEED, MAX_SPEED)
+        if (next == speed) return@withLock
+        // What has played so far keeps the speed it played at.
+        line?.let { l ->
+            positionBaseMs = positionMs
+            lineFrameAtBase = l.longFramePosition
+        }
+        speed = next
+    }
+
     /** What the next decoded frame will be shaped with. */
     val equalizerTuning: EqualizerTuning get() = equalizer
 
@@ -114,6 +134,8 @@ class AudioEngine(private val listener: Listener) {
     private fun run(session: Long, url: String, headers: Map<String, String>, startMs: Long) {
         var grabber: FFmpegFrameGrabber? = null
         var output: SourceDataLine? = null
+        var tempo: FFmpegFrameFilter? = null
+        var tempoSpeed = 1f
         try {
             grabber = FFmpegFrameGrabber(url).apply {
                 if (headers.isNotEmpty()) {
@@ -157,6 +179,10 @@ class AudioEngine(private val listener: Listener) {
                     output.flush()
                     grabber.setAudioTimestamp(target * 1000)
                     shaper.flush()
+                    // The speed filter holds audio from before the seek: start it afresh.
+                    tempo?.let { runCatching { it.close() } }
+                    tempo = null
+                    tempoSpeed = 1f
                     lock.withLock {
                         positionBaseMs = target
                         lineFrameAtBase = output.longFramePosition
@@ -172,24 +198,57 @@ class AudioEngine(private val listener: Listener) {
                     if (isCurrent(session)) listener.onEnded(session)
                     break
                 }
-                val samples = frame.samples?.firstOrNull() as? ShortBuffer ?: continue
-                val count = samples.remaining()
-                if (bytes.size < count * 2) bytes = ByteArray(count * 2)
-                shaper.shape(samples, count, gain, equalizer, bytes)
-                // A seek or new song while this frame was decoding: drop it.
-                if (!isCurrent(session) || pendingSeekMs != null) continue
-                output.write(bytes, 0, count * 2)
+                val wanted = speed
+                if (wanted != tempoSpeed) {
+                    tempo?.let { runCatching { it.close() } }
+                    tempo = if (wanted == 1f) null else runCatching { tempoFilter(wanted) }
+                        .onFailure { System.err.println("Spindle: playback speed unavailable, playing at 1x: ${it.message}") }
+                        .getOrNull()
+                    // Without the filter the song plays at normal speed rather than not at all.
+                    if (tempo == null && wanted != 1f) setSpeed(1f)
+                    tempoSpeed = speed
+                }
+                val filter = tempo
+                if (filter == null) {
+                    bytes = write(frame, output, shaper, bytes, session)
+                } else {
+                    filter.push(frame)
+                    while (true) bytes = write(filter.pullSamples() ?: break, output, shaper, bytes, session)
+                }
             }
         } catch (t: Throwable) {
             if (isCurrent(session)) listener.onError(session, t)
         } finally {
             lock.withLock { if (line === output) line = null }
+            runCatching { tempo?.close() }
             runCatching { output?.stop(); output?.close() }
             runCatching { grabber?.stop(); grabber?.release() }
         }
     }
 
+    /** Shapes one decoded frame and sends it to the speakers; returns the (maybe grown) byte buffer. */
+    private fun write(frame: Frame, output: SourceDataLine, shaper: FrameShaper, buffer: ByteArray, session: Long): ByteArray {
+        val samples = frame.samples?.firstOrNull() as? ShortBuffer ?: return buffer
+        val count = samples.remaining()
+        val bytes = if (buffer.size < count * 2) ByteArray(count * 2) else buffer
+        shaper.shape(samples, count, gain, equalizer, bytes, crackle)
+        // A seek or new song while this frame was decoding: drop it.
+        if (!isCurrent(session) || pendingSeekMs != null) return bytes
+        output.write(bytes, 0, count * 2)
+        return bytes
+    }
+
     companion object {
+        /** FFmpeg's atempo: faster or slower without changing the pitch. */
+        internal fun tempoFilter(speed: Float): FFmpegFrameFilter =
+            FFmpegFrameFilter("atempo=$speed", CHANNELS).apply {
+                sampleFormat = avutil.AV_SAMPLE_FMT_S16
+                sampleRate = SAMPLE_RATE
+                start()
+            }
+
+        const val MIN_SPEED = 0.5f
+        const val MAX_SPEED = 2f
         const val SAMPLE_RATE = 48_000
         const val CHANNELS = 2
         /** About 250 ms: short enough that pause and seek feel immediate. */

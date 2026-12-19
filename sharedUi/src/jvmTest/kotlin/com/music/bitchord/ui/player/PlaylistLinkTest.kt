@@ -1,8 +1,8 @@
-package com.music.bitchord.ui.share
+package com.music.bitchord.ui.player
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.Test
 
 class PlaylistLinkTest {
     @Test

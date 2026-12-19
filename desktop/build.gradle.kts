@@ -95,6 +95,8 @@ compose.desktop {
 // The screen tour plays real songs over the network, so it runs only when asked: -PuiTour=<folder for the pictures>
 tasks.test {
     systemProperty("spindle.uiTour", (project.findProperty("uiTour") as String?) ?: "")
+    // Share clip frames as pictures, to look at by eye: -PshareLooks=<folder>
+    (project.findProperty("shareLooks") as String?)?.let { systemProperty("shareLooks", it) }
     // Tests never save into the listener's real downloads folder.
     systemProperty("spindle.downloadsDir", layout.buildDirectory.dir("test-downloads").get().asFile.absolutePath)
 }

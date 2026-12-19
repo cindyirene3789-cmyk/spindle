@@ -10,13 +10,6 @@
     <string name="side_a">Side A</string>
     <string name="side_b">Side B</string>
     <string name="crate_dig">Dig</string>
-    <string name="crate_digging">Crate digging</string>
-    <string name="crate_kept_count">Kept %1$d of %2$d</string>
-    <string name="crate_keep">Keep</string>
-    <string name="crate_skip">Skip</string>
-    <string name="crate_finished">That is the whole crate.</string>
-    <string name="crate_none_kept">Nothing kept this time.</string>
-    <string name="crate_play_kept">Play the %1$d you kept</string>
     <string name="vinyl_share_my_playlist">ON MY RECORD SHELF</string>
     <string name="share_playlist_vinyl">Share as vinyl</string>
     <string name="widget_vinyl_label">Spindle vinyl</string>

@@ -1,7 +1,6 @@
 package com.music.bitchord.ui.share
 
 import com.music.bitchord.data.settings.VinylMedium
-import com.music.bitchord.ui.player.CassetteFace
 import com.music.bitchord.ui.player.ReelDeck
 import android.content.Context
 import android.content.Intent
@@ -21,6 +20,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.BitmapOverlay
 import com.music.bitchord.ui.player.FRAME_RATE
 import com.music.bitchord.ui.player.SHARE_FOLDER
+import com.music.bitchord.ui.player.ShareClip
 import com.music.bitchord.ui.player.exportOverlayVideo
 import com.music.bitchord.ui.replay.Fonts
 import com.music.bitchord.ui.replay.drawLogo
@@ -30,19 +30,14 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** The clip is a story: 9:16 at 1080p, the size Facebook and Instagram take. */
-internal const val VINYL_W = 1080
-internal const val VINYL_H = 1920
-
-/** One turn of the record: 33⅓ rpm. */
-internal const val VINYL_TURN_MS = 1_800L
-
-/** Four whole turns, so the story loops without a jump. Under Facebook's 20 s. */
-internal const val VINYL_CLIP_MS = VINYL_TURN_MS * 4
+// The clip's size, timing and layout are shared with the computer app (see [ShareClip]).
+internal const val VINYL_W = ShareClip.WIDTH
+internal const val VINYL_H = ShareClip.HEIGHT
+internal const val VINYL_TURN_MS = ShareClip.TURN_MS
+internal const val VINYL_CLIP_MS = ShareClip.CLIP_MS
 
 /** How far round the record is at [ms], in degrees, 0 until just under 360. */
-internal fun vinylAngleAt(ms: Long): Float =
-    (Math.floorMod(ms, VINYL_TURN_MS) * 360f) / VINYL_TURN_MS
+internal fun vinylAngleAt(ms: Long): Float = ShareClip.recordAngleAt(ms)
 
 /** What the clip shows: the song, its cover and the words drawn on it. */
 internal class VinylCard(
@@ -143,8 +138,8 @@ internal class VinylFramePainter(context: Context, val card: VinylCard) {
         fill.shader = null
 
         val type = Fonts(context)
-        val eyebrow = type.label(40f, 0xB3FFFFFF.toInt(), tracking = 0.22f).apply { textAlign = Paint.Align.CENTER }
-        canvas.drawText(card.eyebrow, VINYL_W / 2f, 330f, eyebrow)
+        val eyebrow = type.label(ShareClip.EYEBROW_SIZE, 0xB3FFFFFF.toInt(), tracking = 0.22f).apply { textAlign = Paint.Align.CENTER }
+        canvas.drawText(card.eyebrow, VINYL_W / 2f, ShareClip.EYEBROW_BASELINE, eyebrow)
 
         // Without a cover the record is plain coloured vinyl, which never turns visibly
         // except at its label, so it can be drawn once here.
@@ -164,13 +159,13 @@ internal class VinylFramePainter(context: Context, val card: VinylCard) {
         }
 
         val width = VINYL_W - MARGIN * 2
-        val title = type.heading(76f, 0xFFFFFFFF.toInt()).apply { textAlign = Paint.Align.CENTER }
-        canvas.drawText(ellipsised(card.title, title, width), VINYL_W / 2f, 1470f, title)
-        val artist = type.body(50f, 0xB3FFFFFF.toInt()).apply { textAlign = Paint.Align.CENTER }
-        canvas.drawText(ellipsised(card.artist, artist, width), VINYL_W / 2f, 1550f, artist)
+        val title = type.heading(ShareClip.TITLE_SIZE, 0xFFFFFFFF.toInt()).apply { textAlign = Paint.Align.CENTER }
+        canvas.drawText(ellipsised(card.title, title, width), VINYL_W / 2f, ShareClip.TITLE_BASELINE, title)
+        val artist = type.body(ShareClip.ARTIST_SIZE, 0xB3FFFFFF.toInt()).apply { textAlign = Paint.Align.CENTER }
+        canvas.drawText(ellipsised(card.artist, artist, width), VINYL_W / 2f, ShareClip.ARTIST_BASELINE, artist)
 
         // The Spindle mark and its name, centred together at the foot.
-        val name = type.label(42f, 0xE6FFFFFF.toInt(), tracking = 0.02f)
+        val name = type.label(ShareClip.BRAND_SIZE, 0xE6FFFFFF.toInt(), tracking = 0.02f)
         val total = LOGO_W + LOGO_GAP + name.measureText(BRAND)
         val left = (VINYL_W - total) / 2f
         drawLogo(canvas, context, right = left + LOGO_W, baseline = FOOT_BASELINE)
@@ -183,7 +178,7 @@ internal class VinylFramePainter(context: Context, val card: VinylCard) {
      * without a jump (whole turns, so even the cover on a reel comes back round).
      */
     private fun drawTape(canvas: Canvas, ms: Long) {
-        val phase = Math.floorMod(ms, VINYL_CLIP_MS).toFloat() / VINYL_CLIP_MS
+        val phase = ShareClip.tapePhase(ms)
         when (card.medium) {
             VinylMedium.CASSETTE -> tape.drawCassetteReels(
                 canvas, DISC_X - CASSETTE_W / 2f, DISC_Y - CASSETTE_H / 2f, CASSETTE_W,
@@ -202,11 +197,7 @@ internal class VinylFramePainter(context: Context, val card: VinylCard) {
 }
 
 private fun drawGrooves(canvas: Canvas, groove: Paint) {
-    var share = 0.24f
-    while (share < 0.97f) {
-        canvas.drawCircle(DISC_X, DISC_Y, DISC_R * share, groove)
-        share += 0.06f
-    }
+    for (share in ShareClip.grooveShares) canvas.drawCircle(DISC_X, DISC_Y, DISC_R * share, groove)
 }
 
 /** The song's cover for the record, or null when it has none or it can't be loaded. */
@@ -319,24 +310,20 @@ internal const val VIDEO_MIME = "video/mp4"
 private const val VINYL_FILE_NAME = "vinyl.mp4"
 private const val VINYL_BACKDROP_NAME = "vinyl-backdrop.png"
 private const val FRAME_MS = 1000L / FRAME_RATE
-private const val BRAND = "Spindle"
+private const val BRAND = ShareClip.BRAND
 
-private const val DISC_X = VINYL_W / 2f
-private const val DISC_Y = 880f
-private const val DISC_R = 410f
-private const val LABEL_R = 150f
-private const val HOLE_R = 13f
-private const val CENTRE_R = 62f
-/** The cassette's face, 100 by 63.8 like a real one, as wide as the record. */
-private const val CASSETTE_W = DISC_R * 2.2f
-private const val CASSETTE_H = CASSETTE_W / CassetteFace.ASPECT
-/** The fuller pack, as a share of the window's height; the other holds two thirds of it. */
-private const val CASSETTE_LEFT_PACK = 0.45f
-/** The reel deck, stood on end: as wide as the record, its height centred where the record sits. */
-private const val REEL_DECK_W = DISC_R * 2f
-/** The fuller reel's pack, as a share of its radius; the other holds two thirds of it. */
-private const val REEL_LEFT_PACK = 0.84f
-private const val MARGIN = 80f
-private const val LOGO_W = 66f
-private const val LOGO_GAP = 20f
-private const val FOOT_BASELINE = 1800f
+private const val DISC_X = ShareClip.DISC_X
+private const val DISC_Y = ShareClip.DISC_Y
+private const val DISC_R = ShareClip.DISC_R
+private const val LABEL_R = ShareClip.LABEL_R
+private const val HOLE_R = ShareClip.HOLE_R
+private const val CENTRE_R = ShareClip.CENTRE_R
+private const val CASSETTE_W = ShareClip.CASSETTE_W
+private const val CASSETTE_H = ShareClip.CASSETTE_H
+private const val CASSETTE_LEFT_PACK = ShareClip.CASSETTE_LEFT_PACK
+private const val REEL_DECK_W = ShareClip.REEL_DECK_W
+private const val REEL_LEFT_PACK = ShareClip.REEL_LEFT_PACK
+private const val MARGIN = ShareClip.MARGIN
+private const val LOGO_W = ShareClip.LOGO_W
+private const val LOGO_GAP = ShareClip.LOGO_GAP
+private const val FOOT_BASELINE = ShareClip.FOOT_BASELINE

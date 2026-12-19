@@ -4,6 +4,9 @@ import com.cindy.spindle.desktop.download.DesktopDownloads
 import com.music.bitchord.data.innertube.StreamResolver
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.playback.PlaybackPosition
+import com.music.bitchord.sharedui.resources.Res
+import com.music.bitchord.sharedui.resources.desktop_error_offline
+import com.music.bitchord.sharedui.resources.desktop_error_play
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -14,6 +17,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.StringResource
+
+/** Why a song stopped, shown to the listener in their language as [message]. */
+enum class PlaybackError(val message: StringResource) {
+    OFFLINE(Res.string.desktop_error_offline),
+    UNPLAYABLE(Res.string.desktop_error_play),
+}
 
 /** Everything the screens show about playback, as one value. */
 data class PlayerState(
@@ -21,7 +31,7 @@ data class PlayerState(
     val isPlaying: Boolean = false,
     val isLoading: Boolean = false,
     val durationMs: Long = 0L,
-    val error: String? = null,
+    val error: PlaybackError? = null,
     /** When the sleep timer pauses playback, as a System.currentTimeMillis() time; null when off. */
     val sleepAtMs: Long? = null,
     /** The sleep timer waits for the current song to finish instead of a time. */
@@ -158,6 +168,8 @@ class PlayerController(
     fun setVolume(level: Float) = engine.setVolume(level)
 
     fun setEqualizer(tuning: AudioEngine.EqualizerTuning) = engine.setEqualizer(tuning)
+    fun setSpeed(speed: Float) = engine.setSpeed(speed)
+    fun setCrackle(on: Boolean) = engine.setCrackle(on)
 
     val equalizerTuning: AudioEngine.EqualizerTuning get() = engine.equalizerTuning
 
@@ -238,12 +250,8 @@ class PlayerController(
         _state.update { it.copy(isLoading = false, isPlaying = false, error = friendlyError(error)) }
     }
 
-    private fun friendlyError(t: Throwable): String =
-        if (t is java.net.UnknownHostException || t.cause is java.net.UnknownHostException) {
-            "You seem to be offline. Check your internet connection and try again."
-        } else {
-            "We couldn't play this song. Try again, or pick another one."
-        }
+    private fun friendlyError(t: Throwable): PlaybackError =
+        if (t is java.net.UnknownHostException || t.cause is java.net.UnknownHostException) PlaybackError.OFFLINE else PlaybackError.UNPLAYABLE
 
     companion object {
         private const val RESTART_THRESHOLD_MS = 3_000L

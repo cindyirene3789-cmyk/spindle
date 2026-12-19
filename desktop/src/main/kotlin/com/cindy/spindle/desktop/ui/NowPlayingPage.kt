@@ -45,6 +45,18 @@ import com.music.bitchord.ui.player.PlayerPlatform
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.runtime.rememberCoroutineScope
+import com.music.bitchord.sharedui.resources.Res
+import com.music.bitchord.sharedui.resources.desktop_close_player
+import com.music.bitchord.sharedui.resources.desktop_go_to_album
+import com.music.bitchord.sharedui.resources.desktop_go_to_artist
+import com.music.bitchord.sharedui.resources.desktop_like_sign_in
+import com.music.bitchord.sharedui.resources.desktop_lyrics_timing
+import com.music.bitchord.sharedui.resources.desktop_start_radio
+import com.music.bitchord.sharedui.resources.now_playing_layout
+import com.music.bitchord.sharedui.resources.share
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 
 /** The shared Now Playing screen over the whole window, with the Mac's controls wired in. */
 @Composable
@@ -64,6 +76,7 @@ fun NowPlayingPage(
     var lyricsOffsetOpen by remember { mutableStateOf(false) }
     var pickerOpen by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     // Lyrics are looked up once the length is known, which the matchers use to pick the right recording.
     LaunchedEffect(song.videoId, state.durationMs > 0) {
@@ -107,7 +120,7 @@ fun NowPlayingPage(
             signedIn = false,
             accountName = null,
             likeStatus = LikeStatus.INDIFFERENT,
-            onToggleLike = { PlayerPlatform.host.showMessage("Sign in to like songs. Sign-in is coming to Spindle for ${com.cindy.spindle.desktop.Platform.systemName}.") },
+            onToggleLike = { scope.launch { PlayerPlatform.host.showMessage(getString(Res.string.desktop_like_sign_in, com.cindy.spindle.desktop.Platform.systemName)) } },
             onPlayPause = player::togglePlayPause,
             onNext = player::next,
             onPrevious = player::previous,
@@ -143,20 +156,24 @@ fun NowPlayingPage(
             onClick = onClose,
             modifier = Modifier.align(Alignment.TopStart).padding(16.dp).size(40.dp)
                 .clip(RoundedCornerShape(20.dp)).background(Color.Black.copy(alpha = 0.5f)),
-        ) { Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Close the player", tint = Color.White) }
+        ) { Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = stringResource(Res.string.desktop_close_player), tint = Color.White) }
 
         Box(Modifier.align(Alignment.TopEnd).padding(top = 56.dp, end = 24.dp)) {
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                DropdownMenuItem(text = { Text("Now Playing layout") }, onClick = { menuOpen = false; pickerOpen = true })
-                DropdownMenuItem(text = { Text("Lyrics timing") }, onClick = { menuOpen = false; lyricsOffsetOpen = true })
+                DropdownMenuItem(text = { Text(stringResource(Res.string.now_playing_layout)) }, onClick = { menuOpen = false; pickerOpen = true })
+                DropdownMenuItem(text = { Text(stringResource(Res.string.desktop_lyrics_timing)) }, onClick = { menuOpen = false; lyricsOffsetOpen = true })
+                DropdownMenuItem(text = { Text(stringResource(Res.string.share)) }, onClick = {
+                    menuOpen = false
+                    com.cindy.spindle.desktop.share.DesktopShare.open(com.cindy.spindle.desktop.share.ShareItem.song(song))
+                })
                 song.albumId?.let { albumId ->
-                    DropdownMenuItem(text = { Text("Go to album") }, onClick = {
+                    DropdownMenuItem(text = { Text(stringResource(Res.string.desktop_go_to_album)) }, onClick = {
                         menuOpen = false
                         onOpenPage(Page.Browse(albumId, song.albumName ?: song.title, song.thumbnailUrl, BrowseType.ALBUM))
                     })
                 }
-                DropdownMenuItem(text = { Text("Go to artist") }, onClick = { menuOpen = false; openArtist(song.artistId, song.artist) })
-                DropdownMenuItem(text = { Text("Start radio") }, onClick = {
+                DropdownMenuItem(text = { Text(stringResource(Res.string.desktop_go_to_artist)) }, onClick = { menuOpen = false; openArtist(song.artistId, song.artist) })
+                DropdownMenuItem(text = { Text(stringResource(Res.string.desktop_start_radio)) }, onClick = {
                     menuOpen = false
                     pageScope.launch {
                         val radio = YtMusicRepository.radio(song.videoId).getOrNull().orEmpty().filterNot { it.videoId == song.videoId }

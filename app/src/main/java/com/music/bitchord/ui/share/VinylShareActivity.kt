@@ -75,6 +75,8 @@ import com.music.bitchord.R
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.ui.player.saveVideoToGallery
 import com.music.bitchord.ui.player.shareVideoIntent
+import com.music.bitchord.ui.player.playlistLink
+import com.music.bitchord.ui.player.songLink
 import com.music.bitchord.ui.screens.vinylColourArgb
 import com.music.bitchord.ui.screens.vinylColourChoices
 import java.io.File
@@ -459,25 +461,3 @@ private fun storyHandled(context: Context): Boolean {
 
 private fun facebookInstalled(context: Context): Boolean =
     runCatching { context.packageManager.getPackageInfo(FACEBOOK_PACKAGE, 0) }.isSuccess
-
-/**
- * A YouTube Music link for a track id, or null for a song with none: a phone
- * file, or one from a network folder, whose id is its address there.
- */
-internal fun songLink(videoId: String): String? =
-    videoId.takeIf { YOUTUBE_VIDEO_ID.matches(it) }?.let { "https://music.youtube.com/watch?v=$it" }
-
-private val YOUTUBE_VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
-
-/**
- * The public YouTube Music address of a playlist or album page, or null for one
- * that lives only on this phone (device playlists, folders) or only in the
- * listener's account (Liked Music, auto-playlists), which no one else could open.
- */
-internal fun playlistLink(browseId: String): String? = when {
-    browseId.startsWith("VLLM") || browseId.startsWith("VLRDTMAK") -> null
-    browseId.startsWith("VL") -> "https://music.youtube.com/playlist?list=${browseId.removePrefix("VL")}"
-    browseId.startsWith("MPRE") -> "https://music.youtube.com/browse/$browseId"
-    browseId.startsWith("PL") || browseId.startsWith("OLAK") -> "https://music.youtube.com/playlist?list=$browseId"
-    else -> null
-}

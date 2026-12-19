@@ -23,6 +23,13 @@ import androidx.compose.ui.unit.dp
 import com.cindy.spindle.desktop.download.DesktopDownloads
 import com.cindy.spindle.desktop.settings.DesktopSettings
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.sharedui.resources.Res
+import com.music.bitchord.sharedui.resources.clear
+import com.music.bitchord.sharedui.resources.desktop_nothing_played_yet
+import com.music.bitchord.sharedui.resources.desktop_recent_empty_hint
+import com.music.bitchord.sharedui.resources.desktop_recently_played_on
+import com.music.bitchord.sharedui.resources.library
+import org.jetbrains.compose.resources.stringResource
 
 /** Downloads and songs played on this computer. Saved on this computer only, no account needed. */
 @Composable
@@ -32,26 +39,26 @@ fun LibraryPage(settings: DesktopSettings, actions: AppActions, currentSong: Son
     val collections by DesktopDownloads.shared.collections.collectAsState()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 40.dp, vertical = 32.dp)) {
         item {
-            Text("Library", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+            Text(stringResource(Res.string.library), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(24.dp))
         }
         downloadsSection(actions, saved.size, collections)
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Recently played on this ${com.cindy.spindle.desktop.Platform.deviceName}",
+                    stringResource(Res.string.desktop_recently_played_on, com.cindy.spindle.desktop.Platform.deviceName),
                     style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
                 )
-                if (recent.isNotEmpty()) TextButton(onClick = settings::clearRecentlyPlayed) { Text("Clear") }
+                if (recent.isNotEmpty()) TextButton(onClick = settings::clearRecentlyPlayed) { Text(stringResource(Res.string.clear)) }
             }
             Spacer(Modifier.height(12.dp))
         }
         if (recent.isEmpty()) {
             item {
                 Column(Modifier.fillMaxWidth().height(240.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Nothing played yet", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(Res.string.desktop_nothing_played_yet), style = MaterialTheme.typography.titleLarge)
                     Spacer(Modifier.height(8.dp))
-                    Text("Songs you play show up here, newest first.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(Res.string.desktop_recent_empty_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

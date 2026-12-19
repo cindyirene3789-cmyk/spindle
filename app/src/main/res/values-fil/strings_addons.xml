@@ -9,13 +9,6 @@
     <string name="side_a">Side A</string>
     <string name="side_b">Side B</string>
     <string name="crate_dig">Halukay</string>
-    <string name="crate_digging">Halukay ng plaka</string>
-    <string name="crate_kept_count">Naitabi: %1$d sa %2$d</string>
-    <string name="crate_keep">Itabi</string>
-    <string name="crate_skip">Laktawan</string>
-    <string name="crate_finished">Tapos na ang buong kahon.</string>
-    <string name="crate_none_kept">Walang naitabi ngayon.</string>
-    <string name="crate_play_kept">I-play ang %1$d na naitabi mo</string>
     <string name="vinyl_share_my_playlist">NASA LALAGYAN KO NG PLAKA</string>
     <string name="share_playlist_vinyl">I-share bilang plaka</string>
     <string name="widget_vinyl_label">Spindle plaka</string>

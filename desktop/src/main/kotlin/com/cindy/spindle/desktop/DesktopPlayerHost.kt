@@ -17,6 +17,10 @@ import com.music.bitchord.ui.player.PartyUi
 import com.music.bitchord.ui.player.PlayerHost
 import com.music.bitchord.ui.player.SystemVolume
 import dev.chrisbanes.haze.HazeState
+import com.music.bitchord.sharedui.resources.Res
+import com.music.bitchord.sharedui.resources.desktop_sound_output_hint
+import com.music.bitchord.sharedui.resources.desktop_this_device
+import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -59,15 +63,19 @@ class DesktopPlayerHost(
     }
 
     /** One output, the Mac itself: macOS decides which speakers or headphones that means. */
-    private val thisMac = listOf(AudioOutputDevice(id = 0, name = "This ${Platform.deviceName}", kind = AudioOutputKind.OTHER, isActive = true))
-
     @Composable
-    override fun rememberAudioOutputs(): List<AudioOutputDevice> = thisMac
+    override fun rememberAudioOutputs(): List<AudioOutputDevice> {
+        val name = stringResource(Res.string.desktop_this_device, Platform.deviceName)
+        return androidx.compose.runtime.remember(name) {
+            listOf(AudioOutputDevice(id = 0, name = name, kind = AudioOutputKind.OTHER, isActive = true))
+        }
+    }
 
     /** macOS picks the output (Sound settings or the menu bar); the app follows it. */
     @Composable
-    override fun rememberOutputPicker(onOpen: () -> Unit): () -> Unit = {
-        showMessage("Spindle plays through your Mac's sound output. Change it in the menu bar's Sound control.")
+    override fun rememberOutputPicker(onOpen: () -> Unit): () -> Unit {
+        val hint = stringResource(Res.string.desktop_sound_output_hint)
+        return { showMessage(hint) }
     }
 
     override fun selectAudioOutput(id: Int?) = Unit

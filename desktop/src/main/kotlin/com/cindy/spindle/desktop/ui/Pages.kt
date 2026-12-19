@@ -9,32 +9,46 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
+import com.music.bitchord.data.TopPicks
 import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.innertube.InnertubeParser
 import com.music.bitchord.data.model.BrowseType
+import com.music.bitchord.data.model.HomeSections
 import com.music.bitchord.data.model.HomeShelf
 import com.music.bitchord.data.model.MoodGenreSection
 import com.music.bitchord.data.model.ShelfItem
+import com.music.bitchord.data.model.TopPickMood
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.UiState
 import com.music.bitchord.data.model.withoutVideos
 import com.music.bitchord.ui.screens.ExploreScreen
 import com.music.bitchord.ui.screens.HomeScreen
+import com.music.bitchord.ui.screens.MoodGridPage
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import com.music.bitchord.sharedui.resources.Res
+import com.music.bitchord.sharedui.resources.couldnt_load_tracks
+import com.music.bitchord.sharedui.resources.desktop_error_load
+import com.music.bitchord.sharedui.resources.desktop_error_offline
+import com.music.bitchord.sharedui.resources.desktop_home
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 
 /** Page data outlives the page: switching tabs and back does not reload it. */
 internal val pageScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-internal fun friendlyLoadError(t: Throwable): String =
+internal suspend fun friendlyLoadError(t: Throwable): String = getString(
     if (t is java.net.UnknownHostException || t.cause is java.net.UnknownHostException) {
-        "You seem to be offline. Check your internet connection and try again."
+        Res.string.desktop_error_offline
     } else {
-        "We couldn't load this right now. Please try again."
-    }
+        Res.string.desktop_error_load
+    },
+)
 
 internal fun ShelfItem.toSongOrNull(): Song? {
     val id = videoId ?: return null
@@ -83,7 +97,8 @@ internal object HomeModel {
         YtMusicRepository.home()
             .onSuccess { feed ->
                 continuation = feed.continuation
-                state.value = UiState.Success(feed.shelves.withoutVideos())
+                // Arranged like the phone's Home, which also keeps Bollywood cards off it.
+                state.value = UiState.Success(HomeSections.arrange(feed.shelves.withoutVideos(), emptyMap()))
             }
             .onFailure { if (!refresh || state.value !is UiState.Success) state.value = UiState.Error(friendlyLoadError(it)) }
         refreshing.value = false
@@ -97,7 +112,7 @@ internal object HomeModel {
             YtMusicRepository.moreHome(token).onSuccess { feed ->
                 continuation = feed.continuation
                 val current = (state.value as? UiState.Success)?.data.orEmpty()
-                state.value = UiState.Success(current + feed.shelves.withoutVideos())
+                state.value = UiState.Success(HomeSections.arrange(current + feed.shelves.withoutVideos(), emptyMap()))
             }
             loadingMore.value = false
         }
@@ -120,12 +135,35 @@ fun HomePage(actions: AppActions, currentSong: Song?, isPlaying: Boolean) {
         onRefresh = { HomeModel.load(refresh = true) },
         pullState = rememberPullToRefreshState(),
         contentPadding = PaddingValues(bottom = 24.dp),
-        title = "Home",
+        title = stringResource(Res.string.desktop_home),
         signedIn = false,
         onLoadMore = HomeModel::loadMore,
         loadingMore = loadingMore,
         currentSong = currentSong,
         isPlaying = isPlaying,
+        onMoodClick = { mood, title -> playMood(mood, title, actions) },
+        onMoodsShowAll = { actions.open(Page.Moods) },
+    )
+}
+
+/** A Find Your Mood tile: that mood's station, the same one the phone plays. */
+internal fun playMood(mood: TopPickMood, title: String, actions: AppActions) {
+    pageScope.launch {
+        val songs = TopPicks.queue(TopPicks.moodStation(mood)).getOrNull().orEmpty()
+        val failed = if (songs.isEmpty()) getString(Res.string.couldnt_load_tracks) else null
+        withContext(Dispatchers.Main) {
+            if (failed != null) actions.showMessage(failed)
+            else actions.play(songs.map { it.copy(radioName = title, playbackSource = title) }, 0)
+        }
+    }
+}
+
+@Composable
+fun MoodsPage(actions: AppActions) {
+    MoodGridPage(
+        gridState = rememberLazyGridState(),
+        onClick = { mood, title -> playMood(mood, title, actions) },
+        contentPadding = PaddingValues(top = 56.dp, bottom = 24.dp),
     )
 }
 

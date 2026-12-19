@@ -54,6 +54,29 @@ import com.cindy.spindle.desktop.download.DesktopDownloads
 import com.cindy.spindle.desktop.download.DownloadProgress
 import com.cindy.spindle.desktop.download.SavedCollection
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.sharedui.resources.Res
+import com.music.bitchord.sharedui.resources.desktop_album_dot
+import com.music.bitchord.sharedui.resources.desktop_all_downloaded_songs
+import com.music.bitchord.sharedui.resources.desktop_cancel_download
+import com.music.bitchord.sharedui.resources.desktop_download_removed
+import com.music.bitchord.sharedui.resources.desktop_downloaded_songs
+import com.music.bitchord.sharedui.resources.desktop_downloading_progress
+import com.music.bitchord.sharedui.resources.desktop_downloads
+import com.music.bitchord.sharedui.resources.desktop_downloads_empty_hint
+import com.music.bitchord.sharedui.resources.desktop_no_downloads_here
+import com.music.bitchord.sharedui.resources.desktop_no_longer_on_device
+import com.music.bitchord.sharedui.resources.desktop_on_this_device_offline
+import com.music.bitchord.sharedui.resources.desktop_playlist_dot
+import com.music.bitchord.sharedui.resources.desktop_remove_download
+import com.music.bitchord.sharedui.resources.desktop_retry_download
+import com.music.bitchord.sharedui.resources.desktop_shuffle
+import com.music.bitchord.sharedui.resources.desktop_song_count
+import com.music.bitchord.sharedui.resources.desktop_song_count_one
+import com.music.bitchord.sharedui.resources.downloaded
+import com.music.bitchord.sharedui.resources.play
+import com.music.bitchord.sharedui.resources.queue_download
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The album or playlist page's Download button. It reads "Download", then
@@ -76,24 +99,24 @@ internal fun CollectionDownloadButton(songs: List<Song>, collection: SavedCollec
             OutlinedButton(onClick = { menu = true }) {
                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(8.dp))
-                Text("Downloading $savedCount of ${songs.size}")
+                Text(stringResource(Res.string.desktop_downloading_progress, savedCount, songs.size))
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(text = { Text("Cancel download") }, onClick = { menu = false; downloads.removeCollection(collection.id) })
+                DropdownMenuItem(text = { Text(stringResource(Res.string.desktop_cancel_download)) }, onClick = { menu = false; downloads.removeCollection(collection.id) })
             }
         }
         // Downloaded only once this album or playlist itself was downloaded, so Remove has something to remove.
         recorded && songs.isNotEmpty() && savedCount == songs.size -> Box {
             OutlinedButton(onClick = { menu = true }) {
-                Icon(Icons.Rounded.DownloadDone, null); Spacer(Modifier.width(6.dp)); Text("Downloaded")
+                Icon(Icons.Rounded.DownloadDone, null); Spacer(Modifier.width(6.dp)); Text(stringResource(Res.string.downloaded))
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(text = { Text("Remove download") }, onClick = { menu = false; downloads.removeCollection(collection.id) })
+                DropdownMenuItem(text = { Text(stringResource(Res.string.desktop_remove_download)) }, onClick = { menu = false; downloads.removeCollection(collection.id) })
             }
         }
         else -> OutlinedButton(onClick = { downloads.download(songs, collection) }) {
             Icon(Icons.Rounded.Download, null); Spacer(Modifier.width(6.dp))
-            Text(if (failed > 0) "Retry download" else "Download")
+            Text(stringResource(if (failed > 0) Res.string.desktop_retry_download else Res.string.queue_download))
         }
     }
 }
@@ -107,7 +130,7 @@ internal fun SongDownloadMark(videoId: String) {
         is DownloadProgress.Running -> CircularProgressIndicator(progress = { p.fraction }, modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
         DownloadProgress.Queued -> CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
         else -> if (videoId in saved) {
-            Icon(Icons.Rounded.DownloadDone, contentDescription = "Downloaded", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+            Icon(Icons.Rounded.DownloadDone, contentDescription = stringResource(Res.string.downloaded), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
         }
     }
 }
@@ -116,7 +139,7 @@ internal fun SongDownloadMark(videoId: String) {
 internal fun LazyListScope.downloadsSection(actions: AppActions, saved: Int, collections: List<SavedCollection>) {
     if (saved == 0 && collections.isEmpty()) return
     item(key = "downloads") {
-        Text("Downloads", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(stringResource(Res.string.desktop_downloads), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             items(collections, key = { it.id }) { c ->
@@ -127,7 +150,7 @@ internal fun LazyListScope.downloadsSection(actions: AppActions, saved: Int, col
                     )
                     Text(c.title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
                     Text(
-                        "${if (c.album) "Album" else "Playlist"} · ${songCount(c.videoIds.size)}",
+                        stringResource(if (c.album) Res.string.desktop_album_dot else Res.string.desktop_playlist_dot, songCount(c.videoIds.size)),
                         maxLines = 1, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -141,7 +164,7 @@ internal fun LazyListScope.downloadsSection(actions: AppActions, saved: Int, col
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Icon(Icons.Rounded.DownloadDone, contentDescription = null)
-            Text("All downloaded songs", modifier = Modifier.weight(1f))
+            Text(stringResource(Res.string.desktop_all_downloaded_songs), modifier = Modifier.weight(1f))
             Text("$saved", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.height(32.dp))
@@ -167,9 +190,10 @@ internal fun DownloadedPage(page: Page.Downloaded, actions: AppActions, currentS
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 40.dp, end = 40.dp, top = 64.dp, bottom = 32.dp)) {
         item {
-            Text(if (removed) "Download removed" else collection?.title ?: "Downloaded songs", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(if (removed) stringResource(Res.string.desktop_download_removed) else collection?.title ?: stringResource(Res.string.desktop_downloaded_songs), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
-                if (removed) "It's no longer on this ${com.cindy.spindle.desktop.Platform.deviceName}." else "${songCount(songs.size)} on this ${com.cindy.spindle.desktop.Platform.deviceName} · plays without internet",
+                if (removed) stringResource(Res.string.desktop_no_longer_on_device, com.cindy.spindle.desktop.Platform.deviceName)
+                else stringResource(Res.string.desktop_on_this_device_offline, songCount(songs.size), com.cindy.spindle.desktop.Platform.deviceName),
                 style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(20.dp))
@@ -178,12 +202,12 @@ internal fun DownloadedPage(page: Page.Downloaded, actions: AppActions, currentS
                     Button(
                         onClick = { actions.play(songs, 0) },
                         colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
-                    ) { Icon(Icons.Rounded.PlayArrow, null); Spacer(Modifier.width(6.dp)); Text("Play") }
+                    ) { Icon(Icons.Rounded.PlayArrow, null); Spacer(Modifier.width(6.dp)); Text(stringResource(Res.string.play)) }
                     OutlinedButton(onClick = { actions.play(songs.shuffled(), 0) }) {
-                        Icon(Icons.Rounded.Shuffle, null); Spacer(Modifier.width(6.dp)); Text("Shuffle")
+                        Icon(Icons.Rounded.Shuffle, null); Spacer(Modifier.width(6.dp)); Text(stringResource(Res.string.desktop_shuffle))
                     }
                     if (collection != null) {
-                        TextButton(onClick = { downloads.removeCollection(collection.id) }) { Text("Remove download") }
+                        TextButton(onClick = { downloads.removeCollection(collection.id) }) { Text(stringResource(Res.string.desktop_remove_download)) }
                     }
                 }
             }
@@ -192,9 +216,9 @@ internal fun DownloadedPage(page: Page.Downloaded, actions: AppActions, currentS
         if (songs.isEmpty() && !removed) {
             item {
                 Column(Modifier.fillMaxWidth().height(200.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("No downloaded songs here", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(Res.string.desktop_no_downloads_here), style = MaterialTheme.typography.titleLarge)
                     Spacer(Modifier.height(8.dp))
-                    Text("Open an album or playlist and press Download to keep it on this computer.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(Res.string.desktop_downloads_empty_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -205,4 +229,7 @@ internal fun DownloadedPage(page: Page.Downloaded, actions: AppActions, currentS
     }
 }
 
-private fun songCount(n: Int) = if (n == 1) "1 song" else "$n songs"
+@Composable
+private fun songCount(n: Int) = if (n == 1) stringResource(Res.string.desktop_song_count_one) else stringResource(Res.string.desktop_song_count, n)
+
+internal suspend fun songCountText(n: Int) = if (n == 1) getString(Res.string.desktop_song_count_one) else getString(Res.string.desktop_song_count, n)

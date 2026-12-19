@@ -53,6 +53,10 @@ data class SavedSettings(
     val reduceAnimation: Boolean = false,
     val playbackSpeed: Float = 1f,
     val dataSaver: Boolean = false,
+    val vinylCrackle: Boolean = false,
+    val wakeAlarmEnabled: Boolean = false,
+    /** Minutes after midnight, as on the phone. */
+    val wakeAlarmMinute: Int = 7 * 60,
     val language: String = "",
     val searchHistory: List<SearchHistoryEntity> = emptyList(),
     val recentlyPlayed: List<Song> = emptyList(),
@@ -118,6 +122,12 @@ class DesktopSettings(private val file: File = defaultFile()) : PlayerSettingsSo
     val playbackSpeed = _playbackSpeed.asStateFlow()
     private val _dataSaver = MutableStateFlow(saved.dataSaver)
     val dataSaver = _dataSaver.asStateFlow()
+    private val _vinylCrackle = MutableStateFlow(saved.vinylCrackle)
+    val vinylCrackle = _vinylCrackle.asStateFlow()
+    private val _wakeAlarmEnabled = MutableStateFlow(saved.wakeAlarmEnabled)
+    val wakeAlarmEnabled = _wakeAlarmEnabled.asStateFlow()
+    private val _wakeAlarmMinute = MutableStateFlow(saved.wakeAlarmMinute.coerceIn(0, 24 * 60 - 1))
+    val wakeAlarmMinute = _wakeAlarmMinute.asStateFlow()
     private val _language = MutableStateFlow(saved.language)
     val language = _language.asStateFlow()
     private val _searchHistory = MutableStateFlow(saved.searchHistory)
@@ -186,6 +196,12 @@ class DesktopSettings(private val file: File = defaultFile()) : PlayerSettingsSo
     fun setReduceAnimation(value: Boolean) { _reduceAnimation.value = value; save() }
     fun setPlaybackSpeed(value: Float) { _playbackSpeed.value = value.coerceIn(0.5f, 2f); save() }
     fun setDataSaver(value: Boolean) { _dataSaver.value = value; save() }
+    fun setVinylCrackle(value: Boolean) { _vinylCrackle.value = value; save() }
+    fun setWakeAlarm(enabled: Boolean, minute: Int = _wakeAlarmMinute.value) {
+        _wakeAlarmEnabled.value = enabled
+        _wakeAlarmMinute.value = minute.coerceIn(0, 24 * 60 - 1)
+        save()
+    }
     fun setLanguage(value: String) { _language.value = value; save() }
 
     private fun updateEqualizer(soon: Boolean = false, change: (EqualizerSettings) -> EqualizerSettings) {
@@ -294,6 +310,9 @@ class DesktopSettings(private val file: File = defaultFile()) : PlayerSettingsSo
             reduceAnimation = reduceAnimation.value,
             playbackSpeed = playbackSpeed.value,
             dataSaver = dataSaver.value,
+            vinylCrackle = vinylCrackle.value,
+            wakeAlarmEnabled = wakeAlarmEnabled.value,
+            wakeAlarmMinute = wakeAlarmMinute.value,
             language = language.value,
             searchHistory = searchHistory.value,
             recentlyPlayed = recentlyPlayed.value,
