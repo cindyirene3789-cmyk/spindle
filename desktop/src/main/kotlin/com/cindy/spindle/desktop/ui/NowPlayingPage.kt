@@ -107,7 +107,7 @@ fun NowPlayingPage(
             signedIn = false,
             accountName = null,
             likeStatus = LikeStatus.INDIFFERENT,
-            onToggleLike = { PlayerPlatform.host.showMessage("Sign in to like songs. Sign-in is coming to Spindle for Mac.") },
+            onToggleLike = { PlayerPlatform.host.showMessage("Sign in to like songs. Sign-in is coming to Spindle for ${com.cindy.spindle.desktop.Platform.systemName}.") },
             onPlayPause = player::togglePlayPause,
             onNext = player::next,
             onPrevious = player::previous,

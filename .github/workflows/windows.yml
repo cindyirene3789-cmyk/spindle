@@ -1,0 +1,82 @@
+name: Spindle for Windows
+
+# Builds the Windows installer (.msi) and checks it. Runs only when started by
+# hand, or on a push to the windows-build branch; never on main.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - windows-build
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # The runner has an Android SDK installed; leaving it out builds only the
+      # desktop app and the shared code it uses.
+      - name: Desktop tests
+        run: env -u ANDROID_HOME -u ANDROID_SDK_ROOT ./gradlew :desktop:test --console=plain
+
+      - name: Build the installer
+        run: env -u ANDROID_HOME -u ANDROID_SDK_ROOT ./gradlew :desktop:packageMsi --console=plain
+
+      - name: Install it quietly and run the app's self-check
+        run: |
+          msi=$(ls desktop/build/compose/binaries/main/msi/*.msi)
+          echo "Installer: $msi ($(stat -c %s "$msi") bytes)"
+          msiexec //i "$(cygpath -w "$msi")" //qn //l*v install.log
+          sleep 5
+          exe=$(find "$LOCALAPPDATA" "$PROGRAMFILES" -name Spindle.exe -path '*Spindle*' 2>/dev/null | head -1)
+          [ -n "$exe" ] || { echo "Spindle.exe not found after install"; tail -50 install.log; exit 1; }
+          home=$(dirname "$exe")
+          echo "Installed at: $home"
+          "$home/runtime/bin/java.exe" -cp "$(cygpath -w "$home/app")\\*" com.cindy.spindle.desktop.MainKt --self-check 2>&1 | tee self-check.log
+          exit ${PIPESTATUS[0]}
+
+      # Plays real songs over the network and saves a picture of every screen.
+      # The runner has no speakers, so this can fail where sound is needed; the
+      # pictures taken up to that point are still uploaded.
+      - name: Screen tour
+        continue-on-error: true
+        run: env -u ANDROID_HOME -u ANDROID_SDK_ROOT ./gradlew :desktop:test --tests '*ScreenTourTest*' "-PuiTour=$(cygpath -w "$PWD/tour")" --console=plain
+
+      - name: Upload the installer
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spindle-windows-msi
+          path: desktop/build/compose/binaries/main/msi/*.msi
+          if-no-files-found: ignore
+
+      - name: Upload checks
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spindle-windows-checks
+          path: |
+            tour/
+            self-check.log
+            install.log
+            desktop/build/reports/tests/
+          if-no-files-found: ignore

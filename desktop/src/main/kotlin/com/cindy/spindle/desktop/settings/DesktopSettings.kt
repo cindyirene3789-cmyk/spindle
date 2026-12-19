@@ -59,7 +59,7 @@ data class SavedSettings(
 
 /**
  * The desktop's settings: the [PlayerSettingsSource] the shared player reads,
- * plus the app's own, saved as JSON in the Mac's Application Support folder.
+ * plus the app's own, saved as JSON in the app's data folder (see Platform.appDataDir).
  */
 class DesktopSettings(private val file: File = defaultFile()) : PlayerSettingsSource {
 
@@ -251,7 +251,7 @@ class DesktopSettings(private val file: File = defaultFile()) : PlayerSettingsSo
     fun removeSearch(id: String) { _searchHistory.value = searchHistory.value.filterNot { it.id == id }; save() }
     fun clearSearches() { _searchHistory.value = emptyList(); save() }
 
-    /** Songs played on this Mac, newest first, once each. */
+    /** Songs played on this computer, newest first, once each. */
     fun addRecentlyPlayed(song: Song) {
         if (recentlyPlayed.value.firstOrNull()?.videoId == song.videoId) return
         _recentlyPlayed.value = (listOf(song) + recentlyPlayed.value.filterNot { it.videoId == song.videoId }).take(MAX_RECENT)
@@ -314,8 +314,7 @@ class DesktopSettings(private val file: File = defaultFile()) : PlayerSettingsSo
         private const val MAX_RECENT = 200
         private const val SAVE_DELAY_MS = 400L
 
-        fun appDataDir(): File =
-            File(System.getProperty("user.home"), "Library/Application Support/Spindle")
+        fun appDataDir(): File = com.cindy.spindle.desktop.Platform.appDataDir()
 
         fun defaultFile(): File = File(appDataDir(), "settings.json")
 

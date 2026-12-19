@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.cindy.spindle.desktop.settings.DesktopSettings
 import com.music.bitchord.data.model.Song
 
-/** Songs played on this Mac. Saved on this computer only, no account needed. */
+/** Songs played on this computer. Saved on this computer only, no account needed. */
 @Composable
 fun LibraryPage(settings: DesktopSettings, actions: AppActions, currentSong: Song?, isPlaying: Boolean) {
     val recent by settings.recentlyPlayed.collectAsState()
@@ -32,7 +32,7 @@ fun LibraryPage(settings: DesktopSettings, actions: AppActions, currentSong: Son
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Library", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-                    Text("Recently played on this Mac", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Recently played on this ${com.cindy.spindle.desktop.Platform.deviceName}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (recent.isNotEmpty()) TextButton(onClick = settings::clearRecentlyPlayed) { Text("Clear") }
             }

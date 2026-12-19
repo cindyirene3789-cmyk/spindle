@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 /*
- * Spindle for Mac: Compose for Desktop on the JVM. Reuses the YouTube Music
+ * Spindle for Mac and Windows: Compose for Desktop on the JVM. Reuses the YouTube Music
  * client and lyrics in :shared and the player screens in :sharedUi; everything
  * Android-only (ExoPlayer, Room, widgets) has a desktop stand-in here.
  */
@@ -24,7 +24,14 @@ java {
 /* FFmpeg decodes the streams (Opus/WebM and AAC/M4A); Java Sound plays the PCM. */
 val javacpp = "1.5.11"
 val ffmpegNative = "7.1-$javacpp"
-val macArch = if (System.getProperty("os.arch") == "aarch64") "macosx-arm64" else "macosx-x86_64"
+// The native FFmpeg build for the machine doing the packaging: a .dmg is built on a Mac,
+// an .msi on Windows, and each carries only its own system's libraries.
+val buildOs = System.getProperty("os.name").lowercase()
+val nativePlatform = when {
+    buildOs.startsWith("mac") -> if (System.getProperty("os.arch") == "aarch64") "macosx-arm64" else "macosx-x86_64"
+    buildOs.startsWith("windows") -> "windows-x86_64"
+    else -> "linux-x86_64"
+}
 
 dependencies {
     implementation(project(":sharedUi"))
@@ -35,9 +42,9 @@ dependencies {
     implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.26.3")
     implementation("org.bytedeco:javacv:$javacpp") { isTransitive = false }
     implementation("org.bytedeco:javacpp:$javacpp")
-    implementation("org.bytedeco:javacpp:$javacpp:$macArch")
+    implementation("org.bytedeco:javacpp:$javacpp:$nativePlatform")
     implementation("org.bytedeco:ffmpeg:$ffmpegNative")
-    implementation("org.bytedeco:ffmpeg:$ffmpegNative:$macArch")
+    implementation("org.bytedeco:ffmpeg:$ffmpegNative:$nativePlatform")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.2")
     // Coil only fetches from the network with a network module; the phone adds its own.
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.0.4")
@@ -51,7 +58,10 @@ compose.desktop {
         mainClass = "com.cindy.spindle.desktop.MainKt"
         jvmArgs += listOf("-Xmx1g", "-Dapple.awt.application.appearance=NSAppearanceNameDarkAqua")
         nativeDistributions {
-            targetFormats(org.jetbrains.compose.desktop.application.dsl.TargetFormat.Dmg)
+            targetFormats(
+                org.jetbrains.compose.desktop.application.dsl.TargetFormat.Dmg,
+                org.jetbrains.compose.desktop.application.dsl.TargetFormat.Msi,
+            )
             // suggestRuntimeModules, plus what libraries load by name at run time:
             // elliptic-curve TLS for HTTPS, DNS, dates and locale data.
             modules(
@@ -67,6 +77,16 @@ compose.desktop {
                 iconFile.set(project.file("icons/Spindle.icns"))
                 dockName = "Spindle"
                 appCategory = "public.app-category.music"
+            }
+            windows {
+                iconFile.set(project.file("icons/Spindle.ico"))
+                menuGroup = "Spindle"
+                shortcut = true
+                dirChooser = true
+                // Installs for the signed-in user only, so no administrator password is needed.
+                perUserInstall = true
+                // Fixed for good: Windows uses it to recognise a newer Spindle as an update to this one.
+                upgradeUuid = "6d622aa4-d12c-42ec-b291-52750ba2aa63"
             }
         }
     }

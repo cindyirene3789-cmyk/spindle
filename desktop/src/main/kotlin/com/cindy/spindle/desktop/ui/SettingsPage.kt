@@ -65,7 +65,7 @@ fun SettingsPage(settings: DesktopSettings) {
             ToggleRow("Synced lyrics", "Lyrics follow the song line by line when timing is available.", synced, settings::setSyncedLyrics)
             Spacer(Modifier.height(24.dp))
             Section("About")
-            Text("Spindle for Mac", style = MaterialTheme.typography.bodyLarge)
+            Text("Spindle for ${com.cindy.spindle.desktop.Platform.systemName}", style = MaterialTheme.typography.bodyLarge)
             Text(
                 "Free and open source under the GNU GPL v3. Spindle is a fork of ReChord; see the project page for full credits.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

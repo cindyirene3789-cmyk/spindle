@@ -59,7 +59,7 @@ class DesktopPlayerHost(
     }
 
     /** One output, the Mac itself: macOS decides which speakers or headphones that means. */
-    private val thisMac = listOf(AudioOutputDevice(id = 0, name = "This Mac", kind = AudioOutputKind.OTHER, isActive = true))
+    private val thisMac = listOf(AudioOutputDevice(id = 0, name = "This ${Platform.deviceName}", kind = AudioOutputKind.OTHER, isActive = true))
 
     @Composable
     override fun rememberAudioOutputs(): List<AudioOutputDevice> = thisMac

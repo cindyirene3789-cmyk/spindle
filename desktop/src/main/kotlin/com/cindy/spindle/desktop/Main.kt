@@ -5,7 +5,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Window
 import com.music.bitchord.ui.player.RepeatModes
@@ -44,29 +43,29 @@ fun main(args: Array<String>) {
     }
 }
 
-/** The Mac menu bar's Controls menu, with the usual music-app shortcuts. */
+/** The Controls menu (the Mac menu bar, or the window's own menu on Windows), with the usual music-app shortcuts. */
 @androidx.compose.runtime.Composable
 private fun androidx.compose.ui.window.FrameWindowScope.ControlsMenu(player: PlayerController, settings: com.cindy.spindle.desktop.settings.DesktopSettings) {
     val state by player.state.collectAsState()
     val equalizer by settings.equalizer.collectAsState()
     MenuBar {
         Menu("Controls") {
-            Item(if (state.isPlaying) "Pause" else "Play", enabled = state.song != null, shortcut = KeyShortcut(Key.P, meta = true), onClick = player::togglePlayPause)
-            Item("Next", enabled = state.queue.hasNext, shortcut = KeyShortcut(Key.DirectionRight, meta = true), onClick = player::next)
-            Item("Previous", enabled = state.song != null, shortcut = KeyShortcut(Key.DirectionLeft, meta = true), onClick = player::previous)
+            Item(if (state.isPlaying) "Pause" else "Play", enabled = state.song != null, shortcut = Platform.shortcut(Key.P), onClick = player::togglePlayPause)
+            Item("Next", enabled = state.queue.hasNext, shortcut = Platform.shortcut(Key.DirectionRight), onClick = player::next)
+            Item("Previous", enabled = state.song != null, shortcut = Platform.shortcut(Key.DirectionLeft), onClick = player::previous)
             Separator()
-            CheckboxItem("Shuffle", checked = state.queue.shuffle, shortcut = KeyShortcut(Key.S, meta = true), onCheckedChange = { player.toggleShuffle() })
+            CheckboxItem("Shuffle", checked = state.queue.shuffle, shortcut = Platform.shortcut(Key.S), onCheckedChange = { player.toggleShuffle() })
             Item(
                 when (state.queue.repeatMode) {
                     RepeatModes.ONE -> "Loop: this song"
                     RepeatModes.ALL -> "Loop: all"
                     else -> "Loop: off"
                 },
-                shortcut = KeyShortcut(Key.L, meta = true),
+                shortcut = Platform.shortcut(Key.L),
                 onClick = player::cycleRepeat,
             )
             Separator()
-            CheckboxItem("Equalizer", checked = equalizer.enabled, shortcut = KeyShortcut(Key.E, meta = true), onCheckedChange = settings::setEqualizerEnabled)
+            CheckboxItem("Equalizer", checked = equalizer.enabled, shortcut = Platform.shortcut(Key.E), onCheckedChange = settings::setEqualizerEnabled)
             Item("Equalizer Settings…", onClick = { com.cindy.spindle.desktop.ui.DesktopNav.requests.tryEmit(com.cindy.spindle.desktop.ui.Page.Equalizer) })
             Separator()
             Menu("Sleep timer") {
