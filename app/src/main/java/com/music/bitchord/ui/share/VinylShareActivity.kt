@@ -155,8 +155,7 @@ private class SharedSong(
 ) {
     /** Only a YouTube track or list has a link anyone else can open. */
     val link: String?
-        get() = if (isPlaylist) playlistLink else videoId.takeIf { it.isNotBlank() && !it.startsWith("content://") && !it.startsWith("file://") }
-            ?.let { "https://music.youtube.com/watch?v=$it" }
+        get() = if (isPlaylist) playlistLink else songLink(videoId)
 }
 
 private enum class Busy { FACEBOOK, SHARE, SAVE }
@@ -460,6 +459,15 @@ private fun storyHandled(context: Context): Boolean {
 
 private fun facebookInstalled(context: Context): Boolean =
     runCatching { context.packageManager.getPackageInfo(FACEBOOK_PACKAGE, 0) }.isSuccess
+
+/**
+ * A YouTube Music link for a track id, or null for a song with none: a phone
+ * file, or one from a network folder, whose id is its address there.
+ */
+internal fun songLink(videoId: String): String? =
+    videoId.takeIf { YOUTUBE_VIDEO_ID.matches(it) }?.let { "https://music.youtube.com/watch?v=$it" }
+
+private val YOUTUBE_VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
 
 /**
  * The public YouTube Music address of a playlist or album page, or null for one

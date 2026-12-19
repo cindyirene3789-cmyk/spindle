@@ -227,7 +227,9 @@ fun SongActionsMenu(
         var drawnAny = false
         fun startsGroup(): Boolean = drawnAny.also { drawnAny = true }
         val canRate = isOffline || signedIn
-        val shareAction = onShare?.takeIf { !isOffline }
+        // A saved or device song shares too: the clip is drawn from its title and
+        // cover, and the share screen leaves out the link when there is none.
+        val shareAction = onShare
 
         if (fromQueue && onSelectSongs != null) {
             if (startsGroup()) IosMenuSeparator()
