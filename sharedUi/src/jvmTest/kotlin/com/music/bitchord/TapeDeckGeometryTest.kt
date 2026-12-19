@@ -74,17 +74,45 @@ class TapeDeckGeometryTest {
     }
 
     @Test
-    fun tapePathStaysOnTheDeck() {
+    fun tapePathStaysOnTheDeckAndTouchesBothPacks() {
         for (p in listOf(0f, 0.5f, 1f)) {
-            val points = ReelDeck.tapePath(ReelDeck.leftPack(p), ReelDeck.rightPack(p))
+            val left = ReelDeck.leftPack(p)
+            val right = ReelDeck.rightPack(p)
+            val points = ReelDeck.tapePath(left, right)
             assertEquals(16, points.size)
             for (i in points.indices step 2) {
                 assertTrue(points[i] in 0f..1f, "x inside the deck at $p: ${points[i]}")
                 assertTrue(points[i + 1] in 0f..ReelDeck.HEIGHT, "y inside the deck at $p: ${points[i + 1]}")
             }
-            // Off the left reel on its left side, onto the right reel on its right side.
-            assertTrue(points[0] < ReelDeck.LEFT_X)
-            assertTrue(points[14] > ReelDeck.RIGHT_X)
+            // It starts on the lower pack's left side and ends on top of the upper pack.
+            val start = hypot(points[0] - ReelDeck.LEFT_X, points[1] - ReelDeck.LEFT_Y)
+            assertEquals(left * ReelDeck.REEL_R, start, 1e-4f, "start on the lower pack at $p")
+            assertTrue(points[0] < ReelDeck.LEFT_X, "left side of the lower pack at $p")
+            val end = hypot(points[14] - ReelDeck.RIGHT_X, points[15] - ReelDeck.RIGHT_Y)
+            assertEquals(right * ReelDeck.REEL_R, end, 1e-4f, "end on the upper pack at $p")
+            assertTrue(points[15] < ReelDeck.RIGHT_Y, "top of the upper pack at $p")
+            // In between it runs round the rollers, clear of both reels.
+            for (i in 2 until 14 step 2) {
+                for ((cx, cy) in listOf(ReelDeck.LEFT_X to ReelDeck.LEFT_Y, ReelDeck.RIGHT_X to ReelDeck.RIGHT_Y)) {
+                    assertTrue(hypot(points[i] - cx, points[i + 1] - cy) > ReelDeck.REEL_R, "point ${i / 2} on a reel at $p")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun reelsRollersAndHeadAllFitOnTheDeckWithoutTouching() {
+        val r = ReelDeck.REEL_R
+        for ((cx, cy) in listOf(ReelDeck.LEFT_X to ReelDeck.LEFT_Y, ReelDeck.RIGHT_X to ReelDeck.RIGHT_Y)) {
+            assertTrue(cx - r >= 0f && cx + r <= 1f && cy - r >= 0f && cy + r <= ReelDeck.HEIGHT, "reel off the deck")
+        }
+        assertTrue(hypot(ReelDeck.LEFT_X - ReelDeck.RIGHT_X, ReelDeck.LEFT_Y - ReelDeck.RIGHT_Y) > 2f * r, "reels overlap")
+        val parts = ReelDeck.ROLLERS.toList().chunked(2).map { it[0] to it[1] } +
+            listOf(ReelDeck.HEAD_X to ReelDeck.HEAD_Y, ReelDeck.LIGHT_X to ReelDeck.LIGHT_Y)
+        for ((x, y) in parts) {
+            for ((cx, cy) in listOf(ReelDeck.LEFT_X to ReelDeck.LEFT_Y, ReelDeck.RIGHT_X to ReelDeck.RIGHT_Y)) {
+                assertTrue(hypot(x - cx, y - cy) > r + ReelDeck.HEAD_H / 2f, "part at $x,$y sits on a reel")
+            }
         }
     }
 

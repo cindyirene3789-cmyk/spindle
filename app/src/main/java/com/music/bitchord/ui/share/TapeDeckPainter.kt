@@ -10,9 +10,11 @@ import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.SweepGradient
 import androidx.core.graphics.ColorUtils
 import com.music.bitchord.ui.player.CassetteFace
 import com.music.bitchord.ui.player.ReelDeck
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -32,6 +34,8 @@ internal class TapeDeckPainter {
     private val labelMatrix = Matrix()
     private val box = RectF()
     private val path = Path()
+    private val tapePath = Path()
+    private val windowPath = Path()
     private var shaderCover: Bitmap? = null
     private var coverShader: BitmapShader? = null
 
@@ -183,141 +187,259 @@ internal class TapeDeckPainter {
     }
 
     /**
-     * The whole reel-to-reel deck, [w] wide with its top left at ([l], [t]):
-     * reels holding [leftPack] and [rightPack] (shares of a reel's radius) turned
-     * to their angles with [cover] at their centres, the plate, head, rollers and
-     * tape. [tint] colours the clear plastic.
+     * The whole reel-to-reel deck, [w] wide with its top left at ([l], [t]), as
+     * the player draws it: the reels holding [leftPack] and [rightPack] (shares
+     * of a reel's radius) turned to their angles with [cover] under their metal,
+     * the tape threaded past the rollers and the head, the running light on.
+     * [tint] warms the metal a little where there is no cover.
      */
     fun drawReelDeck(
         canvas: Canvas, l: Float, t: Float, w: Float, tint: Int, cover: Bitmap?,
         leftPack: Float, rightPack: Float, leftAngle: Float, rightAngle: Float,
     ) {
-        val plastic = mix(tint, WHITE, 0.45f)
-        drawReel(canvas, l + w * ReelDeck.LEFT_X, t + w * ReelDeck.REELS_Y, w, leftPack, leftAngle, plastic, cover)
-        drawReel(canvas, l + w * ReelDeck.RIGHT_X, t + w * ReelDeck.REELS_Y, w, rightPack, rightAngle, plastic, cover)
-
-        box.set(l + w * ReelDeck.PLATE_LEFT, t + w * ReelDeck.PLATE_TOP, l + w * ReelDeck.PLATE_RIGHT, t + w * ReelDeck.PLATE_BOTTOM)
-        val corner = w * ReelDeck.PLATE_CORNER
-        fill.color = 0x73000000
-        canvas.drawRoundRect(box.left, box.top + w * 0.006f, box.right, box.bottom + w * 0.006f, corner, corner, fill)
-        fill.shader = LinearGradient(
-            0f, box.top, 0f, box.bottom,
-            intArrayOf(0xFF3C3D42.toInt(), 0xFF26272B.toInt(), 0xFF1B1C1F.toInt()), null, Shader.TileMode.CLAMP,
-        )
-        canvas.drawRoundRect(box, corner, corner, fill)
+        val reel = w * ReelDeck.REEL_R
+        val lx = l + w * ReelDeck.LEFT_X
+        val ly = t + w * ReelDeck.LEFT_Y
+        val rx = l + w * ReelDeck.RIGHT_X
+        val ry = t + w * ReelDeck.RIGHT_Y
         fill.shader = null
-        line.shader = LinearGradient(0f, box.top, 0f, box.bottom, 0x8CFFFFFF.toInt(), 0x1FFFFFFF, Shader.TileMode.CLAMP)
-        line.strokeWidth = w * 0.004f
-        canvas.drawRoundRect(box, corner, corner, line)
-        line.shader = null
-        val bevel = w * 0.008f
-        stroke(canvas, 0x59000000, w * 0.002f) {
-            drawRoundRect(box.left + bevel, box.top + bevel, box.right - bevel, box.bottom - bevel, corner * 0.6f, corner * 0.6f, it)
+        for ((x, y) in listOf(lx to ly, rx to ry)) {
+            fill.color = 0x2E000000
+            canvas.drawCircle(x, y + w * 0.016f, reel * 1.04f, fill)
+            fill.color = 0x52000000
+            canvas.drawCircle(x, y + w * 0.008f, reel, fill)
         }
-        val screws = ReelDeck.PLATE_SCREWS
-        for (i in screws.indices step 2) drawScrew(canvas, l + w * screws[i], t + w * screws[i + 1], w * ReelDeck.PLATE_SCREW_R)
-
-        val hx = l + w * ReelDeck.HEAD_X
-        val hy = t + w * ReelDeck.HEAD_Y
-        val hw = w * ReelDeck.HEAD_W
-        val hh = w * ReelDeck.HEAD_H
-        fill.color = 0xFF151518.toInt()
-        canvas.drawRoundRect(hx - hw * 0.62f, hy - hh * 0.58f, hx + hw * 0.62f, hy + hh * 0.58f, hw * 0.14f, hw * 0.14f, fill)
-        fill.shader = LinearGradient(
-            0f, hy - hh / 2f, 0f, hy + hh / 2f,
-            intArrayOf(0xFFF0F0F3.toInt(), 0xFFA8A8AE.toInt(), 0xFF7C7C82.toInt()), null, Shader.TileMode.CLAMP,
-        )
-        canvas.drawRoundRect(hx - hw / 2f, hy - hh / 2f, hx + hw / 2f, hy + hh / 2f, hw * 0.12f, hw * 0.12f, fill)
-        fill.shader = null
-        stroke(canvas, 0x47000000, w * 0.002f) {
-            drawRoundRect(hx - hw * 0.30f, hy - hh * 0.22f, hx + hw * 0.30f, hy + hh * 0.22f, hw * 0.06f, hw * 0.06f, it)
-        }
-
         val points = ReelDeck.tapePath(leftPack, rightPack)
-        path.reset()
-        path.moveTo(l + w * points[0], t + w * points[1])
-        for (i in 2 until points.size step 2) path.lineTo(l + w * points[i], t + w * points[i + 1])
-        stroke(canvas, 0xFF8A5A3A.toInt(), w * 0.006f) { drawPath(path, it) }
-        stroke(canvas, 0x2EFFFFFF, w * 0.0015f) { drawPath(path, it) }
+        tapePath.reset()
+        tapePath.moveTo(l + w * points[0], t + w * points[1])
+        for (i in 2 until points.size step 2) tapePath.lineTo(l + w * points[i], t + w * points[i + 1])
+        drawTape(canvas, w)
 
         val rollers = ReelDeck.ROLLERS
-        val rr = w * ReelDeck.ROLLER_R
-        for (i in rollers.indices step 2) {
-            val x = l + w * rollers[i]
-            val y = t + w * rollers[i + 1]
-            fill.color = 0xFF0E0E10.toInt()
-            canvas.drawCircle(x, y, rr * 1.3f, fill)
-            fill.shader = RadialGradient(x - rr * 0.3f, y - rr * 0.3f, rr * 1.4f, 0xFFF2F2F4.toInt(), 0xFF9A9AA0.toInt(), Shader.TileMode.CLAMP)
-            canvas.drawCircle(x, y, rr, fill)
-            fill.shader = null
-            fill.color = 0xFF3A3A40.toInt()
-            canvas.drawCircle(x, y, rr * 0.28f, fill)
-        }
+        val r = ReelDeck.ROLLER_R
+        // The head and the light sit square to the stretch of tape between the middle and top rollers.
+        val tilt = Math.toDegrees(atan2((rollers[4] - r - (rollers[2] + r)).toDouble(), (rollers[3] - rollers[5]).toDouble())).toFloat()
+        drawHead(canvas, l + w * ReelDeck.HEAD_X, t + w * ReelDeck.HEAD_Y, w, tilt)
+        drawRunningLight(canvas, l + w * ReelDeck.LIGHT_X, t + w * ReelDeck.LIGHT_Y, w, tilt)
+        for (i in rollers.indices step 2) drawRoller(canvas, l + w * rollers[i], t + w * rollers[i + 1], w * r)
+
+        val metal = mix(0xFF9A9AA0.toInt(), tint, 0.25f)
+        drawReelFace(canvas, lx, ly, w, leftPack, leftAngle, metal, cover)
+        drawReelFace(canvas, rx, ry, w, rightPack, rightAngle, metal, cover)
     }
 
-    private fun drawReel(canvas: Canvas, cx: Float, cy: Float, w: Float, pack: Float, angle: Float, plastic: Int, cover: Bitmap?) {
-        val reel = w * ReelDeck.REEL_R
-        fill.color = ColorUtils.setAlphaComponent(plastic, 0x1A)
-        canvas.drawCircle(cx, cy, reel, fill)
-        val packR = reel * pack
-        fill.shader = RadialGradient(
-            cx, cy, packR, intArrayOf(0xFF7A5238.toInt(), 0xFF4A2F1E.toInt(), 0xFF2E1C11.toInt()), null, Shader.TileMode.CLAMP,
-        )
-        canvas.drawCircle(cx, cy, packR, fill)
+    private fun drawTape(canvas: Canvas, w: Float) {
+        stroke(canvas, TAPE, w * 0.0045f) { drawPath(tapePath, it) }
+        stroke(canvas, 0x38FFFFFF, w * 0.0012f) { drawPath(tapePath, it) }
+    }
+
+    private fun drawRoller(canvas: Canvas, x: Float, y: Float, r: Float) {
         fill.shader = null
-        line.color = 0x1F000000
-        line.strokeWidth = w * 0.0012f
-        var groove = reel * ReelDeck.LABEL_RING + reel * 0.035f
-        while (groove < packR) {
-            canvas.drawCircle(cx, cy, groove, line)
-            groove += reel * 0.035f
-        }
-        stroke(canvas, 0x1AFFFFFF, w * 0.0015f) { drawCircle(cx, cy, packR, it) }
+        fill.color = 0x66000000
+        canvas.drawCircle(x + r * 0.18f, y + r * 0.30f, r * 1.12f, fill)
+        fill.shader = RadialGradient(
+            x - r * 0.35f, y - r * 0.35f, r * 1.6f,
+            intArrayOf(0xFFF6F6F8.toInt(), 0xFFB4B4BA.toInt(), 0xFF7C7C82.toInt()), null, Shader.TileMode.CLAMP,
+        )
+        canvas.drawCircle(x, y, r, fill)
+        fill.shader = null
+        stroke(canvas, 0x4D000000, r * 0.08f) { drawCircle(x, y, r, it) }
+        fill.color = 0xFF1A1A1D.toInt()
+        canvas.drawCircle(x, y, r * 0.30f, fill)
+        fill.color = 0xFF55555B.toInt()
+        canvas.drawCircle(x - r * 0.55f, y - r * 0.30f, r * 0.10f, fill)
+        canvas.drawCircle(x + r * 0.55f, y - r * 0.30f, r * 0.10f, fill)
+    }
+
+    /** The head: a silver bracket on the tape's left, the head face it runs over, and the pressure pad on its right. */
+    private fun drawHead(canvas: Canvas, cx: Float, cy: Float, w: Float, tilt: Float) {
+        val hw = w * ReelDeck.HEAD_W
+        val hh = w * ReelDeck.HEAD_H
         canvas.save()
-        canvas.rotate(angle, cx, cy)
-        val outer = reel * ReelDeck.SPOKE_OUTER
-        val inner = reel * ReelDeck.SPOKE_INNER
-        for (i in 0 until ReelDeck.SPOKES) {
-            val from = i * 360f / ReelDeck.SPOKES - ReelDeck.SPOKE_SWEEP / 2f
-            path.reset()
-            box.set(cx - outer, cy - outer, cx + outer, cy + outer)
-            path.arcTo(box, from, ReelDeck.SPOKE_SWEEP, true)
-            box.set(cx - inner, cy - inner, cx + inner, cy + inner)
-            path.arcTo(box, from + ReelDeck.SPOKE_SWEEP, -ReelDeck.SPOKE_SWEEP, false)
-            path.close()
-            fill.color = ColorUtils.setAlphaComponent(plastic, 0x29)
-            canvas.drawPath(path, fill)
-            stroke(canvas, 0x38FFFFFF, w * 0.002f) { drawPath(path, it) }
+        canvas.rotate(tilt, cx, cy)
+        fill.shader = null
+        box.set(cx - hw * 0.62f, cy - hh * 0.40f, cx - hw * 0.08f, cy + hh * 0.40f)
+        fill.color = 0x59000000
+        canvas.drawRoundRect(box.left + hw * 0.04f, box.top + hw * 0.06f, box.right + hw * 0.04f, box.bottom + hw * 0.06f, hw * 0.08f, hw * 0.08f, fill)
+        fill.shader = LinearGradient(
+            box.left, 0f, box.right, 0f,
+            intArrayOf(0xFFDCDCE0.toInt(), 0xFFA4A4AA.toInt(), 0xFF8A8A90.toInt()), null, Shader.TileMode.CLAMP,
+        )
+        canvas.drawRoundRect(box, hw * 0.08f, hw * 0.08f, fill)
+        fill.shader = null
+        fill.color = 0xFF3A3A3F.toInt()
+        for (dy in floatArrayOf(-0.24f, 0.24f)) canvas.drawCircle(box.left + hw * 0.14f, cy + hh * dy, hw * 0.05f, fill)
+        box.set(cx - hw * 0.16f, cy - hh * 0.28f, cx + hw * 0.02f, cy + hh * 0.28f)
+        fill.shader = LinearGradient(box.left, 0f, box.right, 0f, 0xFFF4F4F6.toInt(), 0xFFCFCFD4.toInt(), Shader.TileMode.CLAMP)
+        canvas.drawRoundRect(box, hw * 0.05f, hw * 0.05f, fill)
+        fill.shader = null
+        stroke(canvas, 0xFF4A4A50.toInt(), w * 0.0015f) { drawLine(box.left, cy, box.right, cy, it) }
+        val frameL = cx + hw * 0.04f
+        val frameT = cy - hh * 0.46f
+        val frameR = cx + hw * 0.52f
+        val frameB = cy + hh * 0.46f
+        fill.color = 0x59000000
+        canvas.drawRoundRect(frameL + hw * 0.04f, frameT + hw * 0.06f, frameR + hw * 0.04f, frameB + hw * 0.06f, hw * 0.06f, hw * 0.06f, fill)
+        fill.color = 0xFF1C1C20.toInt()
+        canvas.drawRoundRect(frameL, frameT, frameR, frameB, hw * 0.06f, hw * 0.06f, fill)
+        stroke(canvas, 0xFF8E8E94.toInt(), w * 0.0015f) { drawRoundRect(frameL, frameT, frameR, frameB, hw * 0.06f, hw * 0.06f, it) }
+        val padL = frameL + hw * 0.03f
+        val padT = cy - hh * 0.26f
+        val padR = frameL + hw * 0.22f
+        val padB = cy + hh * 0.26f
+        fill.color = 0xFFD9BF8C.toInt()
+        canvas.drawRect(padL, padT, padR, padB, fill)
+        fill.color = 0xFFA98E5E.toInt()
+        var y = padT + hh * 0.05f
+        var row = 0
+        while (y < padB) {
+            var x = padL + hw * if (row % 2 == 0) 0.04f else 0.08f
+            while (x < padR) {
+                canvas.drawCircle(x, y, hw * 0.012f, fill)
+                x += hw * 0.08f
+            }
+            y += hh * 0.06f
+            row++
         }
-        // The cover at the centre, turning with the reel.
-        val labelR = reel * ReelDeck.LABEL
+        box.set(frameR - hw * 0.40f, cy - hh * 0.36f, frameR - hw * 0.08f, cy + hh * 0.36f)
+        stroke(canvas, 0xFFC08A55.toInt(), w * 0.002f) { drawArc(box, -55f, 110f, false, it) }
+        canvas.restore()
+    }
+
+    /** The small dark panel with its green running light and two dim red ones. */
+    private fun drawRunningLight(canvas: Canvas, cx: Float, cy: Float, w: Float, tilt: Float) {
+        val pw = w * 0.064f
+        val ph = w * 0.032f
+        val corner = w * 0.006f
+        canvas.save()
+        canvas.rotate(tilt, cx, cy)
+        fill.shader = null
+        fill.color = 0x59000000
+        canvas.drawRoundRect(cx - pw / 2f + w * 0.003f, cy - ph / 2f + w * 0.004f, cx + pw / 2f + w * 0.003f, cy + ph / 2f + w * 0.004f, corner, corner, fill)
+        fill.color = 0xFF1E1F22.toInt()
+        canvas.drawRoundRect(cx - pw / 2f, cy - ph / 2f, cx + pw / 2f, cy + ph / 2f, corner, corner, fill)
+        val gx = cx - pw / 2f + pw * 0.28f
+        fill.shader = RadialGradient(gx, cy, w * 0.018f, 0x8C6CFF8E.toInt(), 0x006CFF8E, Shader.TileMode.CLAMP)
+        canvas.drawCircle(gx, cy, w * 0.018f, fill)
+        fill.shader = null
+        fill.color = 0xFF5DF07E.toInt()
+        canvas.drawCircle(gx, cy, w * 0.0065f, fill)
+        fill.color = 0xFF5A1E1E.toInt()
+        for (k in 0..1) canvas.drawCircle(cx - pw / 2f + pw * (0.58f + k * 0.22f), cy, w * 0.0042f, fill)
+        canvas.restore()
+    }
+
+    /**
+     * One reel centred at ([cx], [cy]): the cover turned by [angle] under brushed
+     * metal with a fixed sheen, the three windows onto its tape pack ([pack] of the
+     * radius) and the tape, the rim and the spindle cap. [metal] stands in for a
+     * missing cover.
+     */
+    private fun drawReelFace(canvas: Canvas, cx: Float, cy: Float, w: Float, pack: Float, angle: Float, metal: Int, cover: Bitmap?) {
+        val reel = w * ReelDeck.REEL_R
+        val face = reel * ReelDeck.RIM
+        fill.shader = null
         if (cover != null) {
-            val scale = labelR * 2f / minOf(cover.width, cover.height)
+            val scale = face * 2f / minOf(cover.width, cover.height)
             labelMatrix.reset()
             labelMatrix.postTranslate(-cover.width / 2f, -cover.height / 2f)
             labelMatrix.postScale(scale, scale)
+            labelMatrix.postRotate(angle)
             labelMatrix.postTranslate(cx, cy)
             picture.shader = shaderFor(cover).apply { setLocalMatrix(labelMatrix) }
-            canvas.drawCircle(cx, cy, labelR, picture)
+            canvas.drawCircle(cx, cy, face, picture)
             picture.shader = null
         } else {
-            fill.color = mix(plastic, BLACK, 0.5f)
-            canvas.drawCircle(cx, cy, labelR, fill)
+            fill.color = metal
+            canvas.drawCircle(cx, cy, face, fill)
         }
-        canvas.restore()
-        stroke(canvas, 0x73FFFFFF, w * 0.004f) { drawCircle(cx, cy, reel, it) }
-        stroke(canvas, 0x24FFFFFF, w * 0.002f) { drawCircle(cx, cy, reel * 0.965f, it) }
-        val ringW = reel * (ReelDeck.LABEL_RING - ReelDeck.LABEL)
-        stroke(canvas, 0xFF151517.toInt(), ringW) { drawCircle(cx, cy, labelR + ringW / 2f, it) }
-        stroke(canvas, 0x2EFFFFFF, w * 0.0015f) { drawCircle(cx, cy, reel * ReelDeck.LABEL_RING, it) }
-        val cap = reel * ReelDeck.CAP
+        // The light falls one way whatever the reel does, so the sheen doesn't turn.
+        fill.shader = SweepGradient(
+            cx, cy,
+            intArrayOf(0x85E8E8EC.toInt(), 0x4D8A8A90, 0x75E8E8EC, 0x5C4A4A50, 0x85E8E8EC.toInt()), null,
+        )
+        canvas.drawCircle(cx, cy, face, fill)
+        fill.shader = null
+        var ring = reel * ReelDeck.CAP * 1.5f
+        var n = 0
+        while (ring < face) {
+            stroke(canvas, if (n % 2 == 0) 0x1CFFFFFF else 0x14000000, w * 0.0011f) { drawCircle(cx, cy, ring, it) }
+            ring += reel * 0.012f
+            n++
+        }
+
+        windowPath.reset()
+        val inner = reel * ReelDeck.HUB
+        val sweep = ReelDeck.WINDOW_SWEEP
+        for (k in 0 until ReelDeck.WINDOWS) {
+            val from = angle + WINDOW_START + k * 360f / ReelDeck.WINDOWS
+            box.set(cx - face, cy - face, cx + face, cy + face)
+            windowPath.arcTo(box, from, sweep, true)
+            box.set(cx - inner, cy - inner, cx + inner, cy + inner)
+            windowPath.arcTo(box, from + sweep, -sweep, false)
+            windowPath.close()
+        }
+        canvas.save()
+        canvas.clipPath(windowPath)
+        canvas.drawColor(0xFF070708.toInt())
+        val packR = reel * pack
         fill.shader = RadialGradient(
-            cx - cap * 0.3f, cy - cap * 0.3f, cap * 1.4f,
-            intArrayOf(0xFFF4F4F6.toInt(), 0xFF9C9CA2.toInt(), 0xFF6A6A70.toInt()), null, Shader.TileMode.CLAMP,
+            cx, cy, packR, intArrayOf(0xFF8C5E3E.toInt(), 0xFF6B4329.toInt(), 0xFF3E2716.toInt()), null, Shader.TileMode.CLAMP,
+        )
+        canvas.drawCircle(cx, cy, packR, fill)
+        fill.shader = null
+        var groove = inner
+        var g = 0
+        while (groove < packR) {
+            // Uneven winding: a lighter or darker turn every few.
+            val shade = if (g % 3 == 0) 0x12FFFFFF else ColorUtils.setAlphaComponent(BLACK, ((0.16f + (g % 5) * 0.02f) * 255).toInt())
+            stroke(canvas, shade, w * 0.0011f) { drawCircle(cx, cy, groove, it) }
+            groove += reel * 0.013f
+            g++
+        }
+        if (packR > inner) {
+            for (k in 0..2) {
+                val sr = inner + (packR - inner) * (0.30f + 0.22f * k)
+                box.set(cx - sr, cy - sr, cx + sr, cy + sr)
+                stroke(canvas, 0x66E0AE84, w * 0.0022f) { drawArc(box, angle + 200f + k * 120f, 24f, false, it) }
+            }
+        }
+        stroke(canvas, 0xBFC98B5E.toInt(), w * 0.0022f) { drawCircle(cx, cy, packR, it) }
+        drawTape(canvas, w)
+        canvas.restore()
+        stroke(canvas, 0x73000000, w * 0.004f) { drawPath(windowPath, it) }
+        stroke(canvas, 0x80FFFFFF.toInt(), w * 0.0016f) { drawPath(windowPath, it) }
+
+        val rimW = reel * (1f - ReelDeck.RIM)
+        line.shader = LinearGradient(
+            cx - reel, cy - reel, cx + reel, cy + reel,
+            intArrayOf(0xFFF4F4F7.toInt(), 0xFFA2A2A8.toInt(), 0xFFE4E4E8.toInt(), 0xFF707077.toInt()), null, Shader.TileMode.CLAMP,
+        )
+        line.strokeWidth = rimW
+        canvas.drawCircle(cx, cy, reel - rimW / 2f, line)
+        line.shader = null
+        stroke(canvas, 0x66000000, w * 0.0016f) { drawCircle(cx, cy, face, it) }
+        stroke(canvas, 0x8CFFFFFF.toInt(), w * 0.0016f) { drawCircle(cx, cy, reel - w * 0.0008f, it) }
+
+        val cap = reel * ReelDeck.CAP
+        fill.color = 0x59000000
+        canvas.drawCircle(cx, cy + cap * 0.18f, cap * 1.15f, fill)
+        fill.shader = RadialGradient(
+            cx - cap * 0.3f, cy - cap * 0.3f, cap * 1.5f,
+            intArrayOf(0xFFF6F6F8.toInt(), 0xFFA6A6AC.toInt(), 0xFF6C6C72.toInt()), null, Shader.TileMode.CLAMP,
         )
         canvas.drawCircle(cx, cy, cap, fill)
         fill.shader = null
-        stroke(canvas, 0x73000000, cap * 0.12f) { drawCircle(cx, cy, cap, it) }
+        for (k in 0 until 3) {
+            // Straight up at rest, as in the player.
+            val a = Math.toRadians((angle + k * 120f - 90f).toDouble())
+            stroke(canvas, 0xFF1C1C20.toInt(), cap * 0.30f) {
+                drawLine(cx, cy, cx + cos(a).toFloat() * cap * 0.78f, cy + sin(a).toFloat() * cap * 0.78f, it)
+            }
+        }
+        fill.color = 0xFF111113.toInt()
+        canvas.drawCircle(cx, cy, cap * 0.22f, fill)
+        stroke(canvas, 0x80000000.toInt(), cap * 0.10f) { drawCircle(cx, cy, cap, it) }
     }
 
     private fun drawCassetteHub(canvas: Canvas, x: Float, y: Float, hub: Float, angle: Float) {
@@ -369,5 +491,8 @@ internal class TapeDeckPainter {
     private companion object {
         const val WHITE = 0xFFFFFFFF.toInt()
         const val BLACK = 0xFF000000.toInt()
+        const val TAPE = 0xFFB07A4E.toInt()
+        /** Where a reel's first window starts at rest, as in the player. */
+        const val WINDOW_START = 190f
     }
 }

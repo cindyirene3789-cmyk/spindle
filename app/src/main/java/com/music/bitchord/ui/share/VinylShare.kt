@@ -332,8 +332,8 @@ private const val CASSETTE_W = DISC_R * 2.2f
 private const val CASSETTE_H = CASSETTE_W / CassetteFace.ASPECT
 /** The fuller pack, as a share of the window's height; the other holds two thirds of it. */
 private const val CASSETTE_LEFT_PACK = 0.45f
-/** The reel deck, a little wider than the record so its reels read at the same size. */
-private const val REEL_DECK_W = DISC_R * 2.4f
+/** The reel deck, stood on end: as wide as the record, its height centred where the record sits. */
+private const val REEL_DECK_W = DISC_R * 2f
 /** The fuller reel's pack, as a share of its radius; the other holds two thirds of it. */
 private const val REEL_LEFT_PACK = 0.84f
 private const val MARGIN = 80f
