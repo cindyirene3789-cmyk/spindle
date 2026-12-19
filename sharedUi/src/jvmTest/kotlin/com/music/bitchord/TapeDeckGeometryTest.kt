@@ -6,6 +6,7 @@ import com.music.bitchord.ui.player.CassetteFace
 import com.music.bitchord.ui.player.ReelDeck
 import com.music.bitchord.ui.player.packRadius
 import com.music.bitchord.ui.player.tangentPoint
+import com.music.bitchord.ui.player.tapeFrame
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.test.Test
@@ -85,5 +86,34 @@ class TapeDeckGeometryTest {
             assertTrue(points[0] < ReelDeck.LEFT_X)
             assertTrue(points[14] > ReelDeck.RIGHT_X)
         }
+    }
+
+    @Test
+    fun deckSitsCentredWithEvenMarginsAndNeverTouchesAnEdge() {
+        // Mac player's left pane (640 x 840 dp) and a phone held sideways (400 x 411 dp).
+        for ((w, h) in listOf(640f to 840f, 400f to 411f)) {
+            for (aspect in listOf(CassetteFace.ASPECT, ReelDeck.ASPECT)) {
+                val f = tapeFrame(w, h, 2f, aspect, 0, null, landscape = true, wholeDisc = false, fullScreen = false)
+                val right = w - (f.left + f.width)
+                assertTrue(f.left >= 24f, "left margin ${f.left} at $w x $h")
+                assertEquals(f.left, right, 0.01f, "margins differ at $w x $h")
+                val bottom = h - (f.top + f.width / aspect)
+                assertEquals(f.top, bottom, 0.01f, "not centred top to bottom at $w x $h")
+            }
+        }
+    }
+
+    @Test
+    fun portraitDeckFillsTheSpaceAboveTheTitleWithNoDeadBand() {
+        // Phone 432 x 960 dp, status bar 24 dp at density 2.5, title starting at 640 dp.
+        val density = 2.5f
+        val f = tapeFrame(432f, 960f, density, CassetteFace.ASPECT, (24 * density).toInt(), 640f * density,
+            landscape = false, wholeDisc = false, fullScreen = false)
+        val stageTop = 24f + 44f
+        val gapAbove = f.top - stageTop
+        val gapBelow = 640f - (f.top + f.width / CassetteFace.ASPECT)
+        assertEquals(gapAbove, gapBelow, 0.01f)
+        assertEquals(432f - 2f * f.left, f.width, 0.01f)
+        assertTrue(f.left >= 24f)
     }
 }

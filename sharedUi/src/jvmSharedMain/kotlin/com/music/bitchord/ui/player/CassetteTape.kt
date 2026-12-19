@@ -114,9 +114,12 @@ internal fun CassetteTape(
 internal class TapeFrame(val left: Float, val top: Float, val width: Float)
 
 /**
- * Fits a deck [aspect] times wider than tall into the room the record would
- * take, so it sits where the record does and stays clear of the controls the
- * layout puts beside it. [fullScreen] gives it the whole box instead.
+ * Fits a deck [aspect] times wider than tall into its own stage, centred with an
+ * even margin on every side. A record may run off the edge because a cropped
+ * circle reads as a choice; a cut-off rectangle reads as a mistake, so a deck
+ * never touches an edge. In portrait the stage runs from below the drag handle
+ * to [maxDiscBottom] (the top of the song's title, in px); elsewhere it is the
+ * whole box. [fullScreen] gives it the whole box with no margin.
  */
 internal fun tapeFrame(
     boxW: Float,
@@ -129,21 +132,32 @@ internal fun tapeFrame(
     wholeDisc: Boolean,
     fullScreen: Boolean,
 ): TapeFrame {
-    val g = RecordGeometry(Size(boxW * density, boxH * density), mountTopInset, maxDiscBottom, landscape, wholeDisc)
-    val roomTop = if (landscape || wholeDisc) (g.center.y - g.radius) / density else mountTopInset / density
-    val roomBottom = (g.center.y + g.radius) / density
-    val roomH = (roomBottom - roomTop).coerceAtLeast(1f)
-    val centreX = if (landscape || wholeDisc) g.center.x / density else boxW / 2f
-    val w = if (fullScreen) {
-        min(boxW * 0.98f, boxH * aspect * 0.98f)
-    } else {
-        min(min(boxW * 0.92f, roomH * aspect * 0.92f), if (landscape || wholeDisc) g.radius * 2.2f / density else boxW)
+    if (fullScreen) {
+        val w = min(boxW * 0.98f, boxH * aspect * 0.98f)
+        return TapeFrame((boxW - w) / 2f, (boxH - w / aspect) / 2f, w)
     }
+    val margin = (boxW * DECK_MARGIN_SHARE).coerceIn(DECK_MARGIN_MIN, DECK_MARGIN_MAX)
+    val portraitStage = !landscape && !wholeDisc
+    val stageTop = if (portraitStage) mountTopInset / density + DECK_HANDLE_CLEARANCE else margin
+    val stageBottom = when {
+        !portraitStage -> boxH - margin
+        maxDiscBottom != null && maxDiscBottom > 0f -> min(maxDiscBottom / density, boxH)
+        else -> boxH * DECK_PORTRAIT_STAGE_SHARE
+    }
+    val roomH = (stageBottom - stageTop).coerceAtLeast(1f)
+    val w = min(boxW - 2f * margin, roomH * aspect).coerceAtLeast(1f)
     val h = w / aspect
-    val left = if (fullScreen) (boxW - w) / 2f else (centreX - w / 2f).coerceIn(0f, (boxW - w).coerceAtLeast(0f))
-    val top = if (fullScreen) (boxH - h) / 2f else roomTop + (roomH - h) / 2f
-    return TapeFrame(left, top, w)
+    return TapeFrame((boxW - w) / 2f, stageTop + (roomH - h) / 2f, w)
 }
+
+/** Side margin of a deck: a share of the stage width, kept between the phone and desktop margins (dp). */
+private const val DECK_MARGIN_SHARE = 0.06f
+private const val DECK_MARGIN_MIN = 24f
+private const val DECK_MARGIN_MAX = 48f
+/** Room left for the player's drag handle above a portrait deck (dp). */
+private const val DECK_HANDLE_CLEARANCE = 44f
+/** Portrait stage height before the title has been measured. */
+private const val DECK_PORTRAIT_STAGE_SHARE = 0.55f
 
 /**
  * Tape travelled, in units the deck's own drawing turns into reel angles:

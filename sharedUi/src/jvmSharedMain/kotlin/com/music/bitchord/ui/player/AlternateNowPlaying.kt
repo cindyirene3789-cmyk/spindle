@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.boundsInRoot
@@ -194,6 +195,8 @@ private val lastVinylMaxDiscBottom = object : LinkedHashMap<Long, Float>(4, 0.75
 }
 
 private val alternatePlayerHandleHeight = 44.dp
+/** Widest the title and controls grow beside the stage on a wide window, so they stay one readable block. */
+private val SIDEWAYS_CONTROLS_MAX_WIDTH = 480.dp
 
 @Composable
 internal fun AlternateNowPlaying(
@@ -628,9 +631,7 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                 BoxWithConstraints(Modifier.fillMaxSize().then(panelGestures)) {
                     val compact = maxHeight < 465.dp
                     val transportHeight = if (compact) 144.dp else 240.dp
-                    val posterTransport = !vinyl && !compact
                     val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-                    val controlsHeight = if (posterTransport) maxOf(86.dp, 75.dp * fontScale) else transportHeight
                     var footerHeight by remember { mutableStateOf(0) }
                     val layoutHeight = maxHeight
                     var fullDeckHeight by remember { mutableStateOf(0) }
@@ -639,7 +640,6 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                     val safeTop = stableStatusBarInsets()
                     val mountTopInset = if (preview) 0 else safeTop.getTop(density)
                     val reveal = deckReveal ?: remember { Animatable(1f) }
-                    val showPosterRail = posterTransport && pane == PlayerPane.Main && queuePreview == null && (deckVisible || reveal.value > 0f)
                     val paneEndInset = 18.dp
                     val heartPop = remember { Animatable(1f) }
                     var wasLiked by remember(song.swipeIdentity) { mutableStateOf(liked) }
@@ -918,7 +918,6 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                             label = "alternateLandscapePane",
                                         ) { shownPane ->
                                             val active = shownPane == pane
-                                            val pillCount = if (rotatePill != null) 6 else 5
                                             when (shownPane) {
                                                 PlayerPane.Main -> {
                                                     val creditsAndOrigin: @Composable () -> Unit = {
@@ -926,13 +925,16 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                             Modifier.fillMaxWidth(),
                                                             verticalArrangement = Arrangement.spacedBy(controlsSpacing),
                                                         ) {
-                                                            Box(
-                                                                Modifier
-                                                                    .fillMaxWidth()
-                                                                    .onGloballyPositioned { creditsTitleCoords = it }
-                                                                    .graphicsLayer { alpha = textOpacity() },
-                                                            ) {
-                                                                PlayerLayoutCredits(song, onOpenAlbum, onOpenArtist)
+                                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                                Box(
+                                                                    Modifier
+                                                                        .weight(1f)
+                                                                        .onGloballyPositioned { creditsTitleCoords = it }
+                                                                        .graphicsLayer { alpha = textOpacity() },
+                                                                ) {
+                                                                    PlayerLayoutCredits(song, onOpenAlbum, onOpenArtist)
+                                                                }
+                                                                favorite(); menu(); rotatePill?.invoke()
                                                             }
                                                             if (playbackOrigin != null) {
                                                                 PlaybackOriginCaption(
@@ -946,12 +948,26 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                             Modifier.fillMaxWidth(),
                                                             verticalArrangement = Arrangement.spacedBy(controlsSpacing),
                                                         ) {
-                                                            AdaptivePlaybackPillRow(
-                                                                buttonCount = pillCount,
-                                                                modifier = Modifier.fillMaxWidth().padding(vertical = if (shortLandscape) 0.dp else 2.dp),
-                                                            ) {
-                                                                previous(); play(); next(); favorite(); menu(); rotatePill?.invoke()
-                                                            }
+                                                            SkinTransport(
+                                                                scrubber = vinyl,
+                                                                shown = shown,
+                                                                durationMs = durationMs,
+                                                                canSeek = canSeek,
+                                                                onScrub = onScrub,
+                                                                onScrubFinished = onScrubFinished,
+                                                                isPlaying = isPlaying,
+                                                                isLoading = isLoading,
+                                                                previousEnabled = previousEnabled,
+                                                                nextEnabled = nextEnabled,
+                                                                previousSong = previousSong,
+                                                                nextSong = nextSong,
+                                                                swipe = swipe,
+                                                                reduceAnimation = reduceAnimation,
+                                                                onPrevious = onPrevious,
+                                                                onPlayPause = onPlayPause,
+                                                                onNext = onNext,
+                                                                horizontalPadding = 0.dp,
+                                                            )
                                                             if (!preview) SleeveNerdStats(song, Modifier.fillMaxWidth(), reserveSpace = false)
                                                             volume?.invoke()
                                                             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -962,10 +978,11 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                     if (vinyl) {
                                                         Box(
                                                             Modifier.fillMaxSize(),
-                                                            contentAlignment = Alignment.CenterStart,
+                                                            contentAlignment = Alignment.Center,
                                                         ) {
                                                             Column(
                                                                 Modifier
+                                                                    .widthIn(max = SIDEWAYS_CONTROLS_MAX_WIDTH)
                                                                     .fillMaxWidth()
                                                                     .verticalScroll(rememberScrollState()),
                                                                 verticalArrangement = Arrangement.spacedBy(controlsSpacing),
@@ -1251,7 +1268,7 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                                     }
                                                                     Box(
                                                                         Modifier.fillMaxWidth().weight(1f)
-                                                                            .padding(start = 20.dp, end = if (compact) 20.dp else 72.dp)
+                                                                            .padding(horizontal = 20.dp)
                                                                             .graphicsLayer {
                                                                                 alpha = textOpacity()
                                                                                 translationY = posterSeekExpand * 14.dp.toPx()
@@ -1322,7 +1339,8 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                 }
                                             } else {
                                                 Row(
-                                                    Modifier.fillMaxWidth().height(controlsHeight).padding(start = 20.dp, end = 14.dp),
+                                                    Modifier.fillMaxWidth().then(if (compact) Modifier.height(transportHeight) else Modifier)
+                                                        .padding(start = 20.dp, end = 14.dp),
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                                                 ) {
@@ -1372,17 +1390,35 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                             }
                                                         }
                                                     }
-                                                    if (posterTransport) {
-                                                        Spacer(Modifier.width(52.dp))
-                                                    } else if (compact) {
+                                                    if (compact) {
                                                         Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                                                             Column { menu(); favorite(); previous() }
                                                             Column(Modifier.align(Alignment.Bottom)) { rotatePill?.invoke(); play(); next() }
                                                         }
                                                     } else {
-                                                        Column { menu(); favorite(); previous(); play(); next() }
+                                                        // Heart, More and the rotate switch sit on the title's line; the transport gets its own row below.
+                                                        Row(Modifier.align(Alignment.Top)) { favorite(); menu(); rotatePill?.invoke() }
                                                     }
                                                 }
+                                                if (!compact) SkinTransport(
+                                                    scrubber = vinyl,
+                                                    shown = shown,
+                                                    durationMs = durationMs,
+                                                    canSeek = canSeek,
+                                                    onScrub = onScrub,
+                                                    onScrubFinished = onScrubFinished,
+                                                    isPlaying = isPlaying,
+                                                    isLoading = isLoading,
+                                                    previousEnabled = previousEnabled,
+                                                    nextEnabled = nextEnabled,
+                                                    previousSong = previousSong,
+                                                    nextSong = nextSong,
+                                                    swipe = swipe,
+                                                    reduceAnimation = reduceAnimation,
+                                                    onPrevious = onPrevious,
+                                                    onPlayPause = onPlayPause,
+                                                    onNext = onNext,
+                                                )
                                             }
                                             Column(
                                                 Modifier.fillMaxWidth()
@@ -1408,29 +1444,6 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                 Spacer(Modifier.height(6.dp))
                                             }
                                         }
-                                    }
-                                }
-                                if (showPosterRail) {
-                                    Column(Modifier.align(Alignment.BottomEnd).padding(end = 14.dp)
-                                        .offset { IntOffset(0, -footerHeight) }
-                                        .graphicsLayer {
-                                            alpha = reveal.value
-                                            translationY = (1f - reveal.value) * footerHeight
-                                        }) {
-                                        rotatePill?.invoke(); menu(); favorite(); previous(); play(); next()
-                                    }
-                                } else if (vinyl && !compact && rotatePill != null && pane == PlayerPane.Main && queuePreview == null && (deckVisible || reveal.value > 0f)) {
-                                    Box(
-                                        Modifier
-                                            .align(Alignment.BottomEnd)
-                                            .padding(end = 14.dp)
-                                            .offset { IntOffset(0, -(footerHeight + controlsHeight.roundToPx())) }
-                                            .graphicsLayer {
-                                                alpha = reveal.value
-                                                translationY = (1f - reveal.value) * footerHeight
-                                            },
-                                    ) {
-                                        rotatePill()
                                     }
                                 }
                             }
@@ -2308,3 +2321,62 @@ private fun CassetteFullScreenControls(
         actions()
     }
 }
+
+/**
+ * The transport every object skin shares with Default: the song's time on a bar
+ * (left out where the skin draws its own, as Poster's curved rim does) above
+ * previous, play and next in one row. Built from Default's own pieces so the
+ * skins can't drift from it.
+ */
+@Composable
+private fun SkinTransport(
+    scrubber: Boolean,
+    shown: () -> Float,
+    durationMs: Long,
+    canSeek: Boolean,
+    onScrub: (Float) -> Unit,
+    onScrubFinished: () -> Unit,
+    isPlaying: Boolean,
+    isLoading: Boolean,
+    previousEnabled: Boolean,
+    nextEnabled: Boolean,
+    previousSong: Song?,
+    nextSong: Song?,
+    swipe: AlternateTrackSwipe,
+    reduceAnimation: Boolean,
+    onPrevious: () -> Unit,
+    onPlayPause: () -> Unit,
+    onNext: () -> Unit,
+    horizontalPadding: Dp = 20.dp,
+) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = horizontalPadding)) {
+        if (scrubber) {
+            PlayerScrubber(
+                shown = shown,
+                durationMs = durationMs,
+                loading = false,
+                mixing = false,
+                transitionWindow = null,
+                onScrub = { if (canSeek) onScrub(it) },
+                onScrubFinished = onScrubFinished,
+            )
+        }
+        TransportRow(
+            isPlaying = isPlaying,
+            isLoading = isLoading,
+            previousEnabled = previousEnabled,
+            nextEnabled = nextEnabled,
+            onPrevious = {
+                if (!reduceAnimation) swipe.expectTrack(previousSong, 1f)
+                onPrevious()
+            },
+            onPlayPause = onPlayPause,
+            onNext = {
+                if (!reduceAnimation) swipe.expectTrack(nextSong, -1f)
+                onNext()
+            },
+            compact = true,
+        )
+    }
+}
+

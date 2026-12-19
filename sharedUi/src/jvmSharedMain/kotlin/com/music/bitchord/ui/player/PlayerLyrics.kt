@@ -3366,7 +3366,8 @@ private fun CurrentLyricLine(
                         color = LocalPlayerAccent.current,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        rise = lyricsStyle.rises && !reduceAnimation,
+                        // A word lifting out of a single short line reads as a glitch; the sweep carries it here.
+                        rise = false,
                         feather = itemIndex == index || lyricsStyle == LyricsStyle.WAVE,
                         shimmer = lyricsStyle.shimmers && !reduceAnimation && !lessBlur,
                         glowAlpha = if (itemIndex == index) glow else 0f,
