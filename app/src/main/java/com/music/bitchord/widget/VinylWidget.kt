@@ -1,5 +1,7 @@
 package com.music.bitchord.widget
 
+import com.music.bitchord.ui.player.CassetteFace
+import com.music.bitchord.ui.share.TapeDeckPainter
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -92,52 +94,18 @@ open class VinylWidget : AppWidgetProvider() {
             val size = RECORD_PX
             val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
             val w = size * 0.96f
-            val h = w / (100f / 63.8f)
+            val h = w / CassetteFace.ASPECT
             val l = (size - w) / 2f
             val t = (size - h) / 2f
-            val r = w * 0.04f
-            paint.color = 0xFF151517.toInt()
-            canvas.drawRoundRect(l, t + 4f, l + w, t + h + 4f, r, r, paint)
-            paint.color = 0xFF2A2A2E.toInt()
-            canvas.drawRoundRect(l, t, l + w, t + h, r, r, paint)
-            val label = RectF(l + w * 0.07f, t + h * 0.08f, l + w * 0.93f, t + h * 0.64f)
-            if (cover != null) {
-                val side = minOf(cover.width, cover.height)
-                val srcH = (side * label.height() / label.width()).toInt().coerceAtLeast(1)
-                val src = android.graphics.Rect(
-                    (cover.width - side) / 2, (cover.height - srcH) / 2,
-                    (cover.width + side) / 2, (cover.height + srcH) / 2,
-                )
-                canvas.drawBitmap(cover, src, label, paint)
-            } else {
-                paint.color = 0xFF8E2DE2.toInt()
-                canvas.drawRect(label, paint)
-            }
-            paint.color = 0xE6141416.toInt()
-            val win = RectF(l + w * 0.24f, t + h * 0.30f, l + w * 0.76f, t + h * 0.54f)
-            canvas.drawRoundRect(win, win.height() / 2f, win.height() / 2f, paint)
-            val hub = win.height() * 0.2f
-            for ((x, tape) in listOf(0.355f to 0.46f, 0.645f to 0.31f)) {
-                val cx = l + w * x
-                val cy = win.centerY()
-                paint.color = 0xFF4A2E1E.toInt()
-                canvas.drawCircle(cx, cy, win.height() * tape, paint)
-                paint.color = 0xFFF2F2F2.toInt()
-                canvas.drawCircle(cx, cy, hub, paint)
-                paint.color = 0xFF1C1C1E.toInt()
-                canvas.drawCircle(cx, cy, hub * 0.3f, paint)
-            }
-            val strip = android.graphics.Path().apply {
-                moveTo(l + w * 0.20f, t + h)
-                lineTo(l + w * 0.25f, t + h * 0.77f)
-                lineTo(l + w * 0.75f, t + h * 0.77f)
-                lineTo(l + w * 0.80f, t + h)
-                close()
-            }
-            paint.color = 0xFF222226.toInt()
-            canvas.drawPath(strip, paint)
+            val tape = TapeDeckPainter()
+            tape.drawCassetteStill(canvas, l, t, w, shell = 0xFF2A2A2E.toInt(), cover = cover, fallback = 0xFF8E2DE2.toInt())
+            // Still, like the record widget: the reels as they sit a third of the way in.
+            tape.drawCassetteReels(
+                canvas, l, t, w,
+                leftPack = CassetteFace.leftPack(0.3f), rightPack = CassetteFace.rightPack(0.3f),
+                leftAngle = 0f, rightAngle = 0f, progress = 0.3f,
+            )
             return bitmap
         }
 

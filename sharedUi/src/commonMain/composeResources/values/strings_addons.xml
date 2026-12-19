@@ -5,4 +5,6 @@
     <string name="vinyl_medium_record">Record</string>
     <string name="vinyl_medium_cassette">Cassette</string>
     <string name="vinyl_cassette_color">Cassette color</string>
+    <string name="vinyl_medium_reel">Reel-to-Reel</string>
+    <string name="vinyl_reel_color">Reel color</string>
 </resources>

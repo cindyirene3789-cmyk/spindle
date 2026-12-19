@@ -38,6 +38,8 @@ data class SavedSettings(
     val vinylCustomColor: Int = 0xFF275C79.toInt(),
     val vinylSecondaryColor: Int? = null,
     val cassette: Boolean = false,
+    /** Record, Cassette or Reel-to-Reel by name; absent in files from before Reel-to-Reel. */
+    val medium: String? = null,
     val cassetteLandscapeFullScreen: Boolean = false,
     val repeatMode: Int = 0,
     val shuffle: Boolean = false,
@@ -86,7 +88,7 @@ class DesktopSettings(private val file: File = defaultFile()) : PlayerSettingsSo
             finish = enumOr(saved.vinylFinish, VinylFinish.PLAIN),
             customColor = saved.vinylCustomColor,
             secondaryColor = saved.vinylSecondaryColor,
-            cassette = saved.cassette,
+            medium = com.music.bitchord.data.settings.VinylMedium.fromSaved(saved.medium, saved.cassette),
         ),
     )
     override val vinylAppearance = _vinylAppearance.asStateFlow()
@@ -278,6 +280,7 @@ class DesktopSettings(private val file: File = defaultFile()) : PlayerSettingsSo
             vinylCustomColor = v.customColor,
             vinylSecondaryColor = v.secondaryColor,
             cassette = v.cassette,
+            medium = v.medium.name,
             cassetteLandscapeFullScreen = cassetteLandscapeFullScreen.value,
             repeatMode = repeatMode.value,
             shuffle = shuffle.value,

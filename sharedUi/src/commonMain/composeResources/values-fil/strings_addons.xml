@@ -4,4 +4,6 @@
     <string name="vinyl_medium_record">Plaka</string>
     <string name="vinyl_medium_cassette">Cassette</string>
     <string name="vinyl_cassette_color">Kulay ng cassette</string>
+    <string name="vinyl_medium_reel">Reel-to-Reel</string>
+    <string name="vinyl_reel_color">Kulay ng reel</string>
 </resources>

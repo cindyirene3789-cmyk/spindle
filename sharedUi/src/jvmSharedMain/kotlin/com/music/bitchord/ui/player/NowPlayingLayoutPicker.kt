@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import com.music.bitchord.data.settings.PlayerTheme
 import com.music.bitchord.data.settings.NowPlayingLayout
+import com.music.bitchord.data.settings.VinylMedium
 import com.music.bitchord.sharedui.resources.*
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -90,22 +91,23 @@ fun NowPlayingLayoutPicker(
     defaultArtworkFullBleed: Boolean? = null,
     defaultPlayerTheme: PlayerTheme? = null,
     availableHeight: androidx.compose.ui.unit.Dp? = null,
-    /** Saves Record or Cassette for the Vinyl layout. Without it there is no Cassette card. */
-    onChooseCassette: ((Boolean) -> Unit)? = null,
+    /** Saves Record, Cassette or Reel-to-Reel for the Vinyl layout. Without it there are no tape cards. */
+    onChooseMedium: ((VinylMedium) -> Unit)? = null,
 ) {
     val vinylLook by PlayerSettings.vinylAppearance.collectAsStateWithLifecycle()
-    val offerCassette = onChooseCassette != null
-    val layouts = remember(offerCassette) {
+    val offerTape = onChooseMedium != null
+    val layouts = remember(offerTape) {
         NowPlayingLayout.entries.flatMap { layout ->
-            if (layout == NowPlayingLayout.VINYL && offerCassette) {
-                listOf(LayoutChoice(layout), LayoutChoice(layout, cassette = true))
+            if (layout == NowPlayingLayout.VINYL && offerTape) {
+                VinylMedium.entries.map { LayoutChoice(layout, it) }
             } else {
                 listOf(LayoutChoice(layout))
             }
         }
     }
     val startCard = layouts.indexOfFirst {
-        it.layout == initialPage && it.cassette == (initialPage == NowPlayingLayout.VINYL && offerCassette && vinylLook.cassette)
+        it.layout == initialPage &&
+            it.medium == if (initialPage == NowPlayingLayout.VINYL && offerTape) vinylLook.medium else VinylMedium.RECORD
     }.coerceAtLeast(0)
     val pages = rememberPagerState(initialPage = startCard) { layouts.size }
     val scope = rememberCoroutineScope()
@@ -130,7 +132,7 @@ fun NowPlayingLayoutPicker(
             Button(
                 onClick = {
                     val choice = layouts[pages.settledPage]
-                    if (choice.layout == NowPlayingLayout.VINYL) onChooseCassette?.invoke(choice.cassette)
+                    if (choice.layout == NowPlayingLayout.VINYL) onChooseMedium?.invoke(choice.medium)
                     onApply(choice.layout)
                 },
                 enabled = !pages.isScrollInProgress,
@@ -170,7 +172,7 @@ fun NowPlayingLayoutPicker(
                         ) {
                             LayoutPreview(
                                 layout = layouts[page].layout,
-                                cassette = layouts[page].cassette,
+                                medium = layouts[page].medium,
                                 artwork = artwork,
                                 hideVolume = hideVolumeFor?.invoke(layouts[page].layout),
                                 fullBleed = defaultArtworkFullBleed,
@@ -228,7 +230,7 @@ fun NowPlayingLayoutPicker(
                             ) {
                                 LayoutPreview(
                                     layout = layouts[page].layout,
-                                    cassette = layouts[page].cassette,
+                                    medium = layouts[page].medium,
                                     artwork = artwork,
                                     hideVolume = hideVolumeFor?.invoke(layouts[page].layout),
                                     fullBleed = defaultArtworkFullBleed,
@@ -285,7 +287,7 @@ fun NowPlayingLayoutPicker(
                     ) { page ->
                         LayoutPreview(
                             layout = layouts[page].layout,
-                            cassette = layouts[page].cassette,
+                            medium = layouts[page].medium,
                             artwork = artwork,
                             hideVolume = hideVolumeFor?.invoke(layouts[page].layout),
                             fullBleed = defaultArtworkFullBleed,
@@ -303,12 +305,15 @@ fun NowPlayingLayoutPicker(
     }
 }
 
-/** One card in the picker. Cassette is the Vinyl layout playing a tape: the same player, its own card. */
-private data class LayoutChoice(val layout: NowPlayingLayout, val cassette: Boolean = false)
+/** One card in the picker. Cassette and Reel-to-Reel are the Vinyl layout playing tape: the same player, their own cards. */
+private data class LayoutChoice(val layout: NowPlayingLayout, val medium: VinylMedium = VinylMedium.RECORD)
 
 @Composable
-private fun layoutChoiceLabel(choice: LayoutChoice): String =
-    if (choice.cassette) stringResource(Res.string.vinyl_medium_cassette) else nowPlayingLayoutLabel(choice.layout)
+private fun layoutChoiceLabel(choice: LayoutChoice): String = when (choice.medium) {
+    VinylMedium.RECORD -> nowPlayingLayoutLabel(choice.layout)
+    VinylMedium.CASSETTE -> stringResource(Res.string.vinyl_medium_cassette)
+    VinylMedium.REEL -> stringResource(Res.string.vinyl_medium_reel)
+}
 
 /** The phone-sized screen a preview draws before scaling it into its card. */
 private val STAGE_SHORT_SIDE = 408.dp
@@ -320,14 +325,14 @@ private val LANDSCAPE_PREVIEW_RATIO = STAGE_LONG_SIDE / STAGE_SHORT_SIDE
 private fun LayoutPreview(
     layout: NowPlayingLayout, artwork: Any?, hideVolume: Boolean?,
     fullBleed: Boolean?, playerTheme: PlayerTheme?, modifier: Modifier,
-    landscape: Boolean = false, highlighted: Boolean = false, cassette: Boolean = false,
+    landscape: Boolean = false, highlighted: Boolean = false, medium: VinylMedium = VinylMedium.RECORD,
 ) {
     val savedHideVolume by PlayerSettings.hideVolumeBarFor(layout).collectAsStateWithLifecycle()
     val volumeHidden = hideVolume ?: savedHideVolume
     val shape = RoundedCornerShape(22.dp)
     val tint = MaterialTheme.colorScheme.primary
     val ink = MaterialTheme.colorScheme.onSurface
-    val track = Song("layout-preview", layoutChoiceLabel(LayoutChoice(layout, cassette)), "", artwork as? String)
+    val track = Song("layout-preview", layoutChoiceLabel(LayoutChoice(layout, medium)), "", artwork as? String)
     val vinylLook by PlayerSettings.vinylAppearance.collectAsStateWithLifecycle()
     val palette = rememberArtworkPlayerAnalysis(track.thumbnailUrl).accent ?: tint
     val line = stringResource(Res.string.lyrics_style_sample)
@@ -364,7 +369,7 @@ private fun LayoutPreview(
                     )
                 } else androidx.compose.runtime.CompositionLocalProvider(
                     LocalPlayerAccent provides palette,
-                    LocalVinylAppearanceOverride provides vinylLook.copy(cassette = cassette),
+                    LocalVinylAppearanceOverride provides vinylLook.copy(medium = medium),
                 ) {
                     AlternateNowPlaying(
                         layout = layout, song = track, previousSong = null, nextSong = null,

@@ -813,7 +813,7 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                     )
                                                 }
                                             }
-                                            if (vinylStyle.cassette) {
+                                            if (vinylStyle.onTape) {
                                                 CassetteScrubArea(shown, drag, onScrubFinished, onScrubCanceled) { seekingArm = it }
                                             } else VinylTonearm(
                                                 shown, drag, onScrubFinished, onScrubCanceled, { seekingArm = it },
@@ -1095,7 +1095,7 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                 )
                                             }
                                         }
-                                        if (vinylStyle.cassette) {
+                                        if (vinylStyle.onTape) {
                                             CassetteScrubArea(shown, drag, onScrubFinished, onScrubCanceled) { seekingArm = it }
                                         } else VinylTonearm(
                                             shown, drag, onScrubFinished, onScrubCanceled, { seekingArm = it },

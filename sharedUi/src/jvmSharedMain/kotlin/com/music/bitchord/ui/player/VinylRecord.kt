@@ -202,7 +202,7 @@ internal fun VinylArtwork(
             landscape = landscape,
             wholeDisc = wholeDisc,
         )
-        if (showArm && !style.cassette) {
+        if (showArm && !style.onTape) {
             VinylTonearm(
                 shown, onScrub, onFinish, onCancel, { seeking = it }, reduced, blurReduced, moving,
                 Modifier.fillMaxSize(),
@@ -327,6 +327,18 @@ internal fun VinylDisc(
             landscape = landscape,
             wholeDisc = wholeDisc,
             fullScreen = cassetteFullScreen,
+        )
+        return
+    }
+    if (style.medium == com.music.bitchord.data.settings.VinylMedium.REEL) {
+        ReelToReel(
+            artwork, trackKey, style, palette, spin, shown, modifier,
+            labelPlacement = labelPlacement,
+            coverAlpha = coverAlpha,
+            mountTopInset = mountTopInset,
+            maxDiscBottom = maxDiscBottom,
+            landscape = landscape,
+            wholeDisc = wholeDisc,
         )
         return
     }

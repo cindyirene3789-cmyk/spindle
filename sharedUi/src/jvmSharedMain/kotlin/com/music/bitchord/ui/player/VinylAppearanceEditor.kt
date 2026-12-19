@@ -78,8 +78,8 @@ fun VinylAppearanceEditor(
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     val backdropBase = Color(0xFF141417)
     val backdropTint = lerp(backdropBase, activePalette, 0.34f)
-    // A cassette's shell takes the colour choice; finishes are a record's alone.
-    val colorEditable = value.cassette ||
+    // A cassette's shell and a reel's plastic take the colour choice; finishes are a record's alone.
+    val colorEditable = value.onTape ||
         (value.finish != VinylFinish.PICTURE_DISC && value.finish != VinylFinish.GOLD_RECORD)
     val usesAccent = value.finish != VinylFinish.PLAIN && value.finish != VinylFinish.TRANSLUCENT
 
@@ -124,15 +124,22 @@ fun VinylAppearanceEditor(
                     options = listOf(
                         stringResource(Res.string.vinyl_medium_record),
                         stringResource(Res.string.vinyl_medium_cassette),
+                        stringResource(Res.string.vinyl_medium_reel),
                     ),
-                    selectedIndex = if (value.cassette) 1 else 0,
-                    onSelect = { index -> onChange(value.copy(cassette = index == 1)) },
+                    selectedIndex = value.medium.ordinal,
+                    onSelect = { index -> onChange(value.copy(medium = com.music.bitchord.data.settings.VinylMedium.entries[index])) },
                 )
             }
             if (colorEditable) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        stringResource(if (value.cassette) Res.string.vinyl_cassette_color else Res.string.vinyl_color),
+                        stringResource(
+                            when (value.medium) {
+                                com.music.bitchord.data.settings.VinylMedium.RECORD -> Res.string.vinyl_color
+                                com.music.bitchord.data.settings.VinylMedium.CASSETTE -> Res.string.vinyl_cassette_color
+                                com.music.bitchord.data.settings.VinylMedium.REEL -> Res.string.vinyl_reel_color
+                            },
+                        ),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -256,7 +263,7 @@ fun VinylAppearanceEditor(
                 }
             }
 
-            if (!value.cassette) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (!value.onTape) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     stringResource(Res.string.vinyl_finish),
                     style = MaterialTheme.typography.titleMedium,

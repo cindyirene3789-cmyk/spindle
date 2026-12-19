@@ -41,12 +41,29 @@ jobs:
       - name: Build the installer
         run: env -u ANDROID_HOME -u ANDROID_SDK_ROOT ./gradlew :desktop:packageMsi --console=plain
 
-      - name: Install it quietly and run the app's self-check
+      # PowerShell, not bash: msiexec's switches survive it untouched, and the
+      # wait has a limit, so a stuck installer fails in minutes rather than
+      # holding the runner until the job's own limit.
+      - name: Install it quietly
+        shell: pwsh
+        timeout-minutes: 10
         run: |
-          msi=$(ls desktop/build/compose/binaries/main/msi/*.msi)
-          echo "Installer: $msi ($(stat -c %s "$msi") bytes)"
-          msiexec //i "$(cygpath -w "$msi")" //qn //l*v install.log
-          sleep 5
+          $msi = (Get-ChildItem desktop/build/compose/binaries/main/msi/*.msi | Select-Object -First 1).FullName
+          Write-Host "Installer: $msi ($((Get-Item $msi).Length) bytes)"
+          $log = Join-Path $PWD 'install.log'
+          $p = Start-Process msiexec.exe -ArgumentList @('/i', "`"$msi`"", '/qn', '/norestart', '/l*v', "`"$log`"") -PassThru
+          if (-not $p.WaitForExit(300000)) {
+            $p.Kill()
+            Write-Host 'The installer did not finish within 5 minutes.'
+            if (Test-Path $log) { Get-Content $log -Tail 60 }
+            exit 1
+          }
+          Write-Host "Installer exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { if (Test-Path $log) { Get-Content $log -Tail 60 }; exit $p.ExitCode }
+
+      - name: Run the app's self-check
+        timeout-minutes: 10
+        run: |
           exe=$(find "$LOCALAPPDATA" "$PROGRAMFILES" -name Spindle.exe -path '*Spindle*' 2>/dev/null | head -1)
           [ -n "$exe" ] || { echo "Spindle.exe not found after install"; tail -50 install.log; exit 1; }
           home=$(dirname "$exe")
@@ -59,6 +76,7 @@ jobs:
       # pictures taken up to that point are still uploaded.
       - name: Screen tour
         continue-on-error: true
+        timeout-minutes: 20
         run: env -u ANDROID_HOME -u ANDROID_SDK_ROOT ./gradlew :desktop:test --tests '*ScreenTourTest*' "-PuiTour=$(cygpath -w "$PWD/tour")" --console=plain
 
       - name: Upload the installer

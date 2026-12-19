@@ -168,7 +168,7 @@ private fun VinylShareScreen(song: SharedSong, onClose: () -> Unit) {
     val eyebrow = stringResource(if (song.isPlaylist) R.string.vinyl_share_my_playlist else R.string.vinyl_share_now_spinning)
     // The song's own colour to start with; the listener can pick another below the preview.
     var accent by remember(song.title) { mutableIntStateOf(vinylColourArgb(song.title)) }
-    var cassette by remember { mutableStateOf(false) }
+    var medium by remember { mutableStateOf(com.music.bitchord.data.settings.VinylMedium.RECORD) }
     var video by remember { mutableStateOf<File?>(null) }
     var busy by remember { mutableStateOf<Busy?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -177,9 +177,9 @@ private fun VinylShareScreen(song: SharedSong, onClose: () -> Unit) {
     val cover by produceState<CoverState>(CoverState.Loading, song) {
         value = CoverState.Ready(loadVinylCover(context, song.coverUrl))
     }
-    val painter by produceState<VinylFramePainter?>(null, cover, accent, cassette) {
+    val painter by produceState<VinylFramePainter?>(null, cover, accent, medium) {
         val loaded = cover as? CoverState.Ready ?: return@produceState
-        value = vinylPainter(context, VinylCard(song.title, song.artist, eyebrow, loaded.bitmap, accent, cassette))
+        value = vinylPainter(context, VinylCard(song.title, song.artist, eyebrow, loaded.bitmap, accent, medium))
     }
     // The buttons wait for the drawing in the chosen colour, so the clip is never the old one.
     val ready = painter?.card?.colour == accent && busy == null
@@ -244,14 +244,18 @@ private fun VinylShareScreen(song: SharedSong, onClose: () -> Unit) {
         }
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for ((onCassette, label) in listOf(false to R.string.share_on_record, true to R.string.share_on_cassette)) {
-                val picked = cassette == onCassette
+            for ((choice, label) in listOf(
+                com.music.bitchord.data.settings.VinylMedium.RECORD to R.string.share_on_record,
+                com.music.bitchord.data.settings.VinylMedium.CASSETTE to R.string.share_on_cassette,
+                com.music.bitchord.data.settings.VinylMedium.REEL to R.string.share_on_reel,
+            )) {
+                val picked = medium == choice
                 androidx.compose.material3.FilterChip(
                     selected = picked,
                     enabled = busy == null,
                     onClick = {
                         if (!picked) {
-                            cassette = onCassette
+                            medium = choice
                             // The clip already made shows the other one.
                             video = null
                             message = null

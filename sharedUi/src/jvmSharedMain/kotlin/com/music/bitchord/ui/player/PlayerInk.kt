@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.Color
  */
 internal val LocalPlayerAccent = compositionLocalOf { Color.White }
 
-/** The layout picker's cards: draw this vinyl look instead of the saved one (Record vs Cassette). */
+/** The layout picker's cards: draw this vinyl look instead of the saved one (Record, Cassette or Reel-to-Reel). */
 internal val LocalVinylAppearanceOverride =
     compositionLocalOf<com.music.bitchord.data.settings.VinylAppearance?> { null }
 

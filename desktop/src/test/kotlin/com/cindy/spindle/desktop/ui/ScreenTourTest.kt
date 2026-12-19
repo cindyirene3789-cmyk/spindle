@@ -21,6 +21,7 @@ import com.cindy.spindle.desktop.settings.DesktopSettings
 import com.music.bitchord.data.model.SearchResult
 import com.music.bitchord.data.model.UiState
 import com.music.bitchord.data.settings.NowPlayingLayout
+import com.music.bitchord.data.settings.VinylMedium
 import com.music.bitchord.ui.player.PlayerPlatform
 import com.music.bitchord.ui.player.RepeatModes
 import org.junit.Assume.assumeTrue
@@ -116,7 +117,9 @@ class ScreenTourTest {
             settle(2_500)
             shot("04c-player-poster-lyrics-1min")
             settings.setLayout(NowPlayingLayout.VINYL); settle(2_000); shot("05-player-vinyl")
-            settings.setVinylAppearance(settings.vinylAppearance.value.copy(cassette = true)); settle(2_000); shot("06-player-cassette")
+            settings.setVinylAppearance(settings.vinylAppearance.value.copy(medium = VinylMedium.CASSETTE)); settle(2_000); shot("06-player-cassette")
+            settings.setVinylAppearance(settings.vinylAppearance.value.copy(medium = VinylMedium.REEL)); settle(2_000); shot("06b-player-reel")
+            settings.setVinylAppearance(settings.vinylAppearance.value.copy(medium = VinylMedium.RECORD))
             settings.setLayout(NowPlayingLayout.POSTER); settle(2_000); shot("07-player-poster")
             settings.setLayout(NowPlayingLayout.DEFAULT)
 

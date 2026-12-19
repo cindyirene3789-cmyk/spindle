@@ -176,7 +176,7 @@ fun NowPlayingPage(
                     onDismiss = { pickerOpen = false },
                     artwork = song.thumbnailUrl,
                     availableHeight = 760.dp,
-                    onChooseCassette = { settings.setVinylAppearance(settings.vinylAppearance.value.copy(cassette = it)) },
+                    onChooseMedium = { settings.setVinylAppearance(settings.vinylAppearance.value.copy(medium = it)) },
                 )
             }
         }

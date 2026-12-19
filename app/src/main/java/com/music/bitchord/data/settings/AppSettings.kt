@@ -852,6 +852,7 @@ object AppSettings {
     private const val VINYL_CUSTOM_COLOR = "vinyl_custom_color"
     private const val VINYL_SECONDARY_COLOR = "vinyl_secondary_color"
     private const val VINYL_CASSETTE = "vinyl_cassette"
+    private const val VINYL_MEDIUM = "vinyl_medium"
     val playerTheme = MutableStateFlow(PlayerTheme.DEFAULT)
 
     /** Restores the expanded player to the surface the listener left open. */
@@ -1479,7 +1480,7 @@ object AppSettings {
             finish = VinylFinish.entries.firstOrNull { it.name == vinylFinish } ?: defaultVinyl.finish,
             customColor = prefs.getInt(VINYL_CUSTOM_COLOR, defaultVinyl.customColor),
             secondaryColor = if (prefs.contains(VINYL_SECONDARY_COLOR)) prefs.getInt(VINYL_SECONDARY_COLOR, 0) else null,
-            cassette = prefs.getBoolean(VINYL_CASSETTE, false),
+            medium = VinylMedium.fromSaved(prefs.getString(VINYL_MEDIUM, null), prefs.getBoolean(VINYL_CASSETTE, false)),
         )
         val savedLyricsStyle = prefs.getString(KEY_LYRICS_STYLE, null)
         lyricsStyle.value = LyricsStyle.entries.firstOrNull { it.name == savedLyricsStyle && it != LyricsStyle.DEFAULT }
@@ -2495,6 +2496,8 @@ object AppSettings {
             .putString(VINYL_COLOR_MODE, value.colorMode.name)
             .putString(VINYL_FINISH, value.finish.name)
             .putInt(VINYL_CUSTOM_COLOR, value.customColor)
+            .putString(VINYL_MEDIUM, value.medium.name)
+            // Still written so an older version reading this file keeps the cassette.
             .putBoolean(VINYL_CASSETTE, value.cassette)
         val secondary = value.secondaryColor
         if (secondary == null) editor.remove(VINYL_SECONDARY_COLOR) else editor.putInt(VINYL_SECONDARY_COLOR, secondary)

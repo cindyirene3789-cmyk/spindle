@@ -20,6 +20,7 @@ import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.model.SearchFilter
 import com.music.bitchord.data.model.SearchResult
 import com.music.bitchord.data.settings.NowPlayingLayout
+import com.music.bitchord.data.settings.VinylMedium
 import com.music.bitchord.ui.AppUi
 import com.music.bitchord.ui.player.PlayerPlatform
 import kotlinx.coroutines.runBlocking
@@ -63,7 +64,7 @@ class SpinCheck {
                 .firstNotNullOf { (it as? SearchResult.TopTrack)?.song ?: (it as? SearchResult.Track)?.song }
         }
         val window = FakeWindow()
-        val results = mutableListOf<Triple<String, Int, Int>>()
+        val results = mutableListOf<Spin>()
 
         runDesktopComposeUiTest(width = 1280, height = 840, testTimeout = 5.minutes) {
             mainClock.autoAdvance = false
@@ -103,20 +104,26 @@ class SpinCheck {
             // Compose for Desktop: RESUMED while focused, STARTED behind another app, CREATED minimised.
             for ((label, state) in listOf("active" to Lifecycle.State.RESUMED, "behind" to Lifecycle.State.STARTED, "minimised" to Lifecycle.State.CREATED)) {
                 window.registry.currentState = state
-                settings.setVinylAppearance(settings.vinylAppearance.value.copy(cassette = false))
+                settings.setVinylAppearance(settings.vinylAppearance.value.copy(medium = VinylMedium.RECORD))
                 settings.setLayout(NowPlayingLayout.VINYL)
                 val vinyl = motion("vinyl-$label")
-                settings.setVinylAppearance(settings.vinylAppearance.value.copy(cassette = true))
+                settings.setVinylAppearance(settings.vinylAppearance.value.copy(medium = VinylMedium.CASSETTE))
                 val cassette = motion("cassette-$label")
-                println("SPIN window $label: vinyl $vinyl px, cassette $cassette px changed (playing=${player.state.value.isPlaying} at ${player.position.positionMs} ms)")
-                results += Triple(label, vinyl, cassette)
+                settings.setVinylAppearance(settings.vinylAppearance.value.copy(medium = VinylMedium.REEL))
+                val reel = motion("reel-$label")
+                println("SPIN window $label: vinyl $vinyl px, cassette $cassette px, reel $reel px changed (playing=${player.state.value.isPlaying} at ${player.position.positionMs} ms)")
+                results += Spin(label, vinyl, cassette, reel)
             }
         }
         player.clearQueue()
-        // The record covers far more pixels than the two small reel hubs, hence the two bars.
+        settings.setVinylAppearance(settings.vinylAppearance.value.copy(medium = VinylMedium.RECORD))
+        // The record covers far more pixels than the two small cassette hubs, hence the separate bars.
         val (active, behind, minimised) = results
-        assertTrue(active.second >= 1_000 && active.third >= 60, "Not turning with the window active: $results")
-        assertTrue(behind.second >= 1_000 && behind.third >= 60, "Not turning with the window behind another app: $results")
-        assertTrue(minimised.second < 200, "The record kept turning while minimised: $results")
+        for (spin in listOf(active, behind)) {
+            assertTrue(spin.vinyl >= 1_000 && spin.cassette >= 60 && spin.reel >= 1_000, "Not turning with the window ${spin.label}: $results")
+        }
+        assertTrue(minimised.vinyl < 200, "The record kept turning while minimised: $results")
     }
+
+    private data class Spin(val label: String, val vinyl: Int, val cassette: Int, val reel: Int)
 }

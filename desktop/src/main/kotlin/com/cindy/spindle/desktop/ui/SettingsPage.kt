@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.cindy.spindle.desktop.settings.DesktopSettings
 import com.music.bitchord.data.settings.NowPlayingLayout
+import com.music.bitchord.data.settings.VinylMedium
 
 @Composable
 fun SettingsPage(settings: DesktopSettings) {
@@ -46,11 +47,10 @@ fun SettingsPage(settings: DesktopSettings) {
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LayoutChip("Default", layout == NowPlayingLayout.DEFAULT) { settings.setLayout(NowPlayingLayout.DEFAULT) }
-                LayoutChip("Vinyl", layout == NowPlayingLayout.VINYL && !vinyl.cassette) {
-                    settings.setLayout(NowPlayingLayout.VINYL); settings.setVinylAppearance(vinyl.copy(cassette = false))
-                }
-                LayoutChip("Cassette", layout == NowPlayingLayout.VINYL && vinyl.cassette) {
-                    settings.setLayout(NowPlayingLayout.VINYL); settings.setVinylAppearance(vinyl.copy(cassette = true))
+                for ((label, medium) in listOf("Vinyl" to VinylMedium.RECORD, "Cassette" to VinylMedium.CASSETTE, "Reel-to-Reel" to VinylMedium.REEL)) {
+                    LayoutChip(label, layout == NowPlayingLayout.VINYL && vinyl.medium == medium) {
+                        settings.setLayout(NowPlayingLayout.VINYL); settings.setVinylAppearance(vinyl.copy(medium = medium))
+                    }
                 }
                 NowPlayingLayout.entries.filter { it != NowPlayingLayout.DEFAULT && it != NowPlayingLayout.VINYL }.forEach { other ->
                     LayoutChip(other.name.lowercase().replaceFirstChar { it.uppercase() }, layout == other) { settings.setLayout(other) }

@@ -1555,15 +1555,16 @@ fun SettingsScreen(
                     }
                 }
                 val layoutTitle = stringResource(R.string.now_playing_layout)
-                val onCassette = AppSettings.vinylAppearance.collectAsStateWithLifecycle().value.cassette
+                val vinylMedium = AppSettings.vinylAppearance.collectAsStateWithLifecycle().value.medium
                 row(layoutTitle, "player", "skin", "vinyl", "poster", "default") {
                     SettingsRow(
                         icon = SfIcons.Appearance,
                         title = layoutTitle,
-                        subtitle = if (nowPlayingLayout == NowPlayingLayout.VINYL && onCassette) {
-                            stringResource(R.string.layout_cassette)
-                        } else {
-                            nowPlayingLayoutLabel(nowPlayingLayout)
+                        subtitle = when {
+                            nowPlayingLayout != NowPlayingLayout.VINYL -> nowPlayingLayoutLabel(nowPlayingLayout)
+                            vinylMedium == com.music.bitchord.data.settings.VinylMedium.CASSETTE -> stringResource(R.string.layout_cassette)
+                            vinylMedium == com.music.bitchord.data.settings.VinylMedium.REEL -> stringResource(R.string.layout_reel)
+                            else -> nowPlayingLayoutLabel(nowPlayingLayout)
                         },
                         onClick = { onOpenChoice(SettingsChoiceKind.NOW_PLAYING_LAYOUT) },
                     )
@@ -4328,7 +4329,7 @@ fun SettingsChoicePage(
                     defaultArtworkFullBleed = fullBleed,
                     defaultPlayerTheme = theme,
                     availableHeight = windowHeight,
-                    onChooseCassette = { AppSettings.setVinylAppearance(AppSettings.vinylAppearance.value.copy(cassette = it)) },
+                    onChooseMedium = { AppSettings.setVinylAppearance(AppSettings.vinylAppearance.value.copy(medium = it)) },
                     options = { skin ->
                         Column(Modifier.fillMaxWidth()) {
                             if (skin == NowPlayingLayout.VINYL) {

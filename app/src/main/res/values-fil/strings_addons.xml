@@ -25,10 +25,12 @@
     <string name="wake_alarm_on">Tutugtog ang huli mong pila nang %1$s araw-araw. Gumagana offline ang mga na-download na kanta.</string>
     <string name="share_on_record">Plaka</string>
     <string name="share_on_cassette">Cassette</string>
+    <string name="share_on_reel">Reel-to-Reel</string>
     <string name="widget_cassette_label">Spindle cassette</string>
     <string name="widget_cassette_description">Ang kanta sa isang cassette, may play at pause</string>
     <string name="filipino">Filipino</string>
     <string name="layout_cassette">Cassette</string>
+    <string name="layout_reel">Reel-to-Reel</string>
     <string name="cassette_landscape_full_screen">Buong-screen na cassette sa landscape</string>
     <string name="cassette_landscape_full_screen_subtitle">Punuin ng cassette ang buong screen kapag nakahiga ang phone, nasa ibabaw ang mga control</string>
     <string name="eq_preset_recommended">Inirerekomenda</string>

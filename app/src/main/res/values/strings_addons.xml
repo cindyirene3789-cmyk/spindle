@@ -26,10 +26,12 @@
     <string name="wake_alarm_on">Plays your last queue at %1$s every day. Downloaded songs work offline.</string>
     <string name="share_on_record">Record</string>
     <string name="share_on_cassette">Cassette</string>
+    <string name="share_on_reel">Reel-to-Reel</string>
     <string name="widget_cassette_label">Spindle cassette</string>
     <string name="widget_cassette_description">The song on a cassette, with play and pause</string>
     <string name="filipino">Filipino</string>
     <string name="layout_cassette">Cassette</string>
+    <string name="layout_reel">Reel-to-Reel</string>
     <string name="cassette_landscape_full_screen">Full-screen cassette in landscape</string>
     <string name="cassette_landscape_full_screen_subtitle">Let the cassette fill the whole screen when you turn the phone sideways, with the controls on top</string>
     <string name="eq_preset_recommended">Recommended</string>

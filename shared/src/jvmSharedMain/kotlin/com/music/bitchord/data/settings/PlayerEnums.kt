@@ -41,9 +41,28 @@ data class VinylAppearance(
     val finish: VinylFinish = VinylFinish.PLAIN,
     val customColor: Int = 0xFF275C79.toInt(),
     val secondaryColor: Int? = null,
-    /** Play on a cassette instead of a record: same layout, the tape in the record's place. */
-    val cassette: Boolean = false,
-)
+    /** What plays in the record's place: the record, a cassette or a reel-to-reel deck. Same layout. */
+    val medium: VinylMedium = VinylMedium.RECORD,
+) {
+    val cassette: Boolean get() = medium == VinylMedium.CASSETTE
+
+    /** A cassette or a reel-to-reel: tape, so no tonearm and a drag scrubs. */
+    val onTape: Boolean get() = medium != VinylMedium.RECORD
+}
+
+/** What the Vinyl layout plays on. Saved by name. */
+enum class VinylMedium {
+    RECORD, CASSETTE, REEL;
+
+    companion object {
+        /**
+         * The saved choice. Settings from before Reel-to-Reel only have the old
+         * cassette yes/no, so a missing or unknown name falls back to it.
+         */
+        fun fromSaved(name: String?, legacyCassette: Boolean): VinylMedium =
+            entries.firstOrNull { it.name == name } ?: if (legacyCassette) CASSETTE else RECORD
+    }
+}
 
 enum class LyricsStyle(val rises: Boolean, val blooms: Boolean, val shimmers: Boolean) {
     DEFAULT(rises = true, blooms = true, shimmers = false),

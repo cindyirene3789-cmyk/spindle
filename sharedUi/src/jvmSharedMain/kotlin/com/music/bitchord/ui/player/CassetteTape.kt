@@ -12,6 +12,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -22,8 +23,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -68,50 +71,29 @@ internal fun CassetteTape(
     wholeDisc: Boolean = false,
     fullScreen: Boolean = false,
 ) {
-    // Tape travelled, in reel-hub radii: advances while playing, kept per song.
-    var travel by remember(trackKey) { mutableFloatStateOf(0f) }
-    LaunchedEffect(spin, trackKey) {
-        if (!spin) return@LaunchedEffect
-        var last = 0L
-        while (true) {
-            withFrameNanos { now ->
-                if (last != 0L) travel += (now - last) / 1_000_000_000f * TAPE_SPEED
-                last = now
-            }
-        }
-    }
+    val travel = rememberTapeTravel(spin, trackKey, TAPE_SPEED)
     val shell = shellColour(style, palette)
     BoxWithConstraints(modifier) {
-        val density = LocalDensity.current.density
-        val boxW = maxWidth.value
-        val boxH = maxHeight.value
-        // The room the record would take, so the tape sits where the record
-        // does and stays clear of the controls the layout puts beside it.
-        val g = RecordGeometry(Size(boxW * density, boxH * density), mountTopInset, maxDiscBottom, landscape, wholeDisc)
-        val roomTop = if (landscape || wholeDisc) (g.center.y - g.radius) / density else mountTopInset / density
-        val roomBottom = (g.center.y + g.radius) / density
-        val roomH = (roomBottom - roomTop).coerceAtLeast(1f)
-        val centreX = if (landscape || wholeDisc) g.center.x / density else boxW / 2f
-        // 100 by 63.8 mm, a real compact cassette's face.
-        val w = if (fullScreen) {
-            min(boxW * 0.98f, boxH * ASPECT * 0.98f)
-        } else {
-            min(min(boxW * 0.92f, roomH * ASPECT * 0.92f), if (landscape || wholeDisc) g.radius * 2.2f / density else boxW)
-        }
-        val h = w / ASPECT
-        val left = if (fullScreen) (boxW - w) / 2f else (centreX - w / 2f).coerceIn(0f, (boxW - w).coerceAtLeast(0f))
-        val top = if (fullScreen) (boxH - h) / 2f else roomTop + (roomH - h) / 2f
-        Box(Modifier.offset(left.dp, top.dp).size(w.dp, h.dp)) {
+        val frame = tapeFrame(
+            maxWidth.value, maxHeight.value, LocalDensity.current.density, CassetteFace.ASPECT,
+            mountTopInset, maxDiscBottom, landscape, wholeDisc, fullScreen,
+        )
+        val w = frame.width
+        val h = w / CassetteFace.ASPECT
+        Box(Modifier.offset(frame.left.dp, frame.top.dp).size(w.dp, h.dp)) {
             Canvas(Modifier.fillMaxSize()) { drawShell(shell) }
-            // The label across the top two thirds, the cover filling it.
+            // The cover filling the label.
             AsyncImage(
                 model = artwork,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .offset((w * 0.07f).dp, (h * 0.08f).dp)
-                    .size((w * 0.86f).dp, (h * 0.56f).dp)
-                    .clip(RoundedCornerShape((w * 0.02f).dp))
+                    .offset((w * CassetteFace.LABEL_LEFT).dp, (h * CassetteFace.LABEL_TOP).dp)
+                    .size(
+                        (w * (CassetteFace.LABEL_RIGHT - CassetteFace.LABEL_LEFT)).dp,
+                        (h * (CassetteFace.LABEL_BOTTOM - CassetteFace.LABEL_TOP)).dp,
+                    )
+                    .clip(RoundedCornerShape((w * CassetteFace.LABEL_CORNER).dp))
                     .graphicsLayer { alpha = coverAlpha() }
                     .then(
                         if (labelPlacement != null) {
@@ -122,10 +104,65 @@ internal fun CassetteTape(
                     ),
             )
             Canvas(Modifier.fillMaxSize()) {
-                drawWindow(progress().coerceIn(0f, 1f), travel)
+                drawWindow(progress().coerceIn(0f, 1f), travel.floatValue)
             }
         }
     }
+}
+
+/** Where a tape deck sits in the player, in dp: its left and top edges and its width. */
+internal class TapeFrame(val left: Float, val top: Float, val width: Float)
+
+/**
+ * Fits a deck [aspect] times wider than tall into the room the record would
+ * take, so it sits where the record does and stays clear of the controls the
+ * layout puts beside it. [fullScreen] gives it the whole box instead.
+ */
+internal fun tapeFrame(
+    boxW: Float,
+    boxH: Float,
+    density: Float,
+    aspect: Float,
+    mountTopInset: Int,
+    maxDiscBottom: Float?,
+    landscape: Boolean,
+    wholeDisc: Boolean,
+    fullScreen: Boolean,
+): TapeFrame {
+    val g = RecordGeometry(Size(boxW * density, boxH * density), mountTopInset, maxDiscBottom, landscape, wholeDisc)
+    val roomTop = if (landscape || wholeDisc) (g.center.y - g.radius) / density else mountTopInset / density
+    val roomBottom = (g.center.y + g.radius) / density
+    val roomH = (roomBottom - roomTop).coerceAtLeast(1f)
+    val centreX = if (landscape || wholeDisc) g.center.x / density else boxW / 2f
+    val w = if (fullScreen) {
+        min(boxW * 0.98f, boxH * aspect * 0.98f)
+    } else {
+        min(min(boxW * 0.92f, roomH * aspect * 0.92f), if (landscape || wholeDisc) g.radius * 2.2f / density else boxW)
+    }
+    val h = w / aspect
+    val left = if (fullScreen) (boxW - w) / 2f else (centreX - w / 2f).coerceIn(0f, (boxW - w).coerceAtLeast(0f))
+    val top = if (fullScreen) (boxH - h) / 2f else roomTop + (roomH - h) / 2f
+    return TapeFrame(left, top, w)
+}
+
+/**
+ * Tape travelled, in units the deck's own drawing turns into reel angles:
+ * advances while [spin], kept per song, and only redraws what reads it.
+ */
+@Composable
+internal fun rememberTapeTravel(spin: Boolean, trackKey: String, speed: Float): MutableFloatState {
+    val travel = remember(trackKey) { mutableFloatStateOf(0f) }
+    LaunchedEffect(spin, trackKey) {
+        if (!spin) return@LaunchedEffect
+        var last = 0L
+        while (true) {
+            withFrameNanos { now ->
+                if (last != 0L) travel.floatValue += (now - last) / 1_000_000_000f * speed
+                last = now
+            }
+        }
+    }
+    return travel
 }
 
 /** A horizontal drag across the cassette moves through the song, like the tonearm on a record. */
@@ -184,104 +221,186 @@ internal fun Modifier.cassetteScrub(
     }
 }
 
-private fun shellColour(style: VinylAppearance, palette: Color): Color = when (style.colorMode) {
+internal fun shellColour(style: VinylAppearance, palette: Color): Color = when (style.colorMode) {
     VinylColorMode.BLACK -> Color(0xFF2A2A2E)
     VinylColorMode.ALBUM -> lerp(palette, Color.Black, 0.35f)
     VinylColorMode.CUSTOM -> Color(style.customColor)
 }
 
+/** Smoky plastic with a metal edge, an inner frame, corner screws and the strip at the foot. */
 private fun DrawScope.drawShell(shell: Color) {
     val w = size.width
     val h = size.height
-    val r = CornerRadius(w * 0.04f)
-    drawRoundRect(lerp(shell, Color.Black, 0.45f), topLeft = Offset(0f, h * 0.012f), size = size, cornerRadius = r)
-    drawRoundRect(shell, size = Size(w, h * 0.985f), cornerRadius = r)
+    val r = CornerRadius(w * CassetteFace.CORNER)
+    drawRoundRect(Color.Black.copy(alpha = 0.45f), topLeft = Offset(0f, h * 0.015f), size = size, cornerRadius = r)
+    val body = Size(w, h * 0.985f)
+    drawRoundRect(
+        Brush.verticalGradient(
+            listOf(lerp(shell, Color.White, 0.12f), shell, lerp(shell, Color.Black, 0.30f)),
+            endY = body.height,
+        ),
+        size = body,
+        cornerRadius = r,
+    )
+    // The metal edge, drawn just inside the outline so a tape flush with the screen's edge keeps all of it.
+    val rim = w * CassetteFace.RIM
+    drawRoundRect(
+        Brush.verticalGradient(
+            listOf(Color.White.copy(alpha = 0.60f), Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.38f)),
+            endY = body.height,
+        ),
+        topLeft = Offset(rim / 2f, rim / 2f),
+        size = Size(w - rim, body.height - rim),
+        cornerRadius = CornerRadius(r.x - rim / 2f),
+        style = Stroke(width = rim),
+    )
+    val inset = w * CassetteFace.FRAME_INSET
+    val frame = Size(w - inset * 2f, body.height - inset * 2f)
+    val frameCorner = CornerRadius(w * CassetteFace.CORNER * 0.6f)
+    drawRoundRect(Color.Black.copy(alpha = 0.40f), Offset(inset, inset), frame, frameCorner, style = Stroke(w * 0.004f))
     drawRoundRect(
         Color.White.copy(alpha = 0.10f),
-        size = Size(w, h * 0.985f),
-        cornerRadius = r,
-        style = Stroke(width = w * 0.006f),
+        Offset(inset + w * 0.004f, inset + w * 0.004f),
+        Size(frame.width - w * 0.008f, frame.height - w * 0.008f),
+        frameCorner,
+        style = Stroke(w * 0.003f),
     )
-    // The raised strip at the bottom where the tape meets the heads.
     val strip = Path().apply {
-        moveTo(w * 0.20f, h * 0.985f)
-        lineTo(w * 0.25f, h * 0.76f)
-        lineTo(w * 0.75f, h * 0.76f)
-        lineTo(w * 0.80f, h * 0.985f)
+        moveTo(w * CassetteFace.STRIP_BOTTOM_LEFT, body.height)
+        lineTo(w * CassetteFace.STRIP_TOP_LEFT, h * CassetteFace.STRIP_TOP)
+        lineTo(w * CassetteFace.STRIP_TOP_RIGHT, h * CassetteFace.STRIP_TOP)
+        lineTo(w * CassetteFace.STRIP_BOTTOM_RIGHT, body.height)
         close()
     }
-    drawPath(strip, lerp(shell, Color.Black, 0.22f))
-    for (x in listOf(0.34f, 0.5f, 0.66f)) {
-        drawCircle(Color.Black.copy(alpha = 0.55f), radius = w * 0.016f, center = Offset(w * x, h * 0.885f))
+    drawPath(strip, lerp(shell, Color.Black, 0.32f))
+    drawPath(strip, Color.White.copy(alpha = 0.16f), style = Stroke(w * 0.003f))
+    val holesY = h * CassetteFace.HOLES_Y
+    for (x in CassetteFace.ROUND_HOLES_X) {
+        val c = Offset(w * x, holesY)
+        drawCircle(Color(0xFF0B0B0C), radius = w * CassetteFace.ROUND_HOLE_R, center = c)
+        drawCircle(Color.White.copy(alpha = 0.20f), radius = w * CassetteFace.ROUND_HOLE_R, center = c, style = Stroke(w * 0.003f))
     }
-    for ((x, y) in listOf(0.035f to 0.05f, 0.965f to 0.05f, 0.035f to 0.93f, 0.965f to 0.93f, 0.5f to 0.04f)) {
-        drawCircle(Color.Black.copy(alpha = 0.35f), radius = w * 0.011f, center = Offset(w * x, h * y))
-        drawCircle(Color.White.copy(alpha = 0.18f), radius = w * 0.004f, center = Offset(w * x, h * y))
+    val side = w * CassetteFace.SQUARE_HOLE
+    for (x in CassetteFace.SQUARE_HOLES_X) {
+        val tl = Offset(w * x - side / 2f, holesY - side / 2f)
+        drawRoundRect(Color(0xFF0B0B0C), tl, Size(side, side), CornerRadius(side * 0.2f))
+        drawRoundRect(Color.White.copy(alpha = 0.20f), tl, Size(side, side), CornerRadius(side * 0.2f), style = Stroke(w * 0.003f))
     }
+    drawScrew(Offset(w * 0.5f, h * CassetteFace.BOTTOM_SCREW_Y), w * CassetteFace.BOTTOM_SCREW_R)
+    val screws = CassetteFace.SCREWS
+    for (i in screws.indices step 2) drawScrew(Offset(w * screws[i], h * screws[i + 1]), w * CassetteFace.SCREW_R)
+}
+
+/** A cross-head screw. Shared with the reel-to-reel deck. */
+internal fun DrawScope.drawScrew(c: Offset, r: Float) {
+    drawCircle(
+        Brush.radialGradient(listOf(Color(0xFFEDEDF0), Color(0xFF85858B)), center = c - Offset(r * 0.35f, r * 0.35f), radius = r * 1.5f),
+        radius = r,
+        center = c,
+    )
+    drawCircle(Color.Black.copy(alpha = 0.55f), radius = r, center = c, style = Stroke(r * 0.18f))
+    val arm = r * 0.55f
+    val slot = Color(0xFF34343A)
+    drawLine(slot, Offset(c.x - arm, c.y), Offset(c.x + arm, c.y), strokeWidth = r * 0.22f)
+    drawLine(slot, Offset(c.x, c.y - arm), Offset(c.x, c.y + arm), strokeWidth = r * 0.22f)
 }
 
 private fun DrawScope.drawWindow(progress: Float, travel: Float) {
     val w = size.width
     val h = size.height
-    // The clear window across the middle of the label, where the reels show.
-    val winTop = h * 0.30f
-    val winH = h * 0.24f
-    val winLeft = w * 0.24f
-    val winW = w * 0.52f
+    // A thin dark edge round the label.
     drawRoundRect(
-        Color(0xE6141416),
-        topLeft = Offset(winLeft, winTop),
-        size = Size(winW, winH),
-        cornerRadius = CornerRadius(winH * 0.5f),
+        Color.Black.copy(alpha = 0.45f),
+        topLeft = Offset(w * CassetteFace.LABEL_LEFT, h * CassetteFace.LABEL_TOP),
+        size = Size(w * (CassetteFace.LABEL_RIGHT - CassetteFace.LABEL_LEFT), h * (CassetteFace.LABEL_BOTTOM - CassetteFace.LABEL_TOP)),
+        cornerRadius = CornerRadius(w * CassetteFace.LABEL_CORNER),
+        style = Stroke(w * 0.004f),
     )
+    val winLeft = w * CassetteFace.WINDOW_LEFT
+    val winTop = h * CassetteFace.WINDOW_TOP
+    val winW = w * (CassetteFace.WINDOW_RIGHT - CassetteFace.WINDOW_LEFT)
+    val winH = h * (CassetteFace.WINDOW_BOTTOM - CassetteFace.WINDOW_TOP)
+    val corner = CornerRadius(winH * 0.5f)
+    drawRoundRect(Color(0xF20E0E10), topLeft = Offset(winLeft, winTop), size = Size(winW, winH), cornerRadius = corner)
     val cy = winTop + winH / 2f
-    val hub = winH * 0.2f
-    // The fullest pack is just under half the window's height, so it stays inside.
-    val full = winH * 0.47f
-    val leftC = Offset(w * 0.355f, cy)
-    val rightC = Offset(w * 0.645f, cy)
-    val leftR = hub + (full - hub) * (1f - progress)
-    val rightR = hub + (full - hub) * progress
-    val tape = Color(0xFF4A2E1E)
+    val hub = winH * CassetteFace.HUB
+    val full = winH * CassetteFace.FULL_PACK
+    val leftC = Offset(w * CassetteFace.LEFT_REEL_X, cy)
+    val rightC = Offset(w * CassetteFace.RIGHT_REEL_X, cy)
+    val leftR = winH * CassetteFace.leftPack(progress)
+    val rightR = winH * CassetteFace.rightPack(progress)
     val window = Path().apply {
-        addRoundRect(
-            androidx.compose.ui.geometry.RoundRect(
-                winLeft, winTop, winLeft + winW, winTop + winH, CornerRadius(winH * 0.5f),
-            ),
-        )
+        addRoundRect(androidx.compose.ui.geometry.RoundRect(winLeft, winTop, winLeft + winW, winTop + winH, corner))
     }
     clipPath(window) {
-        drawCircle(tape, radius = leftR, center = leftC)
-        drawCircle(tape, radius = rightR, center = rightC)
+        for ((c, r) in listOf(leftC to leftR, rightC to rightR)) {
+            drawCircle(
+                Brush.radialGradient(listOf(Color(0xFF6E4A33), Color(0xFF3A2416)), center = c, radius = r.coerceAtLeast(1f)),
+                radius = r,
+                center = c,
+            )
+            drawCircle(Color.White.copy(alpha = 0.30f), radius = full, center = c, style = Stroke(winH * 0.025f))
+        }
+        // The strand running across between the two packs.
+        drawLine(Color(0xFF5A3A26), Offset(leftC.x, cy + leftR), Offset(rightC.x, cy + rightR), strokeWidth = winH * 0.03f)
     }
+    drawRoundRect(
+        Color.White.copy(alpha = 0.26f),
+        topLeft = Offset(winLeft, winTop),
+        size = Size(winW, winH),
+        cornerRadius = corner,
+        style = Stroke(w * 0.004f),
+    )
     // Same tape speed on both reels, so each turns at speed over its own radius.
-    val leftAngle = travel * hub / leftR * DEGREES_PER_RADIAN
-    val rightAngle = travel * hub / rightR * DEGREES_PER_RADIAN
-    drawReel(leftC, hub, leftAngle + progress * 1440f)
-    drawReel(rightC, hub, rightAngle + progress * 1440f)
-    // Glare across the window.
+    drawCassetteHub(leftC, hub, travel * hub / leftR * DEGREES_PER_RADIAN + progress * 1440f)
+    drawCassetteHub(rightC, hub, travel * hub / rightR * DEGREES_PER_RADIAN + progress * 1440f)
     drawLine(
         Color.White.copy(alpha = 0.12f),
         Offset(winLeft + winW * 0.08f, winTop + winH * 0.22f),
         Offset(winLeft + winW * 0.30f, winTop + winH * 0.22f),
         strokeWidth = winH * 0.05f,
     )
+    drawTrack(progress)
 }
 
-/** A white hub with six teeth, turned to [angle] degrees. */
-private fun DrawScope.drawReel(center: Offset, hub: Float, angle: Float) {
-    drawCircle(Color(0xFFF2F2F2), radius = hub, center = center)
+/** A silver-rimmed dark hub with six white teeth, turned to [angle] degrees. */
+private fun DrawScope.drawCassetteHub(center: Offset, hub: Float, angle: Float) {
+    drawCircle(Color(0xFFCFCFD4), radius = hub, center = center)
+    drawCircle(Color(0xFF17171A), radius = hub * 0.80f, center = center)
     rotate(angle, pivot = center) {
         for (i in 0 until 6) {
             val a = i * PI.toFloat() / 3f
-            val tip = Offset(center.x + cos(a) * hub * 0.62f, center.y + sin(a) * hub * 0.62f)
-            drawLine(Color(0xFF1C1C1E), center, tip, strokeWidth = hub * 0.22f)
+            drawLine(
+                Color(0xFFF4F4F6),
+                Offset(center.x + cos(a) * hub * 0.42f, center.y + sin(a) * hub * 0.42f),
+                Offset(center.x + cos(a) * hub * 0.72f, center.y + sin(a) * hub * 0.72f),
+                strokeWidth = hub * 0.16f,
+                cap = StrokeCap.Round,
+            )
         }
     }
-    drawCircle(Color(0xFF1C1C1E), radius = hub * 0.30f, center = center)
+    drawCircle(Color(0xFFBFC0C4), radius = hub * 0.26f, center = center)
+    drawCircle(Color(0xFF2A2A2E), radius = hub * 0.11f, center = center)
 }
 
-private const val ASPECT = 100f / 63.8f
+/** The dotted track under the label, its dot at [progress] through the song. */
+private fun DrawScope.drawTrack(progress: Float) {
+    val w = size.width
+    val h = size.height
+    val y = h * CassetteFace.TRACK_Y
+    val x0 = w * CassetteFace.TRACK_LEFT
+    val x1 = w * CassetteFace.TRACK_RIGHT
+    drawLine(Color.White.copy(alpha = 0.22f), Offset(x0, y), Offset(x1, y), strokeWidth = w * 0.0035f)
+    val tick = h * 0.012f
+    for (i in 0..CassetteFace.TRACK_TICKS) {
+        val x = x0 + (x1 - x0) * i / CassetteFace.TRACK_TICKS
+        drawLine(Color.White.copy(alpha = 0.18f), Offset(x, y - tick), Offset(x, y + tick), strokeWidth = w * 0.002f)
+    }
+    val dot = Offset(x0 + (x1 - x0) * progress, y)
+    drawCircle(Color.White.copy(alpha = 0.22f), radius = w * CassetteFace.TRACK_DOT_R * 2f, center = dot)
+    drawCircle(Color.White, radius = w * CassetteFace.TRACK_DOT_R, center = dot)
+}
+
 /** Hub radii of tape a second: about one turn of an empty reel every two seconds. */
 private const val TAPE_SPEED = 3.2f
-private const val DEGREES_PER_RADIAN = 57.29578f
+internal const val DEGREES_PER_RADIAN = 57.29578f
