@@ -12,8 +12,6 @@ import org.jetbrains.skia.PaintMode
 import org.jetbrains.skia.PaintStrokeCap
 import org.jetbrains.skia.PaintStrokeJoin
 import org.jetbrains.skia.Path
-import org.jetbrains.skia.PathBuilder
-import org.jetbrains.skia.PathDirection
 import org.jetbrains.skia.RRect
 import org.jetbrains.skia.Rect
 import org.jetbrains.skia.SamplingMode
@@ -79,13 +77,13 @@ internal class TapeDeckSkia {
         }
         stroke(0x73000000, w * 0.004f) { canvas.drawRRect(label, it) }
 
-        val strip = PathBuilder()
+        val strip = PathMaker()
             .moveTo(l + w * CassetteFace.STRIP_BOTTOM_LEFT, t + bodyH)
             .lineTo(l + w * CassetteFace.STRIP_TOP_LEFT, t + h * CassetteFace.STRIP_TOP)
             .lineTo(l + w * CassetteFace.STRIP_TOP_RIGHT, t + h * CassetteFace.STRIP_TOP)
             .lineTo(l + w * CassetteFace.STRIP_BOTTOM_RIGHT, t + bodyH)
             .closePath()
-            .detach()
+            .done()
         fill.color = mix(shell, BLACK, 0.32f)
         canvas.drawPath(strip, fill)
         stroke(0x29FFFFFF, w * 0.003f) { canvas.drawPath(strip, it) }
@@ -128,7 +126,7 @@ internal class TapeDeckSkia {
         val rightX = l + w * CassetteFace.RIGHT_REEL_X
         val window = RRect.makeLTRB(box.left, box.top, box.right, box.bottom, winH / 2f)
         canvas.save()
-        canvas.clipPath(PathBuilder().addRRect(window, PathDirection.CLOCKWISE, 0).detach(), ClipMode.INTERSECT, true)
+        canvas.clipPath(PathMaker().addRRect(window).done(), ClipMode.INTERSECT, true)
         for ((x, share) in listOf(leftX to leftPack, rightX to rightPack)) {
             val r = winH * share
             fill.shader = radial(x, cy, r.coerceAtLeast(1f), intArrayOf(0xFF6E4A33.toInt(), 0xFF3A2416.toInt()))
@@ -192,10 +190,10 @@ internal class TapeDeckSkia {
             canvas.drawCircle(x, y + w * 0.008f, reel, fill)
         }
         val points = ReelDeck.tapePath(leftPack, rightPack)
-        val tapePath = PathBuilder().apply {
+        val tapePath = PathMaker().apply {
             moveTo(l + w * points[0], t + w * points[1])
             for (i in 2 until points.size step 2) lineTo(l + w * points[i], t + w * points[i + 1])
-        }.detach()
+        }.done()
         drawTape(canvas, tapePath, w)
 
         val rollers = ReelDeck.ROLLERS
@@ -339,7 +337,7 @@ internal class TapeDeckSkia {
             n++
         }
 
-        val windowShape = PathBuilder()
+        val windowShape = PathMaker()
         val inner = reel * ReelDeck.HUB
         val sweep = ReelDeck.WINDOW_SWEEP
         val outerBox = Rect.makeLTRB(cx - face, cy - face, cx + face, cy + face)
@@ -350,7 +348,7 @@ internal class TapeDeckSkia {
             windowShape.arcTo(innerBox, from + sweep, -sweep, false)
             windowShape.closePath()
         }
-        val windows = windowShape.detach()
+        val windows = windowShape.done()
         canvas.save()
         canvas.clipPath(windows, ClipMode.INTERSECT, true)
         canvas.drawPaint(Paint().apply { color = 0xFF070708.toInt() })

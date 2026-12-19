@@ -33,6 +33,13 @@ val nativePlatform = when {
     else -> "linux-x86_64"
 }
 
+// Windows stays on Compose 1.10.3 / Skia 0.9 and other systems move to 1.12 / Skia 0.15
+// (CMP_DESKTOP in sharedUi/build.gradle.kts, same test). The share video's few Skia calls
+// that changed between them live in one small file per version.
+kotlin.sourceSets.getByName("main").kotlin.srcDir(
+    if (buildOs.startsWith("windows")) "src/skia09/kotlin" else "src/skia015/kotlin",
+)
+
 dependencies {
     implementation(project(":sharedUi"))
     implementation(compose.desktop.currentOs)

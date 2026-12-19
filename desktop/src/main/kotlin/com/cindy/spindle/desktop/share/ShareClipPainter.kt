@@ -17,8 +17,6 @@ import com.music.bitchord.ui.player.ShareClip.REEL_LEFT_PACK
 import com.music.bitchord.ui.player.ShareClip.WIDTH
 import com.music.bitchord.ui.player.ReelDeck
 import org.jetbrains.skia.Canvas
-import org.jetbrains.skia.Color4f
-import org.jetbrains.skia.Gradient
 import org.jetbrains.skia.FilterTileMode
 import org.jetbrains.skia.Font
 import org.jetbrains.skia.FontMgr
@@ -257,12 +255,6 @@ internal object SpindleMark {
     }
 }
 
-/** Skia gradients, called the way Android's are: colours spread evenly, edges held. */
-internal fun linear(x0: Float, y0: Float, x1: Float, y1: Float, colours: IntArray): Shader = Shader.makeLinearGradient(x0, y0, x1, y1, gradientOf(colours))
-internal fun radial(x: Float, y: Float, r: Float, colours: IntArray): Shader = Shader.makeRadialGradient(x, y, r, gradientOf(colours))
-internal fun sweep(x: Float, y: Float, colours: IntArray): Shader = Shader.makeSweepGradient(x, y, gradientOf(colours))
-private fun gradientOf(colours: IntArray) =
-    Gradient(Gradient.Colors(Array(colours.size) { Color4f(colours[it]) }, null, FilterTileMode.CLAMP, null))
 
 internal const val WHITE = 0xFFFFFFFF.toInt()
 internal const val BLACK = 0xFF000000.toInt()
